@@ -1,0 +1,1060 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Title from '../../components/Title.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import HomeInquiry from '../../components/HomeInquiry.astro';
+import {
+  brand,
+  categoryPath,
+  categoryProducts,
+  companyCategories,
+  companyDetailPath,
+  companyProductCount,
+  companyProducts,
+  companyProductsPath,
+  productFirms,
+  type Company,
+} from '../../data/site';
+import { casesForCompany, industryName } from '../../data/cases';
+import ArrowLeft from 'lucide-astro/ArrowLeft';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Check from 'lucide-astro/Check';
+import ChevronRight from 'lucide-astro/ChevronRight';
+import Info from 'lucide-astro/Info';
+
+export function getStaticPaths() {
+  return productFirms.map((company) => ({
+    params: { id: company.id },
+    props: { company },
+  }));
+}
+
+interface Props {
+  company: Company;
+}
+
+const { company } = Astro.props;
+const cats = companyCategories(company);
+const items = companyProducts(company);
+const isMultiCat = cats.length > 1;
+const singleCat = !isMultiCat ? cats[0] : undefined;
+
+const peerFirms = productFirms.filter(
+  (other) =>
+    other.id !== company.id &&
+    other.types.some((type) => company.types.includes(type)),
+);
+const companionFirms = productFirms.filter(
+  (other) =>
+    other.id !== company.id &&
+    !other.types.some((type) => company.types.includes(type)),
+);
+const peerRoleNames = [
+  ...new Set(
+    cats
+      .filter((cat) => peerFirms.some((peer) => peer.types.includes(cat.id)))
+      .map((cat) => cat.role),
+  ),
+].join('、');
+
+const relatedCases = casesForCompany(company, 3);
+const contactItem = `${company.name}业务咨询`;
+const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=${encodeURIComponent(contactItem)}`;
+---
+
+<BaseLayout
+  page="about"
+  title={`${company.name} | 关于我们 | ${brand.name}`}
+  description={company.profile}
+>
+  <!-- M1: 浅蓝渐变双栏轻 Hero + 五企切换带 -->
+  <section class="company-head">
+    <div class="wrap">
+      <div class="top-bar">
+        <nav class="crumbs" aria-label="面包屑">
+          <a href="/">首页</a>
+          <ChevronRight size={14} aria-hidden="true" />
+          <a href="/about/">关于我们</a>
+          <ChevronRight size={14} aria-hidden="true" />
+          <span aria-current="page">{company.name}</span>
+        </nav>
+        <a class="link back" href="/about/#companies">
+          <ArrowLeft size={16} aria-hidden="true" />
+          返回成员矩阵
+        </a>
+      </div>
+
+      <div class="head-grid">
+        <div class="head-main" data-enter>
+          <div class="brand-lockup">
+            <div class="logo-plaque">
+              <img
+                src={company.logo}
+                alt={company.name}
+                width="148"
+                height="44"
+              />
+            </div>
+            <span class="affiliation-badge">{brand.shortName}旗下实业企业</span>
+          </div>
+          <h1>{company.name}</h1>
+          <p class="lead">{company.tagline}</p>
+          <div class="hero-actions">
+            <a
+              class="btn"
+              href={contactHref}
+              data-open-contact
+              data-topic="产品选型"
+              data-item={contactItem}
+            >
+              咨询业务合作 <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+            <a class="btn outline" href="#products">
+              查看产品系列 <ArrowRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        <aside class="head-meta" aria-label={`${company.name}业务速览`} data-enter>
+          <div class="meta-row">
+            <span class="meta-label">负责品类</span>
+            <div class="cat-badges">
+              {cats.map((cat) => (
+                <a
+                  class="cat-badge"
+                  href={`${categoryPath(cat.id)}?company=${company.id}`}
+                >
+                  {cat.role}
+                </a>
+              ))}
+            </div>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">目录展示</span>
+            <strong class="meta-value">{items.length} 款示例产品</strong>
+          </div>
+          <div class="meta-row meta-focus">
+            <span class="meta-label">对接与选型重点</span>
+            <p class="meta-desc">{company.serviceFocus}</p>
+          </div>
+        </aside>
+      </div>
+
+      <nav class="series-switch" aria-label="切换旗下实业企业">
+        {productFirms.map((firm) => (
+          <a
+            href={companyDetailPath(firm)}
+            aria-current={firm.id === company.id ? 'page' : undefined}
+          >
+            <span>{firm.name}</span>
+            <small>{companyProductCount(firm)}</small>
+          </a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <!-- M2: 能力画像与业务板块结构区 -->
+  <section class="section" id="profile">
+    <div class="wrap">
+      <Title en="Capabilities & Scope" title="能力画像与业务板块" />
+
+      {!isMultiCat && singleCat ? (
+        <div class="profile-split">
+          <article class="profile-card" data-enter>
+            <div class="card-kicker">企业简介与核心能力</div>
+            <h3>{company.name} · {company.badge}</h3>
+            <p class="profile-text">{company.profile}</p>
+            <ul class="check-list">
+              {company.highlights.map((item) => (
+                <li>
+                  <Check size={15} aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <article class="profile-card scope-card" data-enter>
+            <div class="card-kicker">所属品类与系统协同</div>
+            <div class="single-cat-box">
+              <div class="single-cat-head">
+                <div>
+                  <span class="cat-en">{singleCat.en}</span>
+                  <h3>{singleCat.name}</h3>
+                </div>
+                <span class="cat-pill">{singleCat.usage}</span>
+              </div>
+              <p class="single-cat-desc">{singleCat.detail}</p>
+              <a
+                class="link"
+                href={`${categoryPath(singleCat.id)}?company=${company.id}`}
+              >
+                进入{singleCat.name}目录 <ArrowRight size={16} aria-hidden="true" />
+              </a>
+            </div>
+
+            <div class="synergy-box">
+              <div class="synergy-label">
+                {brand.shortName}旗下其他实业板块协同
+              </div>
+              <div class="companion-links">
+                {companionFirms.map((firm) => (
+                  <a class="companion-chip" href={companyDetailPath(firm)}>
+                    <strong>{firm.name}</strong>
+                    <span>{firm.shortScope}</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </article>
+        </div>
+      ) : (
+        <div class="multi-profile">
+          <article class="profile-card overview-card" data-enter>
+            <div class="overview-intro">
+              <div class="card-kicker">企业能力总览</div>
+              <h3>{company.name} · {company.badge}</h3>
+              <p class="profile-text">{company.profile}</p>
+            </div>
+            <ul class="check-list">
+              {company.highlights.map((item) => (
+                <li>
+                  <Check size={15} aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <div class="sector-grid">
+            {cats.map((cat) => {
+              const catCount = categoryProducts(cat.id).length;
+              return (
+                <article class="sector-card" data-enter>
+                  <div class="sector-top">
+                    <span class="cat-en">{cat.en}</span>
+                    <span class="sector-count">{catCount} 款示例</span>
+                  </div>
+                  <h3>{cat.name}</h3>
+                  <div class="sector-usage">{cat.usage}</div>
+                  <p class="sector-desc">{cat.detail}</p>
+                  <div class="sector-foot">
+                    <a
+                      class="link"
+                      href={`${categoryPath(cat.id)}?company=${company.id}`}
+                    >
+                      进入{cat.name}目录 <ArrowRight size={16} aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- M3: 对应产品系列承接区 -->
+  <section class="soft section" id="products">
+    <div class="wrap">
+      <Title
+        en="Product Series"
+        title="对应产品系列"
+        link={companyProductsPath(company)}
+        label="进入完整系列页"
+      />
+
+      {!isMultiCat ? (
+        <div class="product-grid">
+          {items.map((product) => (
+            <ProductCard product={product} />
+          ))}
+        </div>
+      ) : (
+        <div class="cat-groups">
+          {cats.map((cat) => {
+            const catItems = categoryProducts(cat.id);
+            return (
+              <div class="cat-group" id={`cat-${cat.id}`}>
+                <div class="cat-group-head">
+                  <div class="cat-group-title">
+                    <h3>{cat.name}</h3>
+                    <span class="cat-group-usage">{cat.usage}</span>
+                    <span class="cat-group-count">{catItems.length} 款示例</span>
+                  </div>
+                  <a
+                    class="link"
+                    href={`${categoryPath(cat.id)}?company=${company.id}`}
+                  >
+                    查看{cat.name} <ArrowRight size={16} aria-hidden="true" />
+                  </a>
+                </div>
+                <div class="product-grid">
+                  {catItems.map((product) => (
+                    <ProductCard product={product} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <p class="catalog-note">
+        以上产品、型号与参数均为示例展示，正式选型与供货配置请以项目核算及正式资料为准。
+      </p>
+    </div>
+  </section>
+
+  <!-- M4: 跨企协同、双水泵平权提示与关联工程案例区 -->
+  <section class="section" id="cases">
+    <div class="wrap">
+      {peerFirms.length > 0 && (
+        <div class="parity-notice" role="note" data-enter>
+          <div class="parity-body">
+            <div class="parity-title">
+              <Info size={17} aria-hidden="true" />
+              <strong>{peerRoleNames}业务并行经营与平权说明</strong>
+            </div>
+            <p>
+              <strong>{company.name}</strong>与
+              {peerFirms.map((peer, idx) => (
+                <>
+                  {idx > 0 && '、'}
+                  <strong>{peer.name}</strong>
+                </>
+              ))}
+              同属{brand.name}旗下{peerRoleNames}业务并行实业主体，面向各类工程与供水场景平权承接业务，不做预设型号、定位或客户群切割。已有合作主体可在咨询时注明，新项目可按工况与需求统一对接。
+            </p>
+          </div>
+          <div class="parity-actions">
+            {peerFirms.map((peer) => (
+              <a class="parity-link" href={companyDetailPath(peer)}>
+                查看并行企业：{peer.name}
+                <ArrowRight size={15} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <Title
+        en="Related Cases"
+        title="关联工程案例"
+        link="/cases/"
+        label="查看更多相关案例"
+      />
+
+      <div class="related-grid">
+        {relatedCases.map((item) => (
+          <a class="related-card" href={item.href} data-enter>
+            <div class="related-media">
+              <img
+                src={`/${item.image}.webp`}
+                width="764"
+                height="508"
+                alt={item.name}
+                loading="lazy"
+              />
+              <span>{industryName(item.industry)}</span>
+            </div>
+            <div class="related-body">
+              <h3>{item.name}</h3>
+              <p>{item.scope}</p>
+              <span class="related-cta">
+                查看详情模板 <ArrowRight size={15} aria-hidden="true" />
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- M5: 全站统一底部咨询收口 -->
+  <HomeInquiry />
+</BaseLayout>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (
+    !reduced.matches &&
+    'IntersectionObserver' in window &&
+    'animate' in Element.prototype
+  ) {
+    const enterObserver = new IntersectionObserver(
+      (entries) => {
+        let order = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          enterObserver.unobserve(entry.target);
+          if (reduced.matches || entry.boundingClientRect.top < 100) continue;
+          entry.target.animate(
+            [
+              { opacity: 0.35, transform: 'translateY(14px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 460,
+              delay: Math.min(order++, 3) * 45,
+              easing: 'cubic-bezier(.2,.7,.2,1)',
+              fill: 'backwards',
+            },
+          );
+        }
+      },
+      { rootMargin: '0px 0px 24px' },
+    );
+    document
+      .querySelectorAll('main [data-enter]')
+      .forEach((el) => enterObserver.observe(el));
+  }
+</script>
+
+<style>
+  :global(main) {
+    --pad: clamp(64px, 5.4vw, 98px);
+  }
+  :global(#inquiry) {
+    padding-top: var(--pad);
+  }
+
+  /* M1: 浅蓝渐变双栏轻 Hero + 五企切换带 */
+  .company-head {
+    background: linear-gradient(135deg, #f3f8fc 0%, #eaf3fa 100%);
+    border-bottom: 1px solid var(--line);
+    padding: clamp(22px, 2.5vw, 34px) 0 0;
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    margin-bottom: clamp(18px, 2.2vw, 28px);
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--gray);
+  }
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+  .crumbs span {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .head-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.85fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    padding-bottom: clamp(26px, 3vw, 40px);
+  }
+  .head-main,
+  .head-meta {
+    min-width: 0;
+  }
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin-bottom: 18px;
+  }
+  .logo-plaque {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 16px;
+    box-shadow: 0 4px 14px rgba(17, 35, 54, 0.06);
+    display: inline-flex;
+    align-items: center;
+  }
+  .logo-plaque img {
+    height: 36px;
+    width: auto;
+    max-width: 160px;
+    object-fit: contain;
+  }
+  .affiliation-badge {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 5px 13px;
+    white-space: nowrap;
+  }
+  .company-head h1 {
+    font-size: clamp(32px, 3.2vw, 50px);
+    line-height: 1.15;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+  .lead {
+    color: #3f4a57;
+    margin-top: 14px;
+    font-size: clamp(15px, 1.1vw, 17px);
+    line-height: 1.8;
+    max-width: 44ch;
+  }
+  .hero-actions {
+    margin-top: clamp(22px, 2.4vw, 30px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .head-meta {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: 0 8px 24px rgba(17, 35, 54, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .meta-row + .meta-row {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .meta-focus {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .meta-label {
+    font-size: 13px;
+    color: var(--gray);
+    font-weight: 600;
+  }
+  .meta-value {
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .meta-desc {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #3f4a57;
+  }
+  .cat-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cat-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(4, 113, 188, 0.1);
+    border: 1px solid transparent;
+  }
+  .cat-badge:hover {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  /* 五企切换带 */
+  .series-switch {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2.2vw, 34px);
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    scrollbar-width: none;
+    border-top: 1px solid rgba(4, 113, 188, 0.12);
+  }
+  .series-switch::-webkit-scrollbar {
+    display: none;
+  }
+  .series-switch a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 48px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gray);
+    position: relative;
+    white-space: nowrap;
+  }
+  .series-switch a small {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(20, 35, 56, 0.06);
+    color: var(--gray);
+  }
+  .series-switch a:hover,
+  .series-switch a[aria-current='page'] {
+    color: var(--accent);
+  }
+  .series-switch a[aria-current='page'] small {
+    background: rgba(4, 113, 188, 0.12);
+    color: var(--accent);
+  }
+  .series-switch a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--accent-bright);
+    border-radius: 2px 2px 0 0;
+  }
+
+  /* M2: 能力画像与业务板块 */
+  .profile-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+    align-items: stretch;
+  }
+  .profile-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(22px, 2.4vw, 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .card-kicker {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .profile-card h3 {
+    font-size: clamp(20px, 1.6vw, 26px);
+    color: var(--ink);
+  }
+  .profile-text {
+    font-size: 15px;
+    line-height: 1.85;
+    color: #3f4a57;
+  }
+  .check-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .check-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: #2f3944;
+  }
+  .check-list :global(svg) {
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  .scope-card {
+    justify-content: space-between;
+  }
+  .single-cat-box {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .single-cat-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .cat-en {
+    display: block;
+    font:
+      700 11.5px/1.2 Arial,
+      sans-serif;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .cat-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+  .single-cat-desc {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .synergy-box {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .synergy-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray);
+  }
+  .companion-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .companion-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    min-width: 0;
+  }
+  .companion-chip strong {
+    font-size: 14px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .companion-chip span {
+    font-size: 12.5px;
+    color: var(--gray);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .companion-chip :global(svg) {
+    margin-left: auto;
+    color: var(--accent);
+  }
+  .companion-chip:hover {
+    border-color: var(--accent-border);
+    background: var(--accent-tint);
+  }
+
+  /* 多品类布局（众联智电等 cats.length > 1） */
+  .multi-profile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .overview-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 44px);
+    align-items: center;
+  }
+  .overview-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sector-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .sector-card {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(20px, 2.2vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .sector-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sector-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+  .sector-card h3 {
+    font-size: clamp(19px, 1.45vw, 23px);
+    color: var(--ink);
+  }
+  .sector-usage {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .sector-desc {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .sector-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* M3: 对应产品系列承接区 */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .cat-groups {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(32px, 3.6vw, 52px);
+  }
+  .cat-group {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .cat-group + .cat-group {
+    padding-top: clamp(26px, 3vw, 40px);
+    border-top: 1px solid var(--line);
+  }
+  .cat-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+  }
+  .cat-group-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+  .cat-group-title h3 {
+    font-size: clamp(20px, 1.65vw, 26px);
+    color: var(--ink);
+  }
+  .cat-group-usage {
+    font-size: 13.5px;
+    color: var(--gray);
+  }
+  .cat-group-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .catalog-note {
+    margin-top: 22px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--gray);
+  }
+
+  /* M4: 双水泵平权提示 + 关联工程案例 */
+  .parity-notice {
+    margin-bottom: clamp(32px, 3.6vw, 48px);
+    padding: clamp(18px, 2vw, 24px);
+    border-radius: 12px;
+    background: var(--soft);
+    border: 1px solid var(--accent-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    flex-wrap: wrap;
+  }
+  .parity-body {
+    flex: 1 1 420px;
+    min-width: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .parity-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: var(--accent-dark);
+  }
+  .parity-title :global(svg) {
+    color: var(--accent);
+  }
+  .parity-body p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: #2f3944;
+  }
+  .parity-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .parity-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid var(--accent-border);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    white-space: nowrap;
+  }
+  .parity-link:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .related-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition:
+      border-color 0.24s,
+      box-shadow 0.24s;
+  }
+  .related-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 10px 24px #1123360d;
+  }
+  .related-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .related-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+  .related-card:hover .related-media img {
+    transform: scale(1.04);
+  }
+  .related-media span {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(17, 35, 54, 0.8);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .related-body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .related-body h3 {
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .related-body p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .related-cta {
+    margin-top: auto;
+    padding-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  @media (max-width: 1080px) {
+    .sector-grid,
+    .product-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 960px) {
+    .head-grid,
+    .profile-split,
+    .overview-card,
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .sector-grid,
+    .product-grid,
+    .companion-links {
+      grid-template-columns: 1fr;
+    }
+    .hero-actions .btn {
+      width: 100%;
+    }
+    .parity-link {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>

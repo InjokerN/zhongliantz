@@ -4,6 +4,7 @@ import ProductCard from '../../components/ProductCard.astro';
 import {
   brand,
   categories,
+  categoryPath,
   products,
   productCompanies,
   scenes,
@@ -35,7 +36,7 @@ const related = products
   .slice(0, 3);
 const image = '/p' + p.id + '.webp';
 const item = p.name + '（' + p.model + '）';
-const categoryURL = '/products/?category=' + p.type;
+const categoryURL = categoryPath(p.type);
 const queryURL = '/contact/?topic=产品选型&item=' + encodeURIComponent(item);
 const info = [
   ['产品系列', series.name],
@@ -96,7 +97,7 @@ const info = [
             <a
               data-firm={f.id}
               data-label={f.name}
-              href={categoryURL + '&company=' + f.id}
+              href={categoryURL + '?company=' + f.id}
             >
               {f.name}
               <ArrowUpRight size={15} />
@@ -159,7 +160,7 @@ const info = [
           <div class="application">
             <h4>适用场景</h4>
             {applications.map((s) => (
-              <a class="link" href={'/products/?scene=' + s.id}>
+              <a class="link" href={'/products/?scene=' + s.id + '#scene-picker'}>
                 {s.name}设备组合 <ArrowRight size={16} />
               </a>
             ))}
@@ -181,7 +182,7 @@ const info = [
         {related.length > 0 && <h2>同系列产品</h2>}
         <a class="link back" href={categoryURL}>
           <ArrowLeft size={17} />
-          返回产品目录
+          返回{series.name}
         </a>
       </div>
       <div class:list={['related-grid', { compact: related.length <= 2 }]}>
@@ -229,12 +230,14 @@ const info = [
     'header [data-open-contact],.overview [data-open-contact],.specifications [data-open-contact]',
   ))
     setInquiry(link, product);
-  const url =
-    withQuery('/products/', context) + '#return-p' + detail.dataset.id;
-  for (const a of detail.querySelectorAll<HTMLAnchorElement>(
-    '#directory,.back',
-  ))
-    a.href = url;
+  const backLink = detail.querySelector<HTMLAnchorElement>('.back');
+  if (backLink) {
+    const returnParams = new URLSearchParams(context);
+    returnParams.delete('category');
+    returnParams.delete('scene');
+    backLink.href =
+      withQuery(backLink.pathname, returnParams) + '#return-p' + detail.dataset.id;
+  }
   if (firm) {
     for (const card of detail.querySelectorAll<HTMLElement>('.related .item')) {
       const id = firm.dataset.firm!;

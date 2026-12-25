@@ -51,10 +51,10 @@
 ├── tsconfig.json             # TypeScript 严格模式与目录排除配置
 ├── src/                      # 运行时核心源码（数据、布局、页面、组件、脚本、样式）
 │   ├── components/           # 13 个 Astro UI 与交互组件
-│   ├── data/                 # 站点与首页结构化数据（site.ts、home.ts）
+│   ├── data/                 # 站点、产业平台、行业案例与首页结构化数据（site.ts、platform.ts、cases.ts、home.ts）
 │   ├── layouts/              # 全局布局骨架（BaseLayout.astro）
-│   ├── pages/                # 静态路由页面（含 products/[slug].astro 动态生成 15 页）
-│   ├── scripts/              # 前端交互脚本（catalog.ts、productLinks.ts、inquiry.ts）
+│   ├── pages/                # 静态路由页面（含 products/[slug].astro 动态生成 15 页及 cases/ 行业案例与详情模板）
+│   ├── scripts/              # 前端交互脚本（catalog.ts、categoryCatalog.ts、productsOverview.ts、casesCatalog.ts、productLinks.ts、inquiry.ts）
 │   └── styles/               # 全局样式表（site.css）
 ├── public/                   # 静态资源根目录（原样拷贝至 dist/ 根路径）
 ├── tests/                    # 端到端冒烟测试（smoke.mjs）
@@ -84,7 +84,7 @@
 | `package.json` | 项目清单 | 定义项目名 `repengxia-group`、ESM 模块类型、5 个 NPM 脚本及 Astro / lucide-astro / Playwright / Sharp / Prettier / TypeScript 依赖 |
 | `package-lock.json` | 依赖锁文件 | 锁定 `npm ci` 安装的精确依赖树版本 |
 | `tsconfig.json` | TS 配置 | 继承 `astro/tsconfigs/strict`，包含 `.astro/types.d.ts` 与全项目源码，显式排除 `dist`、`tmp`、`backups` |
-| `tests/smoke.mjs` | 端到端测试 | 使用 Playwright（支持 `BASE_URL`、`BROWSER_CHANNEL` 环境变量）遍历 6 大主路由及产品详情页，校验全局结构、主品牌「众联投资集团」口径与禁用词、6 家成员卡片与热泵侠锚点咨询弹窗、多视口零横向溢出、首屏高度适配、悬浮滚动条、解决方案页防滚动卡死回归、站内搜索、产品筛选/分页、咨询弹窗与剪贴板、快捷联系、场景切换、案例弹窗与 FAQ 锚点展开 |
+| `tests/smoke.mjs` | 端到端测试 | 使用 Playwright（支持 `BASE_URL`、`BROWSER_CHANNEL` 环境变量）遍历 7 大主路由（含 `/platform/`）及产品详情页，校验全局结构、主品牌「众联投资集团」口径与禁用词、6 家成员卡片与热泵侠产业平台联动（含角色分流卡、宣发矩阵与咨询弹窗）、多视口零横向溢出、首屏高度适配、悬浮滚动条、解决方案页防滚动卡死回归、站内搜索、产品筛选/分页、咨询弹窗与剪贴板、快捷联系、场景切换、案例弹窗与 FAQ 锚点展开 |
 
 ---
 
@@ -94,23 +94,29 @@
 
 | 文件路径 | 职责与状态说明 | 关键导出 | 主要引用方 |
 | --- | --- | --- | --- |
-| `src/data/site.ts` | 全站核心数据源。定义主品牌「众联投资集团（能源与水系统产业集团）」、6 家成员（5 家实业企业 `productFirms` + 热泵侠产业集成平台，均附官方 Logo 路径与详尽业务介绍）、联系方式与示例联系方式、6 大页面配置、横幅映射、导航、6 大产品系列、15 款示例产品、4 大应用场景、10 条 FAQ、咨询主题与分主题资料清单、字段级联系方式状态解析、搜索别名与全站搜索索引。<br>**当前状态**：`contact` 字段当前全部留空（逐字段回退显示 `sampleContact`，绝不将示例值写入 `tel:`/`mailto:`）；15 款产品均为 `status: 'sample'` 示例状态。 | `brand`、`companies`、`productFirms`、`businessNames`、`companiesFor`、`contact`、`sampleContact`、`resolveContactField`、`contactChannelStatus`、`pages`、`Page`、`bannerMedia`、`nav`、`categories`、`Product`、`products`、`scenes`、`topics`、`topicGuides`、`faq`、`aliases`、`productPath`、`productCompanies`、`searchItems` | `BaseLayout.astro`、全部页面与大部分组件 |
-| `src/data/home.ts` | 首页专属展示数据。包含动态汇总的 4 项统计指标、4 项制造能力（模板展示，待授权替换）、3 个精选示例工程项目（酒店/住宅/产业园）、2 张底部咨询卡配置。 | `stats`、`capabilities`、`projects`、`consultationCards` | `Group.astro`、`Projects.astro`、`HomeInquiry.astro` |
+| `src/data/site.ts` | 全站核心数据源。定义主品牌「众联投资集团（能源与水系统产业集团）」、6 家成员（5 家实业企业 `productFirms` + 热泵侠产业集成平台，均附官方 Logo 路径与详尽业务介绍）、联系方式与示例联系方式、7 大页面配置（含 `platform` 产业平台）、横幅映射、7 项导航、6 大产品系列、15 款示例产品、4 大应用场景、10 条 FAQ、咨询主题与分主题资料清单、字段级联系方式状态解析、搜索别名与全站搜索索引。<br>**当前状态**：`contact` 字段当前全部留空（逐字段回退显示 `sampleContact`，绝不将示例值写入 `tel:`/`mailto:`）；15 款产品均为 `status: 'sample'` 示例状态。 | `brand`、`companies`、`productFirms`、`businessNames`、`companiesFor`、`contact`、`sampleContact`、`resolveContactField`、`contactChannelStatus`、`pages`、`Page`、`bannerMedia`、`nav`、`categories`、`Product`、`products`、`scenes`、`topics`、`topicGuides`、`faq`、`aliases`、`productPath`、`productCompanies`、`searchItems` | `BaseLayout.astro`、全部页面与大部分组件 |
+| `src/data/platform.ts` | 产业平台（热泵侠）独立数据源。定义平台概览与角色快速锚点、行业同行优品集成规划与准入标准、三类角色服务分流卡（终端用户/经销商采购/安装师傅）、安装师傅三大活动形态（技术交流/实操培训/区域沙龙）及多渠道品牌宣发状态矩阵，均带显性 `status` 边界位。 | `platformOverview`、`peerSourcing`、`platformRoles`、`installerActivities`、`channelMatrix` | `src/pages/platform.astro` |
+| `src/data/cases.ts` | 行业案例独立数据源。定义 7 个细分子行业（`caseIndustries`）、`CaseStudy` 结构化接口与 7 条示例工程案例（3 条大型标杆 `featured: true` + 4 条标准行业案例，均标注 `status: 'sample'` 并先指向 `/cases/detail/`），导出 `featuredCases`、`regularCases`、`casesForScene`、`industryName`。 | `caseIndustries`、`CaseStudy`、`cases`、`featuredCases`、`regularCases`、`casesForScene`、`industryName` | `src/data/home.ts`、`src/pages/cases/index.astro`、`src/pages/cases/detail.astro`、`src/pages/solutions.astro` |
+| `src/data/home.ts` | 首页专属展示数据。包含动态汇总的 4 项统计指标、4 项制造能力（模板展示，待授权替换）、从 `src/data/cases.ts` 派生的 3 个精选标杆示例工程项目、2 张底部咨询卡配置。 | `stats`、`capabilities`、`projects`、`consultationCards` | `Group.astro`、`Projects.astro`、`HomeInquiry.astro` |
 
 ### 4.2 布局层（`src/layouts/`）
 
 | 文件路径 | 职责与关键行为 | 关键 Props / 挂载组件 | 引用方 |
 | --- | --- | --- | --- |
-| `src/layouts/BaseLayout.astro` | 全站统一 HTML5 骨架（`lang="zh-CN"`），导入 `src/styles/site.css`；生成 `<title>`、`<meta name="description">` 与 OG 标签；当 `Astro.site` 为空时输出 `<meta name="robots" content="noindex" />`，有值时输出 `og:image` 与 `canonical`；配置 favicon `/logos/zhonglian-favicon.png` 与默认分享图 `/cover-1440.webp`。 | Props：`page`、`title?`、`description?`、`shareImage?`、`showInquiry?`。<br>固定挂载：`Header`、`Footer`、`QuickContact`、`ContactModal`、`ScrollIndicator`。 | `src/pages/` 下全部 7 个页面 |
+| `src/layouts/BaseLayout.astro` | 全站统一 HTML5 骨架（`lang="zh-CN"`），导入 `src/styles/site.css`；生成 `<title>`、`<meta name="description">` 与 OG 标签；当 `Astro.site` 为空时输出 `<meta name="robots" content="noindex" />`，有值时输出 `og:image` 与 `canonical`；配置 favicon `/logos/zhonglian-favicon.png` 与默认分享图 `/cover-1440.webp`。 | Props：`page`、`title?`、`description?`、`shareImage?`、`showInquiry?`。<br>固定挂载：`Header`、`Footer`、`QuickContact`、`ContactModal`、`ScrollIndicator`。 | `src/pages/` 下全部 8 个页面 |
 
 ### 4.3 页面路由（`src/pages/`）
 
 | 文件路径 | 生成路由 | 页面职责与核心板块 | 引用组件 / 脚本 |
 | --- | --- | --- | --- |
 | `src/pages/index.astro` | `/` | 官网首页：响应式三图全屏 Hero（`screen-wide`/`screen-square`/`screen-tall`）、6 大产品系列入口网格、行业解决方案、关于热泵侠与企业分工、精选工程案例、底部双咨询卡。 | `BaseLayout`、`Title`、`Applications`、`Group`、`Projects`、`HomeInquiry` |
-| `src/pages/products.astro` | `/products/` | 产品中心：顶部横幅（`/hero.webp`）与目录搜索框、6 大系列与 5 家实业企业（`productFirms`）/子类多维筛选栏、分页产品网格、按场景选设备模块、底部咨询卡。 | `BaseLayout`、`ProductCard`、`ProductScenes`、`HomeInquiry`、`src/scripts/catalog.ts` |
-| `src/pages/products/[slug].astro` | `/products/<slug>/` | 单品详情模板：通过 `getStaticPaths()` 遍历 `products` 静态生成 **15 个单品详情页**；含面包屑、产品大图与示例标签、型号/参数概览、适用场景、关联企业、资料下载位、同系列推荐与一键咨询入口。 | `BaseLayout`、`ProductCard`、`src/scripts/productLinks.ts` |
-| `src/pages/solutions.astro` | `/solutions/` | 解决方案页：顶部横幅（`/hotel.webp`）、4 大场景锚点导航、分场景图文与实施要点、建议设备组合卡片及咨询前准备清单（开启页脚通用咨询条）。 | `BaseLayout`（`showInquiry`）、`PageBanner` |
+| `src/pages/platform.astro` | `/platform/` | 产业平台（热泵侠）独立页：定制双栏浅色轻 Hero（热泵侠白底铭牌、角色直达胶囊与定位速览卡）、双源产品集成架构（集团自有 5 企 6 大系列索引 + 行业同行优品集成规划）、三类角色服务分流卡（终端用户/经销商采购/安装师傅）、安装师傅生态与活动深海蓝区、多渠道品牌宣发状态矩阵与底部双咨询卡。 | `BaseLayout`、`Title`、`HomeInquiry` |
+| `src/pages/products.astro` | `/products/` | L1 产品中心总览页：标准 `PageBanner`、6 大类目快速锚点索引 + 5 家经营企业直达条（多类企业众联智电页内高亮，单类企直跳 L2）、白/浅灰交替的 6 大类目代表作展陈区（固定 3 列左对齐，每类至多 3 款代表作 + 「查看全部」直链 L2）、按场景选设备（`ProductScenes`）与底部双咨询卡。 | `BaseLayout`、`PageBanner`、`ProductCard`、`ProductScenes`、`HomeInquiry`、`src/scripts/productsOverview.ts` |
+| `src/pages/products/series/[category].astro` | `/products/series/<category>/` | L2 类目全量产品子页：`getStaticPaths()` 静态生成 6 个大类子页（`heat`/`pump`/`tank`/`control`/`solar`/`pv`）；含面包屑、类目概要与经营企业徽标（水泵平权共展双企）、6 类目快切条、渐进增强的类目内筛选（细分类型/多企筛选/关键词搜索/分页）与全量产品网格。 | `BaseLayout`、`ProductCard`、`HomeInquiry`、`src/scripts/categoryCatalog.ts` |
+| `src/pages/products/[slug].astro` | `/products/<slug>/` | L3 单品详情模板：通过 `getStaticPaths()` 遍历 `products` 静态生成 **15 个单品详情页**；含面包屑（类目直连 L2）、产品大图与示例标签、型号/参数概览、适用场景、关联企业、资料下载位、同系列推荐、返回所属 L2 按钮与一键咨询入口。 | `BaseLayout`、`ProductCard`、`src/scripts/productLinks.ts` |
+| `src/pages/solutions.astro` | `/solutions/` | 解决方案页：顶部横幅（`/hotel.webp`）、4 大场景锚点导航、分场景图文与实施要点、建议设备组合卡片、每场景最多 2 条关联案例轻量弹窗与详情/更多案例入口及底部双咨询卡。 | `BaseLayout`、`PageBanner`、`HomeInquiry` |
+| `src/pages/cases/index.astro` | `/cases/` | 行业案例 L1 目录页：标准 `PageBanner`、M2 3 条大型标杆案例展陈区（1 主推横卡 + 2 精装双栏卡）、M3 多维筛选工具栏（7 子行业 + 6 核心设备 + 关键词 + 排序）与 4 槽位案例库（默认 3+4 零重复，筛选时全库检索与每页 12 条分页）及底部双咨询卡。 | `BaseLayout`、`PageBanner`、`Title`、`HomeInquiry`、`src/scripts/casesCatalog.ts` |
+| `src/pages/cases/detail.astro` | `/cases/detail/` | 工程案例详情模板页：面包屑与带参数返回按钮、模板提示条、左 16:10 主图与 3 枚多图画廊切换位 + 右 4 项工况指标与咨询入口、三段式工程档案（背景痛点与方案亮点、关联真实 `<ProductCard>` 设备清单与水泵平权说明、量化成效与深海蓝交付保障条）、关联推荐与底部双咨询卡。 | `BaseLayout`、`ProductCard`、`HomeInquiry` |
 | `src/pages/service.astro` | `/service/` | 服务支持页：顶部横幅（`/factory.webp`）、3 张服务引导卡（产品选型/项目配套/售后服务）、10 条可折叠 FAQ（支持 `#q0`~`#q9` URL 锚点自动展开）。 | `BaseLayout`（`showInquiry`）、`PageBanner`、`Title` |
 | `src/pages/about.astro` | `/about/` | 关于我们页：顶部横幅（`/group.webp`）、众联投资集团介绍、6 家成员（5 家实业企业 + 热泵侠产业集成平台）带官方 Logo 与详尽业务介绍 3×2 矩阵（支持 `#company-<id>` 直达锚点）、协同机制与 3 种合作方式入口。 | `BaseLayout`（`showInquiry`）、`PageBanner`、`Title` |
 | `src/pages/contact.astro` | `/contact/` | 联系我们页：顶部横幅（`/home.webp`）、结构化直连信息卡与企业微信二维码占位、咨询需求单工作台（4 枚水平分段胶囊与原生下拉双向同步、表单内嵌分主题 3 条资料清单、本地生成与剪贴板/真实邮箱发送）、6 成员（5 家实业企业 + 热泵侠产业集成平台）速查与本地/示例边界说明。 | `BaseLayout`（`showInquiry={false}`）、`PageBanner`、`Title`、`src/scripts/inquiry.ts` |
@@ -137,7 +143,10 @@
 
 | 文件路径 | 职责与核心功能 | 主要引用方 |
 | --- | --- | --- |
-| `src/scripts/catalog.ts` | 产品中心前端交互控制器：管理系列（`category`）、企业（`company`）、子类（`sub`）、关键词（`q`）、场景（`scene`）与分页（`page`）的 URL 查询参数同步、筛选渲染、分页切换、旧哈希锚点兼容及场景联动。 | `src/pages/products.astro` |
+| `src/scripts/productsOverview.ts` | L1 产品中心总览交互控制器：管理按场景选设备 Tab 切换、多类企业（众联智电）类目高亮、旧链接/锚点平滑兼容（`#p7`、`#company-*`、`?scene=`、`?category=`）及 `[data-enter]` 轻动效。 | `src/pages/products.astro` |
+| `src/scripts/categoryCatalog.ts` | L2 类目子页筛选控制器：基于 `location.pathname` 管理类目内细分类型（`sub`）、多经营企业（`company`）、关键词（`q`）与分页（`page`）的 URL 参数同步、卡片过滤、单品参数透传与返回定位（`#return-p<id>`）。 | `src/pages/products/series/[category].astro` |
+| `src/scripts/casesCatalog.ts` | 行业案例目录页交互控制器：管理 7 子行业、场景、核心设备、关键词搜索、排序（精选优先/最新交付）与每页 12 条经典页码分页，自动协调默认 3+4 视图与筛选全库检索视图并同步 URL 查询参数与详情页回传参数。 | `src/pages/cases/index.astro` |
+| `src/scripts/catalog.ts` | 旧版单页全量产品目录脚本（已由 `productsOverview.ts` 与 `categoryCatalog.ts` 接替，保留供参考）。 | — |
 | `src/scripts/productLinks.ts` | 产品链接与咨询上下文辅助模块：导出 `setInquiry`、`productContext`、`readCatalogParams`、`withQuery`，用于在列表页与详情页间保留筛选参数并同步咨询弹窗/链接的 `item` 参数。 | `src/scripts/catalog.ts`、`src/pages/products/[slug].astro` |
 | `src/scripts/inquiry.ts` | 咨询需求单共享纯逻辑模块：提供预填文案与 `generated` 前缀保护、咨询主题同步、需求单拼装与必填校验、真实邮箱 `mailto:` 安全构造及剪贴板写入/选中降级。 | `src/pages/contact.astro`、`src/components/ContactModal.astro` |
 | `src/styles/site.css` | 全站基础样式表：定义众联蓝系主题变量（`--accent: #0471bc`、`--accent-dark: #0a538e`、`--accent-bright: #05aaee`、`--accent-on-dark: #38bdf8`、`--accent-tint: #eaf5fd`、`--accent-border: #b3d7f2`、`--ink`、`--gray`、`--line`、`--soft`）、导航高度 `--header-height`、间距变量、悬浮滚动条、通用按钮/版心/栅格与多端响应式基础规则。 | `src/layouts/BaseLayout.astro` |

@@ -71,7 +71,7 @@ const rewriteHtml = (content) => {
   );
   // Rewrite embedded JSON / script route & asset paths
   next = next.replace(
-    /("|')(\/(?:about|contact|products|service|solutions|logos|image-credits\.txt|cover-[^"']*|screen-[^"']*|p\d+\.webp|home\.webp|hotel\.webp|factory\.webp|rooftop\.webp|group\.webp|workshop\.webp|resort\.webp|residence\.webp|park\.webp|hero\.webp)[^"']*)\1/g,
+    /("|')(\/(?:about|cases|contact|platform|products|service|solutions|logos|image-credits\.txt|cover-[^"']*|screen-[^"']*|p\d+\.webp|home\.webp|hotel\.webp|factory\.webp|rooftop\.webp|group\.webp|workshop\.webp|resort\.webp|residence\.webp|park\.webp|hero\.webp)[^"']*)\1/g,
     (_, quote, val) => `${quote}${prefixRootPath(val)}${quote}`,
   );
   // Fix absolute og:image / canonical URLs if Astro resolved root "/" against origin without base
@@ -94,7 +94,7 @@ const rewriteCss = (content) =>
 
 const rewriteJs = (content) =>
   content.replace(
-    /("|')(\/(?:about|contact|products|service|solutions|logos|image-credits\.txt)[^"'`]*)\1/g,
+    /("|')(\/(?:about|cases|contact|platform|products|service|solutions|logos|image-credits\.txt)[^"'`]*)\1/g,
     (_, quote, val) => `${quote}${prefixRootPath(val)}${quote}`,
   );
 

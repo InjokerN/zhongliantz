@@ -1,6 +1,5 @@
 ---
-import { scenes, products, productPath } from '../data/site';
-import ArrowRight from 'lucide-astro/ArrowRight';
+import { scenes, products, productPath, solutionPath } from '../data/site';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import Title from './Title.astro';
 ---
@@ -66,11 +65,8 @@ import Title from './Title.astro';
               ))}
             </div>
             <div class="scene-actions">
-              <button type="button" class="btn" data-locate-scene={s.id} hidden>
-                查看设备组合 <ArrowRight size={17} />
-              </button>
               <a
-                class="link"
+                class="btn"
                 data-open-contact
                 data-topic="项目配套"
                 data-item={requirement}
@@ -81,7 +77,7 @@ import Title from './Title.astro';
               >
                 整套咨询 <ArrowUpRight size={17} />
               </a>
-              <a class="solution" href={'/solutions/#' + s.id}>
+              <a class="solution" href={solutionPath(s.id)}>
                 完整方案
               </a>
             </div>

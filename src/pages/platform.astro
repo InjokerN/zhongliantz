@@ -1,0 +1,1127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Title from '../components/Title.astro';
+import HomeInquiry from '../components/HomeInquiry.astro';
+import {
+  brand,
+  productFirms,
+  companyCategories,
+  companyDetailPath,
+  companyProductCount,
+} from '../data/site';
+import {
+  platformOverview,
+  peerSourcing,
+  platformRoles,
+  installerActivities,
+  channelMatrix,
+} from '../data/platform';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Check from 'lucide-astro/Check';
+import Globe from 'lucide-astro/Globe';
+import Smartphone from 'lucide-astro/Smartphone';
+import ShoppingBag from 'lucide-astro/ShoppingBag';
+import MessageSquare from 'lucide-astro/MessageSquare';
+import Info from 'lucide-astro/Info';
+
+const channelIcons = {
+  web: Globe,
+  miniprogram: Smartphone,
+  mall: ShoppingBag,
+  wechat: MessageSquare,
+};
+---
+
+<BaseLayout page="platform">
+  <!-- M1: 定制双栏浅色轻 Hero（选项 1B） -->
+  <section class="platform-hero">
+    <div class="wrap hero-grid">
+      <div class="hero-main" data-enter>
+        <div class="brand-lockup">
+          <div class="logo-plaque">
+            <img
+              src="/logos/repengxia.webp"
+              alt="热泵侠"
+              width="148"
+              height="44"
+            />
+          </div>
+          <span class="hero-eyebrow">{platformOverview.eyebrow}</span>
+        </div>
+        <h1>{platformOverview.title}</h1>
+        <p class="hero-lead">{platformOverview.lead}</p>
+        <nav class="role-anchors" aria-label="按角色快速跳转">
+          {platformOverview.anchors.map((anchor) => (
+            <a class="anchor-pill" href={anchor.href}>
+              <b>{anchor.label}</b>
+              <small>{anchor.hint}</small>
+              <ArrowRight size={15} aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
+      </div>
+
+      <aside class="hero-card" aria-label="平台定位速览" data-enter>
+        <div class="hero-card-block">
+          <div class="hero-card-label">
+            <span class="accent-dot" aria-hidden="true"></span>
+            {platformOverview.supplySummary.label}
+          </div>
+          <ul class="supply-summary">
+            {platformOverview.supplySummary.items.map((item) => (
+              <li>
+                <strong>{item.title}</strong>
+                <span>{item.detail}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="hero-card-block">
+          <div class="hero-card-label">
+            {platformOverview.ecosystemPillars.label}
+          </div>
+          <ul class="pillar-tags">
+            {platformOverview.ecosystemPillars.items.map((tag) => (
+              <li>{tag}</li>
+            ))}
+          </ul>
+        </div>
+
+        <p class="hero-boundary">
+          <Info size={15} aria-hidden="true" />
+          <span>{platformOverview.boundaryNote}</span>
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- M2: 双源产品集成架构区 -->
+  <section id="supply" class="section">
+    <div class="wrap">
+      <Title
+        en="Dual-Source Supply"
+        title="双源产品集成架构"
+        link="/products/"
+        label="进入完整产品中心"
+      />
+
+      <div class="supply-grid">
+        <div class="supply-panel own-panel" data-enter>
+          <div class="panel-head">
+            <div>
+              <span class="panel-kicker">自有供给</span>
+              <h3>集团自有 5 企 6 大系列</h3>
+            </div>
+            <span class="status-pill is-live">已上架展示</span>
+          </div>
+          <p class="panel-intro">
+            由{brand.name}旗下 5 家实业企业直供核心主机与水电配套设备，覆盖热泵、水泵、水箱、电控、太阳能与光伏六大系列。
+          </p>
+          <div class="firm-index">
+            {productFirms.map((firm) => {
+              const cats = companyCategories(firm);
+              const count = companyProductCount(firm);
+              return (
+                <a class="firm-row" href={companyDetailPath(firm)}>
+                  <div class="firm-logo-wrap">
+                    <img
+                      src={firm.logo}
+                      alt={firm.name}
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="firm-body">
+                    <div class="firm-title">
+                      <strong>{firm.name}</strong>
+                      <span class="firm-count">{count} 款示例</span>
+                    </div>
+                    <div class="firm-cats">
+                      {cats.map((cat) => (
+                        <span class="cat-chip">{cat.role}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <ArrowUpRight size={17} class="firm-arrow" aria-hidden="true" />
+                </a>
+              );
+            })}
+          </div>
+        </div>
+
+        <div class="supply-panel peer-panel" data-enter>
+          <div class="panel-head">
+            <div>
+              <span class="panel-kicker">行业协同</span>
+              <h3>{peerSourcing.title}</h3>
+            </div>
+            <span class="status-pill is-planned">{peerSourcing.badge}</span>
+          </div>
+          <p class="panel-intro">{peerSourcing.intro}</p>
+
+          <div class="peer-block">
+            <div class="sub-label">互补品类协同方向</div>
+            <ul class="direction-list">
+              {peerSourcing.directions.map((dir) => (
+                <li>
+                  <strong>{dir.name}</strong>
+                  <span>{dir.scope}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="peer-block">
+            <div class="sub-label">严选协同标准</div>
+            <ul class="check-list">
+              {peerSourcing.criteria.map((item) => (
+                <li>
+                  <Check size={14} aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <p class="panel-boundary">{peerSourcing.boundaryNote}</p>
+
+          <div class="panel-foot">
+            <a
+              class="btn"
+              href={`/contact/?topic=${encodeURIComponent(peerSourcing.ctaTopic)}&item=${encodeURIComponent(peerSourcing.ctaItem)}`}
+              data-open-contact
+              data-topic={peerSourcing.ctaTopic}
+              data-item={peerSourcing.ctaItem}
+            >
+              {peerSourcing.ctaLabel} <ArrowUpRight size={17} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- M3: 三类角色服务分流区 -->
+  <section id="roles" class="soft section">
+    <div class="wrap">
+      <Title en="Ecosystem Roles" title="三类角色服务分流" />
+
+      <div class="role-grid">
+        {platformRoles.map((role) => (
+          <article class="role-card" id={role.id} data-enter>
+            <div class="role-top">
+              <span class="mono-idx" aria-hidden="true">{role.index}</span>
+              <span class="role-badge">{role.badge}</span>
+            </div>
+
+            <div class="role-head">
+              <h3>{role.title}</h3>
+              <p class="role-desc">{role.desc}</p>
+            </div>
+
+            <div class="role-body">
+              <ul class="check-list">
+                {role.points.map((point) => (
+                  <li>
+                    <Check size={14} aria-hidden="true" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="role-prep">{role.prepHint}</p>
+            </div>
+
+            <div class="role-foot">
+              {role.actions.map((action) => (
+                <a
+                  class={action.primary ? 'btn role-btn' : 'link role-link'}
+                  href={action.href}
+                  data-open-contact={action.openContact ? '' : undefined}
+                  data-topic={action.topic}
+                  data-item={action.item}
+                >
+                  {action.label}
+                  {action.openContact ? (
+                    <ArrowUpRight size={16} />
+                  ) : (
+                    <ArrowRight size={16} />
+                  )}
+                </a>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- M4: 安装师傅生态与活动区（深海蓝横通章） -->
+  <section id="community" class="community section">
+    <div class="wrap">
+      <div class="eyebrow">Installer Community</div>
+      <div class="row community-head">
+        <h2>安装师傅生态与活动支持</h2>
+        <span class="dark-badge">规划 / 示例展示</span>
+      </div>
+      <p class="community-intro">
+        热泵侠面向全国暖通与水系统安装师傅持续搭建技术交流与实操赋能阵地。以下为三大常设活动形态规划，具体场次与区域排期将在正式启动前通过官方渠道发布。
+      </p>
+
+      <ol class="activity-grid">
+        {installerActivities.map((item) => (
+          <li class="activity-card" data-enter>
+            <div class="activity-top">
+              <span class="activity-idx" aria-hidden="true">{item.index}</span>
+              <span class="activity-tag">{item.formatBadge}</span>
+            </div>
+            <h3>{item.title}</h3>
+            <p class="activity-desc">{item.desc}</p>
+            <ul class="activity-topics">
+              {item.topics.map((topic) => (
+                <li>
+                  <Check size={14} aria-hidden="true" />
+                  <span>{topic}</span>
+                </li>
+              ))}
+            </ul>
+            <p class="activity-part">{item.participation}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="community-foot" data-enter>
+        <p class="community-note">
+          欢迎各地安装师傅、维保团队或区域组织者提前登记意向，告知所在城市与关注方向。
+        </p>
+        <a
+          class="btn white"
+          href="/contact/?topic=渠道合作&item=热泵侠安装师傅活动意向登记"
+          data-open-contact
+          data-topic="渠道合作"
+          data-item="热泵侠安装师傅活动意向登记"
+        >
+          安装师傅活动意向登记 <ArrowUpRight size={17} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- M5: 多渠道品牌宣发矩阵（选项 3A：纯结构化状态卡） -->
+  <section id="channels" class="section">
+    <div class="wrap">
+      <Title en="Brand Channels" title="多渠道品牌宣发矩阵" />
+      <p class="channels-intro">
+        热泵侠联动{brand.name}统一对外触点，在{brand.channels.join('、')}协同开展品牌宣发、选型展示与客户对接服务。
+      </p>
+
+      <div class="channel-grid">
+        {channelMatrix.map((ch) => {
+          const Icon = channelIcons[ch.id];
+          return (
+            <article class="channel-card" data-enter>
+              <div class="channel-top">
+                <span class="channel-icon" aria-hidden="true">
+                  <Icon size={20} />
+                </span>
+                <span
+                  class:list={[
+                    'status-pill',
+                    ch.status === 'published' ? 'is-live' : 'is-planned',
+                  ]}
+                >
+                  {ch.statusLabel}
+                </span>
+              </div>
+              <h3>{ch.name}</h3>
+              <span class="channel-role">{ch.role}</span>
+              <p class="channel-desc">{ch.desc}</p>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- M6: 全站统一底部咨询区 -->
+  <HomeInquiry />
+</BaseLayout>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (
+    !reduced.matches &&
+    'IntersectionObserver' in window &&
+    'animate' in Element.prototype
+  ) {
+    const enterObserver = new IntersectionObserver(
+      (entries) => {
+        let order = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          enterObserver.unobserve(entry.target);
+          if (reduced.matches || entry.boundingClientRect.top < 100) continue;
+          entry.target.animate(
+            [
+              { opacity: 0.35, transform: 'translateY(14px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 460,
+              delay: Math.min(order++, 3) * 45,
+              easing: 'cubic-bezier(.2,.7,.2,1)',
+              fill: 'backwards',
+            },
+          );
+        }
+      },
+      { rootMargin: '0px 0px 24px' },
+    );
+    document
+      .querySelectorAll('main [data-enter]')
+      .forEach((el) => enterObserver.observe(el));
+  }
+</script>
+
+<style>
+  :global(main) {
+    --pad: clamp(80px, 6vw, 112px);
+  }
+  :global(#inquiry) {
+    padding-top: var(--pad);
+  }
+
+  /* M1: 定制双栏浅色轻 Hero */
+  .platform-hero {
+    background: linear-gradient(135deg, #f3f8fc 0%, #eaf3fa 52%, #f7f9fb 100%);
+    border-bottom: 1px solid var(--line);
+    padding-block: clamp(44px, 5vw, 76px);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: center;
+  }
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 18px;
+    margin-bottom: 20px;
+  }
+  .logo-plaque {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-left: 3px solid #f57c20;
+    border-radius: 10px;
+    padding: 8px 16px;
+    box-shadow: 0 4px 14px rgba(17, 35, 54, 0.06);
+    display: inline-flex;
+    align-items: center;
+  }
+  .logo-plaque img {
+    height: 36px;
+    width: auto;
+    object-fit: contain;
+  }
+  .hero-eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 5px 13px;
+    white-space: nowrap;
+  }
+  .platform-hero h1 {
+    font-size: clamp(32px, 3.2vw, 50px);
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+  .hero-lead {
+    margin-top: 16px;
+    font-size: clamp(15px, 1.1vw, 17px);
+    line-height: 1.85;
+    color: var(--gray);
+    max-width: 40em;
+  }
+  .role-anchors {
+    margin-top: clamp(24px, 2.6vw, 34px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .anchor-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 10px 16px;
+    color: var(--ink);
+    box-shadow: 0 2px 10px rgba(4, 113, 188, 0.06);
+  }
+  .anchor-pill b {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    white-space: nowrap;
+  }
+  .anchor-pill small {
+    font-size: 12.5px;
+    color: var(--gray);
+    white-space: nowrap;
+  }
+  .anchor-pill :global(svg) {
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+  .anchor-pill:hover {
+    background: var(--accent-tint);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .anchor-pill:hover :global(svg) {
+    transform: translateX(3px);
+  }
+
+  .hero-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(22px, 2.4vw, 30px);
+    box-shadow: 0 10px 30px rgba(17, 35, 54, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .hero-card-block + .hero-card-block {
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .hero-card-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+  }
+  .accent-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-bright);
+    flex-shrink: 0;
+  }
+  .supply-summary {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .supply-summary li {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: var(--soft);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .supply-summary strong {
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .supply-summary span {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--gray);
+  }
+  .pillar-tags {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pillar-tags li {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 5px 12px;
+  }
+  .hero-boundary {
+    margin: 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--gray);
+  }
+  .hero-boundary :global(svg) {
+    color: var(--accent);
+    margin-top: 3px;
+  }
+
+  /* 通用状态标签与勾选列表 */
+  .status-pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .status-pill.is-live {
+    color: var(--accent-dark);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+  }
+  .status-pill.is-planned {
+    color: var(--gray);
+    background: var(--soft);
+    border: 1px solid var(--line);
+  }
+  .check-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .check-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--gray);
+  }
+  .check-list li :global(svg) {
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  /* M2: 双源产品集成架构区 */
+  .supply-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--gap);
+    align-items: stretch;
+  }
+  .supply-panel {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(22px, 2.6vw, 32px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    box-shadow: 0 2px 12px rgba(17, 35, 54, 0.04);
+  }
+  .peer-panel {
+    background: linear-gradient(180deg, #fafcfe 0%, #ffffff 100%);
+  }
+  .panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .panel-kicker {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  .supply-panel h3 {
+    font-size: clamp(20px, 1.55vw, 25px);
+    color: var(--ink);
+  }
+  .panel-intro {
+    font-size: 14.5px;
+    line-height: 1.75;
+    margin-bottom: 20px;
+  }
+  .firm-index {
+    display: grid;
+    gap: 12px;
+  }
+  .firm-row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .firm-row:hover {
+    background: #ffffff;
+    border-color: var(--accent-border);
+    box-shadow: 0 8px 20px rgba(4, 113, 188, 0.08);
+    transform: translateY(-1px);
+  }
+  .firm-logo-wrap {
+    height: 36px;
+    display: flex;
+    align-items: center;
+  }
+  .firm-logo-wrap img {
+    max-height: 100%;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .firm-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .firm-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .firm-title strong {
+    font-size: 15.5px;
+    color: var(--ink);
+  }
+  .firm-count {
+    font-size: 12px;
+    color: var(--gray);
+  }
+  .firm-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cat-chip {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    background: var(--accent-tint);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .firm-row :global(.firm-arrow) {
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+  .firm-row:hover :global(.firm-arrow) {
+    transform: translate(2px, -2px);
+  }
+
+  .peer-block + .peer-block {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .sub-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .direction-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .direction-list li {
+    background: var(--soft);
+    border-radius: 8px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .direction-list strong {
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .direction-list span {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--gray);
+  }
+  .panel-boundary {
+    margin-top: 18px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--gray);
+    background: var(--soft);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .panel-foot {
+    margin-top: auto;
+    padding-top: 22px;
+  }
+  .panel-foot .btn {
+    width: 100%;
+    height: 48px;
+    font-size: 15px;
+  }
+
+  /* M3: 三类角色服务分流区 */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .role-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(22px, 2.4vw, 30px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    scroll-margin-top: calc(var(--header-height) + 24px);
+    box-shadow: 0 2px 12px rgba(17, 35, 54, 0.04);
+    transition:
+      transform 0.22s,
+      border-color 0.22s,
+      box-shadow 0.22s;
+  }
+  .role-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-border);
+    box-shadow: 0 12px 28px rgba(4, 113, 188, 0.09);
+  }
+  .role-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .mono-idx {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+  .role-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    padding: 4px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .role-head h3 {
+    font-size: clamp(19px, 1.45vw, 23px);
+    color: var(--ink);
+  }
+  .role-desc {
+    margin-top: 10px;
+    font-size: 14.5px;
+    line-height: 1.75;
+  }
+  .role-body {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .role-prep {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--gray);
+    background: var(--soft);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .role-foot {
+    margin-top: auto;
+    padding-top: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+  }
+  .role-btn {
+    height: 44px;
+    min-width: 0;
+    padding: 0 18px;
+    font-size: 14.5px;
+    gap: 8px;
+  }
+  .role-link {
+    font-size: 14.5px;
+    color: var(--accent);
+  }
+
+  /* M4: 安装师傅生态与活动区（深海蓝横通章） */
+  .community {
+    background: #112336;
+    color: #ffffff;
+    scroll-margin-top: calc(var(--header-height) + 12px);
+  }
+  .community .eyebrow {
+    color: var(--accent-on-dark);
+  }
+  .community-head {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .dark-badge {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent-on-dark);
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    border-radius: 999px;
+    padding: 5px 13px;
+    white-space: nowrap;
+  }
+  .community-intro {
+    margin-top: 16px;
+    max-width: 48em;
+    color: #d6e2ee;
+    font-size: 15.5px;
+    line-height: 1.85;
+  }
+  .activity-grid {
+    list-style: none;
+    padding: 0;
+    margin: clamp(28px, 3.2vw, 44px) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .activity-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: clamp(22px, 2.4vw, 28px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .activity-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .activity-idx {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent-on-dark);
+    letter-spacing: 0.06em;
+  }
+  .activity-tag {
+    font-size: 12px;
+    font-weight: 600;
+    color: #e2f1fc;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .activity-card h3 {
+    font-size: clamp(18px, 1.4vw, 22px);
+    color: #ffffff;
+  }
+  .activity-desc {
+    margin-top: 10px;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: #d6e2ee;
+  }
+  .activity-topics {
+    list-style: none;
+    padding: 16px 0 0;
+    margin: 16px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: grid;
+    gap: 9px;
+  }
+  .activity-topics li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #eef4fa;
+  }
+  .activity-topics li :global(svg) {
+    color: var(--accent-on-dark);
+    margin-top: 4px;
+  }
+  .activity-part {
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #a9bed3;
+  }
+  .community-foot {
+    margin-top: clamp(28px, 3vw, 40px);
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px 28px;
+    flex-wrap: wrap;
+  }
+  .community-note {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: #d6e2ee;
+    max-width: 40em;
+  }
+
+  /* M5: 多渠道品牌宣发矩阵（选项 3A：纯结构化状态卡） */
+  #channels :global(.section-title) {
+    margin-bottom: 14px;
+  }
+  .channels-intro {
+    margin-bottom: clamp(24px, 2.8vw, 36px);
+    max-width: 48em;
+    font-size: 15px;
+  }
+  .channel-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .channel-card {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(20px, 2.2vw, 26px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition:
+      background 0.22s,
+      border-color 0.22s,
+      box-shadow 0.22s,
+      transform 0.22s;
+  }
+  .channel-card:hover {
+    background: #ffffff;
+    border-color: var(--accent-border);
+    box-shadow: 0 10px 24px rgba(4, 113, 188, 0.08);
+    transform: translateY(-2px);
+  }
+  .channel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .channel-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .channel-card h3 {
+    font-size: clamp(18px, 1.35vw, 21px);
+    color: var(--ink);
+  }
+  .channel-role {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .channel-desc {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--gray);
+  }
+
+  @media (max-width: 960px) {
+    :global(main) {
+      --pad: 64px;
+    }
+    .hero-grid,
+    .supply-grid,
+    .role-grid,
+    .activity-grid {
+      grid-template-columns: 1fr;
+    }
+    .channel-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 740px) {
+    :global(main) {
+      --pad: clamp(44px, 8vw, 60px);
+    }
+    .firm-row {
+      grid-template-columns: 88px minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+    .firm-logo-wrap {
+      height: 30px;
+    }
+    .community-foot {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .anchor-pill {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .anchor-pill small {
+      margin-right: auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .channel-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

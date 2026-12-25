@@ -2,11 +2,12 @@
 import {
   brand,
   categories,
+  categoryPath,
+  solutionPath,
   contact,
   sampleContact,
   scenes,
 } from '../data/site';
-import ArrowUp from 'lucide-astro/ArrowUp';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import Phone from 'lucide-astro/Phone';
 import Mail from 'lucide-astro/Mail';
@@ -54,18 +55,20 @@ const { showInquiry = false } = Astro.props;
       <div>
         <b>产品中心</b>
         {categories.map((c) => (
-          <a href={'/products/#' + c.id}>{c.name}</a>
+          <a href={categoryPath(c.id)}>{c.name}</a>
         ))}
       </div>
       <div>
         <b>行业方案</b>
         {scenes.map((s) => (
-          <a href={'/solutions/#' + s.id}>{s.name}</a>
+          <a href={solutionPath(s.id)}>{s.name}</a>
         ))}
+        <a href="/cases/">行业案例</a>
       </div>
       <div>
         <b>关于我们</b>
         <a href="/about/">集团简介</a>
+        <a href="/platform/">产业平台</a>
         <a href="/#group">企业概况</a>
         <a href="/#manufacturing">生产制造</a>
         <a href="/#cases">工程案例</a>
@@ -114,9 +117,6 @@ const { showInquiry = false } = Astro.props;
         </a>{' '}
         {contact.icp && <a href="https://beian.miit.gov.cn/">{contact.icp}</a>}
       </span>
-      <a class="link" href="#top">
-        返回顶部 <ArrowUp size={16} />
-      </a>
     </div>
   </div>
 </footer>
@@ -154,9 +154,7 @@ const { showInquiry = false } = Astro.props;
     color: var(--accent-on-dark);
   }
   footer .brand img {
-    background: #ffffff;
-    border-radius: 10px;
-    padding: 5px;
+    display: block;
     height: 2em;
     width: auto;
   }
@@ -209,9 +207,6 @@ const { showInquiry = false } = Astro.props;
   .copyright {
     border-top: 1px solid #ffffff20;
     padding: 22px 0;
-  }
-  .copyright,
-  .copyright .link {
     font-size: 13px;
     font-weight: 400;
   }
@@ -254,8 +249,7 @@ const { showInquiry = false } = Astro.props;
     .foot-grid > div {
       gap: 12px;
     }
-    .copyright,
-    .copyright .link {
+    .copyright {
       font-size: 11px;
     }
   }

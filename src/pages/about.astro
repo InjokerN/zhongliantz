@@ -5,10 +5,13 @@ import Title from '../components/Title.astro';
 import HomeInquiry from '../components/HomeInquiry.astro';
 import {
   brand,
+  categoryPath,
   companies,
   companyCategories,
+  companyDetailPath,
   companyProductCount,
   cooperationModes,
+  productFirms,
   synergySteps,
   pages,
   bannerMedia,
@@ -17,6 +20,8 @@ import { stats } from '../data/home';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import Check from 'lucide-astro/Check';
+
+const platformCompany = companies.find((c) => c.kind === 'platform');
 ---
 
 <BaseLayout page="about">
@@ -92,9 +97,12 @@ import Check from 'lucide-astro/Check';
       <p class="companies-hint">
         以下成员企业与平台介绍含示例信息，供后期替换为正式工商与业务资料
       </p>
+      <div class="matrix-group-head">
+        <span class="matrix-kicker">实业制造矩阵</span>
+        <span class="matrix-sub">{brand.shortName}旗下 5 家实业企业</span>
+      </div>
       <div class="company-grid">
-        {companies.map((company, i) => {
-          const isPlatform = company.kind === 'platform';
+        {productFirms.map((company, i) => {
           const cats = companyCategories(company);
           const count = companyProductCount(company);
           return (
@@ -107,11 +115,7 @@ import Check from 'lucide-astro/Check';
                 <span class="company-idx" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                {isPlatform ? (
-                  <span class="company-badge is-platform">{company.badge}</span>
-                ) : (
-                  <span class="company-count">{count} 款示例产品</span>
-                )}
+                <span class="company-count">{count} 款示例产品</span>
               </div>
               <div class="company-logo">
                 <img
@@ -122,58 +126,77 @@ import Check from 'lucide-astro/Check';
               </div>
               <h3>{company.name}</h3>
               <p class="company-tagline">{company.tagline}</p>
-              <p class="company-profile">{company.profile}</p>
-              <ul class="company-highlights">
-                {company.highlights.map((item) => (
-                  <li>
-                    <Check size={14} aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
               <p class="company-focus">{company.serviceFocus}</p>
               <div
                 class="company-tags"
-                aria-label={
-                  isPlatform
-                    ? `${company.name}平台职能`
-                    : `${company.name}负责品类`
-                }
+                aria-label={`${company.name}负责品类`}
               >
-                {isPlatform
-                  ? (company.platformTags || []).map((tag) => (
-                      <span class="platform-tag">{tag}</span>
-                    ))
-                  : cats.map((cat) => (
-                      <a
-                        class="cat-tag"
-                        href={`/products/?company=${company.id}&category=${cat.id}#catalog`}
-                      >
-                        {cat.role}
-                      </a>
-                    ))}
+                {cats.map((cat) => (
+                  <a
+                    class="cat-tag"
+                    href={`${categoryPath(cat.id)}?company=${company.id}`}
+                  >
+                    {cat.role}
+                  </a>
+                ))}
               </div>
               <div class="company-foot">
-                {isPlatform ? (
-                  <a
-                    class="link"
-                    href="/contact/?topic=渠道合作&item=热泵侠产业集成平台合作"
-                    data-open-contact
-                    data-topic="渠道合作"
-                    data-item="热泵侠产业集成平台合作"
-                  >
-                    咨询平台合作 <ArrowRight size={17} />
-                  </a>
-                ) : (
-                  <a class="link" href={`/products/#company-${company.id}`}>
-                    查看相关系列 <ArrowRight size={17} />
-                  </a>
-                )}
+                <a class="link" href={companyDetailPath(company)}>
+                  查看详细信息 <ArrowRight size={17} />
+                </a>
               </div>
             </article>
           );
         })}
       </div>
+      {platformCompany && (
+        <div class="platform-wrap">
+          <div class="matrix-group-head">
+            <span class="matrix-kicker">对外统一品牌与集成平台</span>
+            <span class="matrix-sub">
+              {brand.shortName}旗下对外品牌与产业集成平台
+            </span>
+          </div>
+          <article
+            class="platform-banner"
+            id={'company-' + platformCompany.id}
+            data-enter
+          >
+            <div class="platform-banner-main">
+              <div class="platform-banner-head">
+                <div class="company-logo platform-logo">
+                  <img
+                    src={platformCompany.logo}
+                    alt={platformCompany.name}
+                    loading="lazy"
+                  />
+                </div>
+                <span class="company-badge is-platform">
+                  {platformCompany.badge}
+                </span>
+              </div>
+              <h3>{platformCompany.name}</h3>
+              <p class="company-tagline">{platformCompany.tagline}</p>
+              <div
+                class="company-tags"
+                aria-label={`${platformCompany.name}平台职能`}
+              >
+                {(platformCompany.platformTags || []).map((tag) => (
+                  <span class="platform-tag">{tag}</span>
+                ))}
+              </div>
+            </div>
+            <div class="platform-banner-side">
+              <p class="platform-focus">{platformCompany.serviceFocus}</p>
+              <div class="platform-foot">
+                <a class="btn" href={companyDetailPath(platformCompany)}>
+                  进入热泵侠平台 <ArrowRight size={17} />
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      )}
     </div>
   </section>
 
@@ -406,7 +429,7 @@ import Check from 'lucide-astro/Check';
     flex-wrap: wrap;
   }
 
-  /* M3: 众联投资集团成员矩阵（3×2） */
+  /* M3: 众联投资集团成员矩阵（5企 2+3 均衡网格 + 热泵侠独立全宽横幅卡） */
   #companies :global(.section-title) {
     margin-bottom: 12px;
   }
@@ -416,12 +439,30 @@ import Check from 'lucide-astro/Check';
     line-height: 1.65;
     color: var(--gray);
   }
+  .matrix-group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .matrix-kicker {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .matrix-sub {
+    font-size: 13px;
+    color: var(--gray);
+  }
   .company-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--gap);
   }
   .company-card {
+    grid-column: span 2;
     background: #ffffff;
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -435,6 +476,9 @@ import Check from 'lucide-astro/Check';
       transform 0.22s,
       border-color 0.22s,
       box-shadow 0.22s;
+  }
+  .company-card:nth-child(-n + 2) {
+    grid-column: span 3;
   }
   .company-card:hover {
     transform: translateY(-3px);
@@ -469,11 +513,11 @@ import Check from 'lucide-astro/Check';
   }
   .company-badge.is-platform {
     color: var(--accent);
-    background: var(--accent-tint);
+    background: #ffffff;
     border: 1px solid var(--accent-border);
   }
   .company-logo {
-    height: 48px;
+    height: 46px;
     max-width: 184px;
     display: flex;
     align-items: center;
@@ -497,39 +541,12 @@ import Check from 'lucide-astro/Check';
     line-height: 1.55;
     color: var(--accent);
   }
-  .company-profile {
-    margin-top: 10px;
-    font-size: 14px;
-    line-height: 1.75;
-    color: var(--gray);
-  }
-  .company-highlights {
-    list-style: none;
-    padding: 14px 0 0;
-    margin: 14px 0 0;
-    border-top: 1px solid var(--line);
-    display: grid;
-    gap: 7px;
-  }
-  .company-highlights li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: 8px;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: var(--ink);
-  }
-  .company-highlights li :global(svg) {
-    color: var(--accent);
-    margin-top: 4px;
-  }
   .company-focus {
-    margin-top: 14px;
+    margin-top: 12px;
     padding: 10px 12px;
     border-radius: 8px;
     background: var(--soft);
-    font-size: 13px;
+    font-size: 13.5px;
     line-height: 1.65;
     color: var(--gray);
   }
@@ -557,7 +574,8 @@ import Check from 'lucide-astro/Check';
   }
   .platform-tag {
     color: var(--accent);
-    background: var(--accent-tint);
+    background: #ffffff;
+    border: 1px solid var(--accent-border);
     border-radius: 999px;
   }
   .company-foot {
@@ -573,6 +591,57 @@ import Check from 'lucide-astro/Check';
   }
   .company-foot .link:hover :global(svg) {
     transform: translateX(3px);
+  }
+
+  .platform-wrap {
+    margin-top: clamp(28px, 3vw, 40px);
+  }
+  .platform-banner {
+    background: linear-gradient(135deg, #f3f8fc, #eaf3fa);
+    border: 1px solid var(--accent-border);
+    border-radius: 14px;
+    padding: clamp(24px, 2.8vw, 36px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(24px, 3.6vw, 48px);
+    align-items: center;
+    scroll-margin-top: calc(var(--header-height) + 24px);
+    box-shadow: 0 4px 18px rgba(4, 113, 188, 0.07);
+  }
+  .platform-banner-main,
+  .platform-banner-side {
+    min-width: 0;
+  }
+  .platform-banner-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .platform-logo {
+    margin-bottom: 0;
+  }
+  .platform-banner h3 {
+    font-size: clamp(22px, 1.7vw, 26px);
+    color: var(--ink);
+  }
+  .platform-banner-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-left: clamp(20px, 2.6vw, 36px);
+    border-left: 1px solid var(--accent-border);
+  }
+  .platform-focus {
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+  .platform-foot {
+    display: flex;
+    align-items: center;
   }
 
   /* M4: 总部—品牌—多企业协同机制（2B 深海蓝全宽压舱石） */
@@ -769,6 +838,23 @@ import Check from 'lucide-astro/Check';
     .company-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .company-card,
+    .company-card:nth-child(-n + 2) {
+      grid-column: auto;
+    }
+    .company-card:last-child {
+      grid-column: 1 / -1;
+    }
+    .platform-banner {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .platform-banner-side {
+      padding-left: 0;
+      padding-top: 20px;
+      border-left: 0;
+      border-top: 1px solid var(--accent-border);
+    }
     .synergy-steps {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 24px;
@@ -791,6 +877,9 @@ import Check from 'lucide-astro/Check';
     }
     .company-grid {
       grid-template-columns: 1fr;
+    }
+    .company-card:last-child {
+      grid-column: auto;
     }
     .stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));

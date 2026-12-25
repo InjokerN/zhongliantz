@@ -1,10 +1,19 @@
 ---
-import { brand, companies, businessNames } from '../data/site';
+import {
+  brand,
+  companies,
+  companyDetailPath,
+  businessNames,
+} from '../data/site';
 import { stats, capabilities } from '../data/home';
 import Title from './Title.astro';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ChevronDown from 'lucide-astro/ChevronDown';
+const orderedCompanies = [
+  ...companies.filter((company) => company.kind === 'platform'),
+  ...companies.filter((company) => company.kind !== 'platform'),
+];
 ---
 
 <section class="wrap section" id="group">
@@ -42,14 +51,10 @@ import ChevronDown from 'lucide-astro/ChevronDown';
       集团旗下企业与平台 <ChevronDown size={20} />
     </summary>
     <div class="firms">
-      {companies.map((company) => (
+      {orderedCompanies.map((company) => (
         <a
           class="company"
-          href={
-            company.kind === 'platform'
-              ? '/about/#company-repengxia'
-              : '/products/#company-' + company.id
-          }
+          href={companyDetailPath(company)}
           data-enter
         >
           <div class="company-top">

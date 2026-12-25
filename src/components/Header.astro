@@ -1,11 +1,10 @@
 ---
 import {
-  productPath,
   brand,
   nav,
   categories,
-  companiesFor,
-  products,
+  categoryPath,
+  solutionPath,
   searchItems,
   scenes,
   type Page,
@@ -25,10 +24,7 @@ const { page } = Astro.props;
   <div class="wrap head">
     <a class="brand" href="/">
       <img src={brand.logo} alt="" width="56" height="56" />
-      <span>
-        {brand.name}
-        <small>{brand.endorsement}</small>
-      </span>
+      <span>{brand.name}</span>
     </a>
     <nav id="main-nav" aria-label="主导航">
       {nav.slice(0, -1).map((n) => (
@@ -54,33 +50,22 @@ const { page } = Astro.props;
                 <div class="wrap grid">
                   {n.key === 'products'
                     ? categories.map((c) => (
-                        <div class="submenu">
-                          <a href={'/products/#' + c.id}>
-                            <img
-                              src={'/p' + c.image + '.webp'}
-                              width="74"
-                              height="74"
-                              alt=""
-                            />
-                            <span>
-                              {c.name}
-                              <small>
-                                {companiesFor(c.id)
-                                  .map((firm) => firm.name)
-                                  .join(' · ')}
-                              </small>
-                            </span>
-                            <ArrowUpRight size={17} />
-                          </a>
-                          {products
-                            .filter((p) => p.type === c.id)
-                            .map((p) => (
-                              <a href={productPath(p.id)}>{p.name}</a>
-                            ))}
-                        </div>
+                        <a href={categoryPath(c.id)} class="menu-category">
+                          <img
+                            src={'/p' + c.image + '.webp'}
+                            width="74"
+                            height="74"
+                            alt=""
+                          />
+                          <span>
+                            <b>{c.name}</b>
+                            <small>{c.usage}</small>
+                          </span>
+                          <ArrowUpRight size={17} />
+                        </a>
                       ))
                     : scenes.map((s) => (
-                        <a href={'/solutions/#' + s.id} class="menu-scene">
+                        <a href={solutionPath(s.id)} class="menu-scene">
                           <img
                             src={'/' + s.id + '.webp'}
                             alt=""
@@ -313,7 +298,7 @@ const { page } = Astro.props;
     position: sticky;
     top: 0;
     background: white;
-    z-index: 20;
+    z-index: 50;
     border-bottom: 1px solid #1111;
   }
   header.scrolled {
@@ -322,9 +307,25 @@ const { page } = Astro.props;
   .head {
     height: calc(var(--header-height) - 1px);
   }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+  }
+  .brand img {
+    display: block;
+    height: 1.55em;
+    flex-shrink: 0;
+  }
+  .brand span {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+    white-space: nowrap;
+  }
   nav {
     height: 100%;
-    gap: clamp(22px, 2.9vw, 55px);
+    gap: clamp(14px, 2vw, 42px);
   }
   .nav-item,
   .nav-link {
@@ -336,6 +337,7 @@ const { page } = Astro.props;
   }
   .nav-link {
     position: relative;
+    white-space: nowrap;
   }
   .nav-link:after {
     content: '';
@@ -383,53 +385,98 @@ const { page } = Astro.props;
     box-shadow: 0 24px 26px #15253414;
     padding: 30px 0;
   }
-  .submenu {
-    display: grid;
-    gap: 10px;
-    align-content: start;
+  #sub-products .grid {
+    gap: 16px;
   }
-  .submenu a {
-    font-size: 15px;
-    color: var(--gray);
-    font-weight: 400;
-    padding-left: 20px;
-    line-height: 1.7;
-  }
-  .submenu a:hover {
-    color: var(--accent);
-  }
-  .submenu a:first-child,
+  .menu-category,
   .menu-scene {
     background: var(--soft);
-    border-radius: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 12px 20px;
-    font-size: 18px;
-    font-weight: bold;
+    padding: 14px 18px;
+    font-size: 17px;
+    font-weight: 700;
     color: var(--ink);
-    margin-bottom: 6px;
+    transition:
+      background 0.2s,
+      border-color 0.2s,
+      color 0.2s;
   }
-  .submenu small {
+  .menu-category span {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .menu-category b {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .menu-category small {
     display: block;
-    margin-top: 5px;
     color: var(--gray);
     font-weight: 400;
     font-size: 13px;
+    line-height: 1.4;
   }
-  .submenu img {
+  .menu-category img {
     border-radius: 6px;
-    width: clamp(48px, 4.6vw, 72px);
+    width: clamp(52px, 4.6vw, 68px);
     height: auto;
+    flex-shrink: 0;
     mix-blend-mode: multiply;
+  }
+  @media (min-width: 1121px) and (max-width: 1280px) {
+    nav {
+      gap: clamp(10px, 1.25vw, 20px);
+    }
+    .nav-item,
+    .nav-link {
+      font-size: 14.5px;
+    }
+    .actions {
+      gap: 10px;
+    }
+  }
+  @media (min-width: 961px) and (max-width: 1120px) {
+    .head {
+      width: 93%;
+    }
+    .brand {
+      font-size: 17px;
+      gap: 6px;
+    }
+    nav {
+      gap: 9px;
+    }
+    .nav-item,
+    .nav-link {
+      font-size: 13.5px;
+    }
+    .expand {
+      width: 20px;
+    }
+    .actions {
+      gap: 6px;
+    }
+    .actions .btn {
+      padding: 0 11px;
+      font-size: 13px;
+      gap: 6px;
+    }
   }
   @media (min-width: 961px) and (max-width: 1200px) {
     .menu-scene,
-    .submenu a:first-child {
+    .menu-category {
       gap: 10px;
       font-size: 16px;
       padding: 12px;
+    }
+    .menu-category b {
+      font-size: 16px;
     }
     .menu-scene img {
       max-width: 34%;
@@ -443,11 +490,13 @@ const { page } = Astro.props;
   }
   .dropdown svg {
     margin-left: auto;
+    flex-shrink: 0;
     color: var(--accent);
   }
-  .submenu a:first-child:hover,
+  .menu-category:hover,
   .menu-scene:hover {
     background: var(--accent-tint);
+    border-color: color-mix(in srgb, var(--accent) 22%, transparent);
     color: var(--accent);
   }
   .actions {
@@ -550,8 +599,7 @@ const { page } = Astro.props;
       height: 52px;
     }
     .nav-link:after,
-    .dropdown img,
-    .dropdown .submenu a:not(:first-child) {
+    .dropdown img {
       display: none;
     }
     .expand {
@@ -568,9 +616,9 @@ const { page } = Astro.props;
     .dropdown .wrap {
       width: 100%;
       grid-template-columns: 1fr;
-      gap: 5px;
+      gap: 6px;
     }
-    .submenu a:first-child span {
+    .menu-category span {
       display: flex;
       align-items: center;
       flex: 1;
@@ -578,16 +626,19 @@ const { page } = Astro.props;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .submenu small {
+    .menu-category b {
+      font-size: 15px;
+    }
+    .menu-category small {
       margin: 0;
       font-size: 12px;
     }
-    .submenu a:first-child,
+    .menu-category,
     .menu-scene {
       min-height: 46px;
       margin: 0;
       font-size: 15px;
-      padding: 10px 18px;
+      padding: 10px 16px;
     }
   }
   @media (max-width: 700px) {
@@ -617,11 +668,7 @@ const { page } = Astro.props;
       min-width: 0;
     }
     .brand img {
-      height: 1.65em;
-    }
-    .brand small {
-      font-size: 9px;
-      letter-spacing: 0;
+      height: 1.55em;
     }
     .actions {
       gap: 2px;

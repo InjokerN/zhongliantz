@@ -18,11 +18,29 @@ try {
   page.setDefaultTimeout(4000);
   for (const route of [
     '/',
+    '/platform/',
     '/about/',
+    '/about/zhidian/',
+    '/about/yitong/',
+    '/about/yibeng/',
+    '/about/zhishui/',
+    '/about/meisennier/',
+    '/cases/',
+    '/cases/detail/',
     '/contact/',
     '/products/',
+    '/products/series/heat/',
+    '/products/series/pump/',
+    '/products/series/tank/',
+    '/products/series/control/',
+    '/products/series/solar/',
+    '/products/series/pv/',
     '/service/',
     '/solutions/',
+    '/solutions/home/',
+    '/solutions/hotel/',
+    '/solutions/factory/',
+    '/solutions/rooftop/',
   ]) {
     await page.goto(route);
     await page.waitForLoadState('networkidle');
@@ -42,22 +60,37 @@ try {
     );
     assert.equal(
       await page.locator('.banner').count(),
-      ['/about/', '/contact/', '/service/', '/solutions/'].includes(route)
+      [
+        '/about/',
+        '/cases/',
+        '/contact/',
+        '/products/',
+        '/service/',
+        '/solutions/',
+      ].includes(route)
         ? 1
         : 0,
       route + ' banner',
     );
+    assert.equal(
+      await page.locator('.platform-hero').count(),
+      route === '/platform/' ? 1 : 0,
+      route + ' platform-hero',
+    );
+    assert.equal(await page.locator('h1').count(), 1, route + ' h1');
     assert.match(await page.title(), /众联投资集团/);
     assert.doesNotMatch(await page.content(), /热泵侠集团|REPENGXIA GROUP/);
-    for (const el of ['header', 'footer']) {
-      assert.equal(
-        (await page.locator(el + ' .brand').textContent()).replace(/\s/g, ''),
-        '众联投资集团能源与水系统产业集团',
-      );
-    }
-    for (const width of [320, 375, 430, 640, 768, 960, 1024, 1280, 1920]) {
+    assert.equal(
+      (await page.locator('header .brand').textContent()).replace(/\s/g, ''),
+      '众联投资集团',
+    );
+    assert.equal(await page.locator('header .brand small').count(), 0);
+    assert.equal(
+      (await page.locator('footer .brand').textContent()).replace(/\s/g, ''),
+      '众联投资集团能源与水系统产业集团',
+    );
+    for (const width of [320, 375, 430, 640, 768, 960, 961, 1024, 1280, 1920]) {
       await page.setViewportSize({ width, height: 850 });
-      assert.equal(await page.locator('header .brand small').isVisible(), true);
       const sw = await page.evaluate(
         () => document.documentElement.scrollWidth,
       );
@@ -66,6 +99,31 @@ try {
     console.log('layout', route);
   }
   await page.goto('/');
+  for (const navWidth of [961, 1024, 1280]) {
+    await page.setViewportSize({ width: navWidth, height: 850 });
+    const navCheck = await page.evaluate(() => {
+      const links = Array.from(
+        document.querySelectorAll('header nav .nav-link'),
+      );
+      const header = document.querySelector('#masthead');
+      return {
+        count: links.length,
+        allSingleLine: links.every((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getClientRects().length <= 1;
+        }),
+        overflow: header ? header.scrollWidth > window.innerWidth : false,
+      };
+    });
+    assert.equal(navCheck.count, 7, '8-entry nav should have 7 nav links');
+    assert.equal(
+      navCheck.allSingleLine,
+      true,
+      `nav links wrapped at ${navWidth}px`,
+    );
+    assert.equal(navCheck.overflow, false, `header overflow at ${navWidth}px`);
+  }
   assert.equal(
     await page.evaluate(
       () => getComputedStyle(document.documentElement).scrollbarWidth,
@@ -185,18 +243,23 @@ try {
         await select('.application:visible .equipment a').count(),
         3,
       );
+      assert.equal(
+        await select('.application:visible .btn').getAttribute('href'),
+        '/solutions/' + key + '/',
+      );
     }
     await select('#scene-hotel .link').click();
-    await page.waitForURL('**/contact/?**');
+    await select('#contact-modal[open]').waitFor();
     assert.equal(
-      await select('#request select[name=topic]').inputValue(),
+      await select('#modal-request select').inputValue(),
       '项目配套',
     );
     assert.match(
-      await select('#request textarea[name=message]').inputValue(),
+      await select('#modal-request textarea[name=message]').inputValue(),
       /酒店热水/,
     );
-    await page.goto('/');
+    await page.keyboard.press('Escape');
+    assert.equal(await select('#contact-modal[open]').count(), 0);
     for (const i of [0, 1, 2]) {
       await select('[data-case="case-' + i + '"]').click();
       await select('#case-' + i + '[open]').waitFor();
@@ -221,7 +284,7 @@ try {
     await select('#group summary').click();
     assert.equal(await select('#group .company:visible').count(), 6);
     assert.match(
-      await select('.category[href$="#pump"]').innerText(),
+      await select('.category[href$="/pump/"]').innerText(),
       /壹泵江湖.*众联智水/,
     );
     const beforeSearch = await page.evaluate(() => ({
@@ -301,40 +364,52 @@ try {
       await select('#toggle').click();
       await select('[aria-controls=sub-products]').click();
     } else await select('nav .nav-link[href="/products/"]').hover();
-    await select('#sub-products a[href$="tank"]').waitFor();
+    await select('#sub-products a[href$="/tank/"]').waitFor();
+    assert.equal(await select('#sub-products a').count(), 6);
     await page.keyboard.press('Escape');
     if (width < 500) await page.keyboard.press('Escape');
     await select('.category').nth(1).click();
-    await page.waitForURL('**/products/?category=pump#catalog');
-    await select('.item[hidden]').first().waitFor({ state: 'attached' });
+    await page.waitForURL('**/products/series/pump/');
     assert.equal(await select('.item:visible').count(), 3);
-    await select('[data-series=tank]').click();
+    await select('.series-switch a[href$="/tank/"]').click();
+    await page.waitForURL('**/products/series/tank/');
     assert.equal(await select('#p3').isVisible(), true);
     assert.match(
       (await select('.result-count').textContent()) || '',
       /共 3 款/,
     );
     await page.goBack();
+    await page.waitForURL('**/products/series/pump/');
     await select('#p2').waitFor();
     assert.equal(
-      await select('[data-series="pump"]').getAttribute('aria-pressed'),
+      await select('.series-switch a[aria-current="page"]').getAttribute('href'),
+      '/products/series/pump/',
+    );
+    assert.equal(await select('#cat-search').isVisible(), true);
+    assert.equal(await select('#inquiry .consultation').count(), 2);
+    await page.goto('/products/');
+    assert.equal(await select('.banner').count(), 1);
+    assert.equal(await select('[data-series-filter]').count(), 7);
+    assert.equal(await select('[data-index-series]').count(), 6);
+    assert.equal(await select('[data-series-section]:visible').count(), 6);
+    assert.equal(await select('.item:visible').count(), 15);
+    await select('[data-series-filter="pump"]').click();
+    assert.equal(
+      await select('[data-series-filter="pump"]').getAttribute('aria-pressed'),
       'true',
     );
-    assert.equal(await select('#product-search').isVisible(), true);
-    assert.equal(await select('.masthead-media').isVisible(), true);
-    assert.equal(await select('#inquiry .consultation').count(), 2);
+    assert.equal(await select('[data-series-section]:visible').count(), 1);
+    assert.equal(await select('#sec-pump').isVisible(), true);
+    await select('[data-series-filter=""]').click();
+    assert.equal(await select('[data-series-section]:visible').count(), 6);
+    assert.equal(
+      (await select('[data-series-cta="heat"]').textContent())?.trim(),
+      '查看全部系列产品',
+    );
     await select('[data-scene-tab="home"]').focus();
     await page.keyboard.press('ArrowRight');
     assert.equal(await select('[data-scene-panel="hotel"]').isVisible(), true);
-    await select('[data-locate-scene="hotel"]').click();
-    assert.deepEqual(
-      await select('.item:visible').evaluateAll((nodes) =>
-        nodes.map((n) => n.id),
-      ),
-      ['p7', 'p2', 'p3'],
-    );
-    await page.reload();
-    await select('#set-consult').click();
+    await select('[data-scene-panel="hotel"] [data-open-contact]').click();
     assert.equal(
       await select('#modal-request select').inputValue(),
       '项目配套',
@@ -388,13 +463,63 @@ try {
     if (width < 500) await select('#toggle').click();
     await select('nav .nav-link[href="/solutions/"]').click();
     await page.waitForURL('**/solutions/');
-    await select('.filters a[href="#rooftop"]').click();
+    assert.equal(await select('.scene-nav-bar').count(), 0);
+    assert.equal(await select('#scene-matrix').count(), 0);
+    assert.equal(await select('#solution-overview table').count(), 0);
+    assert.equal(await select('#solution-overview [data-overview-stat]').count(), 4);
+    assert.equal(await select('#solution-overview [data-overview-pillar]').count(), 3);
+    assert.equal(await select('#solution-overview [data-overview-scene]').count(), 4);
+    assert.equal(await select('[data-scene-card]').count(), 4);
+    await select('#solution-overview [data-open-contact]').click();
+    await select('#contact-modal[open]').waitFor();
+    assert.equal(
+      await select('#modal-request select').inputValue(),
+      '项目配套',
+    );
+    assert.match(
+      await select('#modal-request textarea[name=message]').inputValue(),
+      /多能互补整体解决方案/,
+    );
+    await page.keyboard.press('Escape');
+    assert.equal(await select('#contact-modal[open]').count(), 0);
+    if (width >= 961) {
+      assert.equal(await select('.scene-rail').isVisible(), true);
+      assert.equal(await select('.scene-rail a').count(), 4);
+      assert.equal(await select('.mobile-scene-rail').isVisible(), false);
+      await select('.scene-rail a[href="#rooftop"]').click();
+    } else {
+      assert.equal(await select('.scene-rail').isVisible(), false);
+      assert.equal(await select('.mobile-scene-rail a').count(), 4);
+      assert.deepEqual(
+        await select('.mobile-scene-rail a').evaluateAll((els) =>
+          els.map((el) => el.textContent?.trim()),
+        ),
+        ['住宅', '酒店', '园区', '屋顶'],
+      );
+      assert.equal(
+        await select('.mobile-scene-rail').evaluate((el) =>
+          el.classList.contains('is-visible'),
+        ),
+        false,
+      );
+      await select('#solution-overview [data-overview-scene="rooftop"] .overview-scene-jump').click();
+    }
     await page.waitForTimeout(150);
     const rooftopScrollY = await page.evaluate(() => window.scrollY);
     assert.ok(
       rooftopScrollY > 300,
       'solutions #rooftop anchor should scroll down, got ' + rooftopScrollY,
     );
+    if (width < 961) {
+      assert.equal(
+        await select('.mobile-scene-rail').evaluate((el) =>
+          el.classList.contains('is-visible'),
+        ),
+        true,
+      );
+      await select('.mobile-scene-rail a[href="#hotel"]').click();
+      await page.waitForTimeout(150);
+    }
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(120);
     const totalScrollable = await page.evaluate(
@@ -412,7 +537,11 @@ try {
       );
       prevY = currY;
     }
-    await select('.filters a').nth(1).click();
+    if (width >= 961) {
+      await select('.scene-rail a[href="#hotel"]').click();
+    } else {
+      await select('#hotel').scrollIntoViewIfNeeded();
+    }
     await select('#hotel [data-open-contact]').first().click();
     await select('#contact-modal[open]').waitFor();
     assert.equal(
@@ -425,11 +554,27 @@ try {
     );
     await page.keyboard.press('Escape');
     assert.equal(await select('#contact-modal[open]').count(), 0);
-    await select('#hotel [data-solution-case]').first().click();
-    await select('#hotel dialog[open]').waitFor();
+    assert.equal(
+      await select('#hotel .case-count-link').getAttribute('href'),
+      '/cases/?scene=hotel',
+    );
+    await select('#hotel .scene-card-actions a[href="/solutions/hotel/"]').click();
+    await page.waitForURL('**/solutions/hotel/');
+    assert.equal(await select('#approach .white-card').count(), 2);
+    assert.ok((await select('#equipment .item').count()) >= 3);
+    await select('.overview-actions [data-open-contact]').click();
+    await select('#contact-modal[open]').waitFor();
+    assert.equal(
+      await select('#modal-request select').inputValue(),
+      '项目配套',
+    );
+    assert.match(
+      await select('#modal-request textarea[name=message]').inputValue(),
+      /酒店热水/,
+    );
     await page.keyboard.press('Escape');
-    assert.equal(await select('#hotel dialog[open]').count(), 0);
-    await select('#hotel .equipment').first().click();
+    assert.equal(await select('#contact-modal[open]').count(), 0);
+    await select('#equipment .item .view').first().click();
     await page.waitForURL('**/products/commercial-hot-water/');
     await select('#specs').waitFor();
     await select('#search-btn').click();
@@ -454,39 +599,107 @@ try {
     await page.goto('/');
     assert.equal(await select('#products .category').count(), 6);
     assert.equal(await select('#group .company').count(), 6);
+    assert.deepEqual(
+      await select('#group .company').evaluateAll((els) =>
+        els.map((el) => el.getAttribute('href')),
+      ),
+      [
+        '/platform/',
+        '/about/zhidian/',
+        '/about/yitong/',
+        '/about/yibeng/',
+        '/about/zhishui/',
+        '/about/meisennier/',
+      ],
+    );
+    await select('#group .company').first().click();
+    await page.waitForURL('**/platform/');
+    assert.deepEqual(
+      await select('#supply .firm-row').evaluateAll((els) =>
+        els.map((el) => el.getAttribute('href')),
+      ),
+      [
+        '/about/zhidian/',
+        '/about/yitong/',
+        '/about/yibeng/',
+        '/about/zhishui/',
+        '/about/meisennier/',
+      ],
+    );
+    assert.equal(await select('#roles .role-card').count(), 3);
+    assert.equal(await select('#channels .channel-card').count(), 4);
+    await select('#role-dealer [data-open-contact]').click();
+    await select('#contact-modal[open]').waitFor();
+    assert.equal(
+      await select('#modal-request select').inputValue(),
+      '渠道合作',
+    );
+    await page.keyboard.press('Escape');
+    assert.equal(await select('#contact-modal[open]').count(), 0);
+    await select('#community [data-open-contact]').click();
+    await select('#contact-modal[open]').waitFor();
+    assert.equal(
+      await select('#modal-request select').inputValue(),
+      '渠道合作',
+    );
+    await page.keyboard.press('Escape');
+    assert.equal(await select('#contact-modal[open]').count(), 0);
+    await page.goto('/');
     await select('[aria-controls="scene-rooftop"]').click();
     assert.equal(await select('#scene-rooftop .equipment a').count(), 3);
-    await select('#group .company').first().click();
-    await page.waitForURL('**/products/?company=zhidian#catalog');
-    assert.equal(await select('.item:visible').count(), 6);
-    for (const [id, types] of [
-      ['zhidian', ['control', 'solar', 'pv']],
-      ['yitong', ['tank']],
-      ['yibeng', ['pump']],
-      ['zhishui', ['pump']],
-      ['meisennier', ['heat']],
-    ]) {
-      await select('[data-company="' + id + '"]').click();
-      assert.deepEqual(
-        await select('.item:visible').evaluateAll((els) => [
-          ...new Set(els.map((e) => e.dataset.type)),
-        ]),
-        types,
-      );
-    }
-    await select('[data-company=zhidian]').click();
-    await select('[data-series=pv]').click();
-    assert.equal(
-      await select('[data-company=zhidian]').getAttribute('aria-pressed'),
-      'true',
+    await select('#group .company[href="/about/zhidian/"]').click();
+    await page.waitForURL('**/about/zhidian/');
+    assert.equal(await select('#products .cat-group').count(), 3);
+    assert.deepEqual(
+      await select('#products .cat-group').evaluateAll((els) =>
+        els.map((el) => el.id),
+      ),
+      ['cat-control', 'cat-solar', 'cat-pv'],
     );
+    await page.goto('/products/#company-zhidian');
+    await select('[data-firm-notice]:not([hidden])').waitFor();
+    assert.equal(await select('[data-series-section]:visible').count(), 3);
+    assert.equal(await select('.item:visible').count(), 6);
+    await select('[data-firm-reset]').click();
+    assert.equal(await select('[data-series-section]:visible').count(), 6);
+    await select('[data-series-cta="pv"]').click();
+    await page.waitForURL('**/products/series/pv/');
     assert.equal(await select('.item:visible').count(), 2);
     await select('#search-btn').click();
     await select('#search input').fill('众联智水');
     await select('#search input').press('Enter');
+    await page.waitForURL('**/about/zhishui/');
+    assert.equal(await select('.parity-notice').count(), 1);
+    assert.match(
+      await select('.parity-notice').innerText(),
+      /众联智水.*壹泵江湖/,
+    );
+    assert.equal(
+      await select('.parity-notice a.parity-link').getAttribute('href'),
+      '/about/yibeng/',
+    );
+    await select('.company-head [data-open-contact]').click();
+    await select('#contact-modal[open]').waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await select('#contact-modal[open]').count(), 0);
+    await select('.parity-notice a.parity-link').click();
+    await page.waitForURL('**/about/yibeng/');
+    assert.equal(await select('.parity-notice').count(), 1);
+    assert.match(
+      await select('.parity-notice').innerText(),
+      /壹泵江湖.*众联智水/,
+    );
+    assert.equal(
+      await select('.parity-notice a.parity-link').getAttribute('href'),
+      '/about/zhishui/',
+    );
+    await select('.company-head [data-open-contact]').click();
+    await select('#contact-modal[open]').waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await select('#contact-modal[open]').count(), 0);
+    await page.goto('/products/series/pump/?company=zhishui');
     await select('#p2').waitFor();
     await select('[data-company=zhishui][aria-pressed="true"]').waitFor();
-    await select('[data-series=pump]').click();
     await select('[data-subtype=transfer]').click();
     assert.equal(await select('.item:visible').count(), 1);
     await select('#p2 .ask').click();
@@ -505,52 +718,104 @@ try {
     );
     await page.keyboard.press('Escape');
     await select('.back').click();
+    await page.waitForURL('**/products/series/pump/?company=zhishui&sub=transfer#return-p2');
     await select('#p2').waitFor();
     await select('[data-company=zhishui][aria-pressed="true"]').waitFor();
     assert.equal(await select('.item:visible').count(), 1);
-    assert.equal(
-      await select('[data-company=zhishui]').getAttribute('aria-pressed'),
-      'true',
-    );
-    await select('[data-scene-tab=hotel]').click();
-    await select('[data-locate-scene=hotel]').click();
-    assert.equal(await select('.item:visible').count(), 3);
-    assert.match(
-      decodeURIComponent(await select('#p2 .ask').getAttribute('href')),
-      /众联智水/,
-    );
-    assert.doesNotMatch(
-      decodeURIComponent(await select('#p3 .ask').getAttribute('href')),
-      /众联智水/,
-    );
     await select('.reset').click();
-    assert.equal(await select('.item:visible').count(), 12);
-    await select('#next').click();
-    await page.reload();
     assert.equal(await select('.item:visible').count(), 3);
-    await select('#previous').click();
-    await select('#product-search input').fill('cp25');
-    await select('#product-search button').click();
+    await select('#cat-search input').fill('cp25');
+    await select('#cat-search button').click();
     assert.equal(await select('.item:visible').count(), 1);
     assert.equal(await select('#p2').isVisible(), true);
-    await select('#product-search input').fill('XX-000-none');
-    await select('#product-search button').click();
+    await select('#cat-search input').fill('XX-000-none');
+    await select('#cat-search button').click();
     assert.equal(await select('.empty').isVisible(), true);
     await select('.empty button').click();
+    assert.equal(await select('.item:visible').count(), 3);
     await page.goto('/products/#p7');
     await page.waitForURL('**/products/commercial-hot-water/');
+    await page.goto('/products/?scene=hotel#scene-picker');
+    assert.equal(await select('[data-scene-panel="hotel"]').isVisible(), true);
     await page.goto('/about/');
-    assert.equal(await select('#companies .company-card').count(), 6);
+    assert.equal(await select('#companies .company-card').count(), 5);
+    assert.deepEqual(
+      await select('#companies .company-card .company-foot a').evaluateAll(
+        (els) => els.map((el) => el.getAttribute('href')),
+      ),
+      [
+        '/about/zhidian/',
+        '/about/yitong/',
+        '/about/yibeng/',
+        '/about/zhishui/',
+        '/about/meisennier/',
+      ],
+    );
+    assert.deepEqual(
+      await select('#companies .company-card .company-foot a').evaluateAll(
+        (els) => els.map((el) => el.textContent?.trim()),
+      ),
+      [
+        '查看详细信息',
+        '查看详细信息',
+        '查看详细信息',
+        '查看详细信息',
+        '查看详细信息',
+      ],
+    );
     assert.equal(await select('#company-repengxia').count(), 1);
-    await select('#company-repengxia [data-open-contact]').click();
-    await select('#contact-modal[open]').waitFor();
-    await page.keyboard.press('Escape');
-    assert.equal(await select('#contact-modal[open]').count(), 0);
+    assert.equal(
+      await select('#company-repengxia .platform-foot a').getAttribute('href'),
+      '/platform/',
+    );
     await select('#cooperation [data-open-contact]').first().click();
     await select('#contact-modal[open]').waitFor();
     assert.equal(
       await select('#modal-request select').inputValue(),
       '产品选型',
+    );
+    await page.keyboard.press('Escape');
+    assert.equal(await select('#contact-modal[open]').count(), 0);
+    await page.goto('/cases/');
+    assert.equal(await select('#featured-cases').isVisible(), true);
+    assert.equal(
+      await select('#featured-cases .hero-case, #featured-cases .featured-card')
+        .count(),
+      3,
+    );
+    assert.equal(await select('#case-directory .case-card:visible').count(), 4);
+    await select('button[data-industry="hotel"]').click();
+    assert.equal(await select('#featured-cases').isVisible(), false);
+    assert.equal(await select('#case-directory .case-card:visible').count(), 1);
+    assert.match(
+      (await select('#case-directory .case-card:visible').first().innerText()) ||
+        '',
+      /云栖湖畔度假酒店/,
+    );
+    await select('#case-directory .reset').click();
+    assert.equal(await select('#featured-cases').isVisible(), true);
+    assert.equal(await select('#case-directory .case-card:visible').count(), 4);
+    await select('#case-search input').fill('光伏');
+    await select('#case-search button[type=submit]').click();
+    assert.equal(await select('#featured-cases').isVisible(), false);
+    assert.equal(await select('#case-directory .case-card:visible').count(), 1);
+    await select('#case-directory .reset').click();
+    assert.equal(await select('#featured-cases').isVisible(), true);
+    assert.equal(await select('#case-directory .case-card:visible').count(), 4);
+    await select('#case-directory .case-card:visible .case-card-link')
+      .first()
+      .click();
+    await page.waitForURL('**/cases/detail/**');
+    const beforeThumbSrc = await select('#gallery-main').getAttribute('src');
+    await select('.gallery-thumbs button').nth(1).click();
+    const afterThumbSrc = await select('#gallery-main').getAttribute('src');
+    assert.notEqual(afterThumbSrc, beforeThumbSrc);
+    assert.ok((await select('#equipment-list .item').count()) >= 3);
+    await select('.overview-actions [data-open-contact]').click();
+    await select('#contact-modal[open]').waitFor();
+    assert.equal(
+      await select('#modal-request select').inputValue(),
+      '项目配套',
     );
     await page.keyboard.press('Escape');
     assert.equal(await select('#contact-modal[open]').count(), 0);
@@ -570,11 +835,18 @@ try {
   assert.equal(await fallback.locator('#cases article:visible').count(), 3);
   assert.equal(await fallback.locator('#cases .gallery:visible').count(), 0);
   assert.equal(await fallback.locator('#inquiry a:visible').count(), 4);
+  assert.match(
+    (await fallback.locator('#scene-hotel .link').getAttribute('href')) || '',
+    /^\/contact\/\?/,
+  );
   await fallback.locator('#inquiry [data-topic="渠道合作"]').click();
   await fallback.waitForURL('**/contact/?**');
   await fallback.goto('/products/');
+  assert.equal(await fallback.locator('[data-series-section]:visible').count(), 6);
   assert.equal(await fallback.locator('.item:visible').count(), 15);
-  assert.equal(await fallback.locator('.filters-area').isVisible(), false);
+  await fallback.goto('/products/series/pump/');
+  assert.equal(await fallback.locator('.item:visible').count(), 3);
+  assert.equal(await fallback.locator('.toolbar').isVisible(), false);
   await fallback.locator('#p2 .view').click();
   await fallback.waitForURL('**/products/horizontal-centrifugal-pump/');
   await fallback.locator('.overview .btn[data-open-contact]').click();
@@ -591,6 +863,29 @@ try {
   await fallback.goto('/service/');
   assert.equal(await fallback.locator('.faq-item:visible').count(), 10);
   assert.equal(await fallback.locator('.faq-controls').isVisible(), false);
+  await fallback.goto('/cases/');
+  assert.equal(await fallback.locator('#featured-cases').isVisible(), true);
+  assert.equal(
+    await fallback.locator('#case-directory .toolbar').isVisible(),
+    false,
+  );
+  assert.equal(
+    await fallback.locator('#case-directory .case-card:visible').count(),
+    7,
+  );
+  await fallback.goto('/cases/detail/');
+  assert.equal(await fallback.locator('#gallery-main').isVisible(), true);
+  assert.ok((await fallback.locator('#equipment-list .item').count()) >= 3);
+  await fallback.goto('/solutions/');
+  assert.equal(await fallback.locator('#scene-matrix').count(), 0);
+  assert.equal(await fallback.locator('#solution-overview [data-overview-stat]').count(), 4);
+  assert.equal(await fallback.locator('#solution-overview [data-overview-pillar]').count(), 3);
+  assert.equal(await fallback.locator('#solution-overview [data-overview-scene]').count(), 4);
+  assert.equal(await fallback.locator('[data-scene-card]:visible').count(), 4);
+  await fallback.locator('#hotel a[href="/solutions/hotel/"]').click();
+  await fallback.waitForURL('**/solutions/hotel/');
+  assert.equal(await fallback.locator('#approach .white-card').count(), 2);
+  assert.ok((await fallback.locator('#equipment .item').count()) >= 3);
   await fallback.close();
   console.log('no-script fallback checked');
   console.log(errors);

@@ -1,0 +1,1013 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageBanner from '../../components/PageBanner.astro';
+import Title from '../../components/Title.astro';
+import HomeInquiry from '../../components/HomeInquiry.astro';
+import { bannerMedia, categories, pages } from '../../data/site';
+import {
+  caseIndustries,
+  cases,
+  featuredCases,
+  industryName,
+} from '../../data/cases';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Check from 'lucide-astro/Check';
+import ChevronLeft from 'lucide-astro/ChevronLeft';
+import ChevronRight from 'lucide-astro/ChevronRight';
+import MapPin from 'lucide-astro/MapPin';
+import RotateCcw from 'lucide-astro/RotateCcw';
+import Search from 'lucide-astro/Search';
+import X from 'lucide-astro/X';
+
+const featured = featuredCases();
+const heroCase = featured[0];
+const pairCases = featured.slice(1, 3);
+
+const industryCounts = new Map<string, number>();
+for (const c of cases) {
+  industryCounts.set(c.industry, (industryCounts.get(c.industry) ?? 0) + 1);
+}
+
+const catMap = new Map(categories.map((c) => [c.id, c.role]));
+const usedCategories = categories.filter((cat) =>
+  cases.some((c) => c.categoryIds.includes(cat.id)),
+);
+---
+
+<BaseLayout page="cases">
+  <PageBanner
+    en={pages.cases.en}
+    title={pages.cases.name}
+    desc={pages.cases.desc}
+    media={bannerMedia.cases}
+  />
+
+  <section id="featured-cases" class="section">
+    <div class="wrap">
+      <div class="row section-head">
+        <Title title="标杆工程示例" en="Featured Cases" />
+        <small class="sample-tip">项目名称、工况数据与配图均为示例模板</small>
+      </div>
+
+      {heroCase && (
+        <article class="hero-case" data-enter>
+          <div class="hero-media">
+            <img
+              src={'/' + heroCase.image + '.webp'}
+              width="764"
+              height="508"
+              alt={heroCase.name}
+              loading="eager"
+            />
+            <div class="badge-stack">
+              <span class="badge primary">{industryName(heroCase.industry)}</span>
+              <span class="badge sample">标杆示例</span>
+            </div>
+          </div>
+          <div class="hero-body">
+            <div class="meta-line">
+              <span>
+                <MapPin size={14} aria-hidden="true" />
+                {heroCase.region}
+              </span>
+              <span>{heroCase.year} 年</span>
+              <span>{heroCase.scale}</span>
+            </div>
+            <h3>{heroCase.name}</h3>
+            <p class="hero-detail">{heroCase.detail}</p>
+            <dl class="hero-metrics">
+              {heroCase.metrics.map(([label, val]) => (
+                <div>
+                  <dt>{label}</dt>
+                  <dd>{val}</dd>
+                </div>
+              ))}
+            </dl>
+            <ul class="hero-highlights">
+              {heroCase.highlights.map((item) => (
+                <li>
+                  <Check size={15} aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="equip-summary">
+              <b>核心配置</b>
+              <span>{heroCase.equipment}</span>
+            </div>
+            <div class="hero-actions">
+              <a class="btn" href={heroCase.href}>
+                查看案例详情 <ArrowRight size={17} />
+              </a>
+              <a
+                class="btn outline"
+                href={'/contact/?topic=项目配套&item=' + encodeURIComponent(heroCase.name + '同类项目')}
+                data-open-contact
+                data-topic="项目配套"
+                data-item={heroCase.name + '同类项目'}
+              >
+                咨询同类项目 <ArrowUpRight size={17} />
+              </a>
+            </div>
+          </div>
+        </article>
+      )}
+
+      <div class="featured-pair">
+        {pairCases.map((c) => (
+          <article class="featured-card" data-enter>
+            <div class="featured-media">
+              <img
+                src={'/' + c.image + '.webp'}
+                width="764"
+                height="508"
+                alt={c.name}
+                loading="lazy"
+              />
+              <div class="badge-stack">
+                <span class="badge primary">{industryName(c.industry)}</span>
+                <span class="badge sample">标杆示例</span>
+              </div>
+            </div>
+            <div class="featured-body">
+              <div class="meta-line">
+                <span>
+                  <MapPin size={14} aria-hidden="true" />
+                  {c.region}
+                </span>
+                <span>{c.year} 年</span>
+              </div>
+              <h3>{c.name}</h3>
+              <p class="featured-desc">{c.detail}</p>
+              <dl class="featured-metrics">
+                {c.metrics.map(([label, val]) => (
+                  <div>
+                    <dt>{label}</dt>
+                    <dd>{val}</dd>
+                  </div>
+                ))}
+              </dl>
+              <ul class="featured-highlights">
+                {c.highlights.slice(0, 2).map((item) => (
+                  <li>
+                    <Check size={14} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <div class="equip-summary compact">
+                <b>核心配置</b>
+                <span>{c.equipment}</span>
+              </div>
+              <div class="featured-actions">
+                <a class="link primary-link" href={c.href}>
+                  查看案例详情 <ArrowRight size={16} />
+                </a>
+                <a
+                  class="link"
+                  href={'/contact/?topic=项目配套&item=' + encodeURIComponent(c.name + '同类项目')}
+                  data-open-contact
+                  data-topic="项目配套"
+                  data-item={c.name + '同类项目'}
+                >
+                  咨询同类项目 <ArrowUpRight size={16} />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="case-directory" class="soft section">
+    <div class="wrap">
+      <div class="dir-head">
+        <div>
+          <div class="eyebrow">Case Directory</div>
+          <h2>行业案例库</h2>
+          <p class="mode-hint" data-mode-hint>
+            以下展示全部代表性行业示例案例，支持按细分子行业、核心设备与关键词快速检索。
+          </p>
+        </div>
+      </div>
+
+      <div class="toolbar" hidden>
+        <div class="toolbar-row primary-row">
+          <div class="pill-group" role="group" aria-label="按行业筛选">
+            <button type="button" data-industry="" aria-pressed="true">
+              全部行业 <small>{cases.length}</small>
+            </button>
+            {caseIndustries.map((ind) => (
+              <button type="button" data-industry={ind.id} aria-pressed="false">
+                {ind.name} <small>{industryCounts.get(ind.id) ?? 0}</small>
+              </button>
+            ))}
+          </div>
+          <div class="search-sort">
+            <form id="case-search" role="search" aria-label="搜索行业案例">
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="search"
+                name="q"
+                maxlength="80"
+                placeholder="搜索项目名、地域、规模或设备"
+                aria-label="搜索项目名、地域、规模或设备"
+              />
+              <button type="submit">搜索</button>
+            </form>
+            <div class="sort-toggle" role="group" aria-label="排序方式">
+              <button type="button" data-sort="featured" aria-pressed="true">
+                精选优先
+              </button>
+              <button type="button" data-sort="year" aria-pressed="false">
+                最新交付
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar-row secondary-row">
+          <div class="cat-group" role="group" aria-label="按核心设备筛选">
+            <span class="group-label">核心设备</span>
+            <div class="cat-pills">
+              <button type="button" data-cat="" aria-pressed="true">
+                全部设备
+              </button>
+              {usedCategories.map((cat) => (
+                <button type="button" data-cat={cat.id} aria-pressed="false">
+                  {cat.role}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div class="toolbar-meta">
+            <div class="scene-chip" data-scene-chip hidden>
+              <span></span>
+              <button
+                type="button"
+                data-clear-scene
+                aria-label="清除场景筛选"
+              >
+                <X size={13} aria-hidden="true" />
+              </button>
+            </div>
+            <span class="result-count" aria-live="polite">
+              共 {cases.length} 项案例
+            </span>
+            <button type="button" class="reset" data-reset disabled>
+              <RotateCcw size={14} aria-hidden="true" />
+              重置
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-grid">
+        {cases.map((c, idx) => {
+          const indLabel = industryName(c.industry);
+          const catLabels = c.categoryIds
+            .map((id) => catMap.get(id))
+            .filter((v): v is string => Boolean(v));
+          const searchText = [
+            c.name,
+            indLabel,
+            c.region,
+            c.scale,
+            c.scope,
+            c.equipment,
+            c.detail,
+            ...catLabels,
+          ].join(' ');
+          return (
+            <article
+              class="case-card"
+              data-featured={String(c.featured)}
+              data-industry={c.industry}
+              data-scene={c.scene}
+              data-categories={c.categoryIds.join(',')}
+              data-year={String(c.year)}
+              data-order={String(idx)}
+              data-search={searchText}
+            >
+              <a class="case-card-link" href={c.href} data-case-link>
+                <div class="card-media">
+                  <img
+                    src={'/' + c.image + '.webp'}
+                    width="764"
+                    height="508"
+                    alt={c.name}
+                    loading="lazy"
+                  />
+                  <span class="card-industry">{indLabel}</span>
+                </div>
+                <div class="card-body">
+                  <h3>{c.name}</h3>
+                  <p class="card-scale">{c.scope}</p>
+                  <div class="card-foot">
+                    <div class="card-cats">
+                      {catLabels.slice(0, 2).map((role) => (
+                        <span>{role}</span>
+                      ))}
+                    </div>
+                    <div class="card-meta">
+                      <span>{c.region.replace('（示例）', '')} · {c.year}</span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="empty" hidden>
+        <Search size={28} aria-hidden="true" />
+        <h3>未找到匹配的行业案例</h3>
+        <p>可调整行业、设备筛选条件或更换关键词，也可一键重置恢复全部案例。</p>
+        <button type="button" class="btn" data-reset>
+          重置筛选条件
+        </button>
+      </div>
+
+      <nav class="pagination" hidden aria-label="案例分页">
+        <button type="button" id="case-prev" aria-label="上一页">
+          <ChevronLeft size={18} />
+        </button>
+        <div class="numbers"></div>
+        <button type="button" id="case-next" aria-label="下一页">
+          <ChevronRight size={18} />
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <HomeInquiry />
+</BaseLayout>
+
+<script>
+  import '../../scripts/casesCatalog';
+</script>
+
+<style>
+  :global(main) {
+    --pad: clamp(64px, 5.5vw, 100px);
+  }
+  :global(#inquiry) {
+    padding-top: var(--pad);
+  }
+
+  .section-head {
+    align-items: end;
+    flex-wrap: wrap;
+  }
+  .section-head :global(.section-title) {
+    margin-bottom: 24px;
+  }
+  .sample-tip {
+    color: var(--gray);
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+
+  /* M2: 主推大横卡 */
+  .hero-case {
+    display: grid;
+    grid-template-columns: 52% minmax(0, 1fr);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px #1123360a;
+    margin-bottom: clamp(22px, 2.4vw, 34px);
+  }
+  .hero-media {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 360px;
+    background: var(--soft);
+    overflow: hidden;
+  }
+  .hero-media img,
+  .featured-media img,
+  .card-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s;
+  }
+  .hero-case:hover .hero-media img,
+  .featured-card:hover .featured-media img,
+  .case-card:hover .card-media img {
+    transform: scale(1.04);
+  }
+  .badge-stack {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    backdrop-filter: blur(8px);
+  }
+  .badge.primary {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .badge.sample {
+    background: rgba(17, 35, 54, 0.78);
+    color: #e6f2fc;
+  }
+  .hero-body {
+    min-width: 0;
+    padding: clamp(24px, 2.8vw, 40px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    font-size: 13px;
+    color: var(--gray);
+  }
+  .meta-line span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .hero-body h3 {
+    font-size: clamp(24px, 2.1vw, 34px);
+    color: var(--ink);
+  }
+  .hero-detail {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--gray);
+  }
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 4px 0;
+    padding: 14px 16px;
+    background: var(--soft);
+    border-radius: 10px;
+  }
+  .hero-metrics dt,
+  .featured-metrics dt {
+    font-size: 12px;
+    color: var(--gray);
+  }
+  .hero-metrics dd,
+  .featured-metrics dd {
+    margin: 4px 0 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .hero-highlights,
+  .featured-highlights {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .hero-highlights li,
+  .featured-highlights li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #323c47;
+  }
+  .hero-highlights :global(svg),
+  .featured-highlights :global(svg) {
+    color: var(--accent);
+    margin-top: 3px;
+  }
+  .equip-summary {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--gray);
+  }
+  .equip-summary b {
+    flex-shrink: 0;
+    color: var(--accent-dark);
+    font-size: 12.5px;
+    background: var(--accent-tint);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+
+  /* M2: 双栏精装标杆卡 */
+  .featured-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .featured-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition:
+      border-color 0.24s,
+      box-shadow 0.24s;
+  }
+  .featured-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 10px 28px #1123360d;
+  }
+  .featured-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .featured-body {
+    padding: clamp(20px, 2.2vw, 30px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+  .featured-body h3 {
+    font-size: clamp(20px, 1.6vw, 26px);
+  }
+  .featured-desc {
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+  .featured-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    background: var(--soft);
+    border-radius: 8px;
+  }
+  .featured-metrics dd {
+    font-size: 14.5px;
+  }
+  .featured-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .primary-link {
+    color: var(--accent);
+  }
+
+  /* M3: 案例库与筛选工具栏 */
+  .dir-head {
+    margin-bottom: 24px;
+  }
+  .mode-hint {
+    margin-top: 8px;
+    font-size: 14.5px;
+    color: var(--gray);
+  }
+  .toolbar {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 26px;
+    display: grid;
+    gap: 16px;
+  }
+  .toolbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 18px;
+    flex-wrap: wrap;
+  }
+  .secondary-row {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1 1 460px;
+    min-width: 0;
+  }
+  .pill-group button,
+  .cat-pills button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--soft);
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .pill-group button small {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--gray);
+  }
+  .pill-group button:hover,
+  .cat-pills button:hover {
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+  .pill-group button[aria-pressed='true'],
+  .cat-pills button[aria-pressed='true'] {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .pill-group button[aria-pressed='true'] small {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .search-sort {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #case-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 6px 0 12px;
+    height: 40px;
+    min-width: min(100%, 270px);
+  }
+  #case-search :global(svg) {
+    color: var(--gray);
+  }
+  #case-search input {
+    border: 0;
+    background: transparent;
+    outline: none;
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  #case-search button {
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #case-search button:hover {
+    background: var(--accent-dark);
+  }
+
+  .sort-toggle {
+    display: inline-flex;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .sort-toggle button {
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray);
+    white-space: nowrap;
+  }
+  .sort-toggle button[aria-pressed='true'] {
+    background: #ffffff;
+    color: var(--accent);
+    box-shadow: 0 1px 4px #11233614;
+  }
+
+  .cat-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .group-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray);
+    white-space: nowrap;
+  }
+  .cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cat-pills button {
+    padding: 5px 11px;
+    font-size: 13px;
+  }
+
+  .toolbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .scene-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    color: var(--accent-dark);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .scene-chip button {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    color: var(--accent-dark);
+  }
+  .result-count {
+    font-size: 13.5px;
+    color: var(--gray);
+    font-weight: 600;
+  }
+  .reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .reset:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .reset:not(:disabled):hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* 4-槽位标准卡片 */
+  .case-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .case-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    transition:
+      border-color 0.24s,
+      box-shadow 0.24s,
+      transform 0.24s;
+  }
+  .case-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 10px 26px #1123360d;
+    transform: translateY(-2px);
+  }
+  .case-card-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .card-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .card-industry {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(17, 35, 54, 0.8);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    backdrop-filter: blur(6px);
+  }
+  .card-body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .card-body h3 {
+    font-size: clamp(17px, 1.3vw, 20px);
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .case-card:hover h3 {
+    color: var(--accent);
+  }
+  .card-scale {
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.55;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-cats {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .card-cats span {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-tint);
+    color: var(--accent-dark);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .card-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--gray);
+    margin-left: auto;
+  }
+  .card-meta :global(svg) {
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+  .case-card:hover .card-meta :global(svg) {
+    transform: translateX(3px);
+  }
+
+  /* 空状态与分页器 */
+  .empty {
+    text-align: center;
+    background: #ffffff;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 48px 20px;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+  }
+  .empty :global(svg) {
+    color: var(--accent);
+  }
+  .empty h3 {
+    font-size: 20px;
+  }
+  .empty p {
+    font-size: 14.5px;
+    max-width: 34em;
+  }
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 32px;
+  }
+  .pagination button,
+  .pagination :global(.numbers button) {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .pagination .numbers {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .pagination :global(.numbers button[aria-current='page']) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  @media (max-width: 1080px) {
+    .hero-case {
+      grid-template-columns: 1fr;
+    }
+    .hero-media {
+      aspect-ratio: 16 / 10;
+      height: auto;
+      min-height: 0;
+    }
+    .case-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 740px) {
+    .featured-pair,
+    .case-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-metrics,
+    .featured-metrics {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .hero-actions .btn {
+      width: 100%;
+    }
+    .toolbar {
+      padding: 14px;
+    }
+    .search-sort {
+      width: 100%;
+    }
+    #case-search {
+      width: 100%;
+      min-width: 0;
+    }
+    .toolbar-meta {
+      margin-left: 0;
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+</style>

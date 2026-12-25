@@ -1,6 +1,6 @@
 ---
 import { projects } from '../data/home';
-import { productPath, products, scenes } from '../data/site';
+import { productPath, solutionPath, products, scenes } from '../data/site';
 import Title from './Title.astro';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import ArrowRight from 'lucide-astro/ArrowRight';
@@ -9,8 +9,13 @@ const featured = projects.slice(0, 3);
 ---
 
 <section id="cases" class="wrap section">
-  <div class="row heading">
-    <Title title="精选工程案例" en="Projects" />
+  <div class="heading">
+    <Title
+      title="精选工程案例"
+      en="Projects"
+      link="/cases/"
+      label="查看全部案例"
+    />
     <small>项目名称、图片与配置均为示例</small>
   </div>
   <div class="gallery" data-enter>
@@ -41,7 +46,7 @@ const featured = projects.slice(0, 3);
       <article>
         <h3>{p.name}</h3>
         <p>{p.detail}</p>
-        <a class="link" href={'/solutions/#' + p.scene}>
+        <a class="link" href={solutionPath(p.scene)}>
           相关方案
         </a>
       </article>
@@ -78,9 +83,14 @@ const featured = projects.slice(0, 3);
         <h4>项目交付</h4>
         <p>{p.result}</p>
         <div class="row">
-          <a class="link" href={'/solutions/#' + p.scene}>
-            相关方案 <ArrowRight size={16} />
-          </a>
+          <div class="dialog-links">
+            <a class="link" href={p.href}>
+              查看完整案例详情 <ArrowRight size={16} />
+            </a>
+            <a class="link" href={solutionPath(p.scene)}>
+              相关方案 <ArrowRight size={16} />
+            </a>
+          </div>
           <a
             class="btn"
             href={'/contact/?topic=项目配套&item=' + p.name + '同类项目'}
@@ -105,11 +115,21 @@ const featured = projects.slice(0, 3);
 </script>
 <style>
   .heading {
-    align-items: end;
+    margin-bottom: 24px;
+  }
+  .heading :global(.section-title) {
+    margin-bottom: 8px;
   }
   .heading small {
+    display: block;
     color: var(--gray);
-    margin-bottom: 36px;
+    font-size: 13.5px;
+  }
+  .dialog-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    align-items: center;
   }
   .gallery {
     display: grid;

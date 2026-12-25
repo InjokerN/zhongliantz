@@ -5,7 +5,7 @@ import Applications from '../components/Applications.astro';
 import Group from '../components/Group.astro';
 import Projects from '../components/Projects.astro';
 import HomeInquiry from '../components/HomeInquiry.astro';
-import { categories, companiesFor } from '../data/site';
+import { categories, categoryPath, companiesFor } from '../data/site';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowDown from 'lucide-astro/ArrowDown';
 ---
@@ -67,7 +67,7 @@ import ArrowDown from 'lucide-astro/ArrowDown';
       {categories.map((c) => (
         <a
           class:list={['category', { photographic: c.photographic }]}
-          href={'/products/#' + c.id}
+          href={categoryPath(c.id)}
           data-enter
         >
           <div class="product-copy">

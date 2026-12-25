@@ -1,6 +1,6 @@
 ---
 import Title from './Title.astro';
-import { productPath, scenes, products } from '../data/site';
+import { productPath, solutionPath, scenes, products } from '../data/site';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 ---
@@ -12,7 +12,7 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
       <div class="switch" aria-label="应用场景">
         {scenes.map((s) => (
           <a
-            href={'/solutions/#' + s.id}
+            href={solutionPath(s.id)}
             aria-pressed={s.id === 'hotel'}
             aria-controls={'scene-' + s.id}
           >
@@ -54,10 +54,16 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
               ))}
             </div>
             <div class="scene-actions">
-              <a class="btn" href={'/solutions/#' + s.id}>
+              <a class="btn" href={solutionPath(s.id)}>
                 查看完整方案 <ArrowRight size={18} />
               </a>
-              <a class="link" href={'/contact/?topic=项目配套&item=' + s.name}>
+              <a
+                class="link"
+                href={'/contact/?topic=项目配套&item=' + s.name}
+                data-open-contact
+                data-topic="项目配套"
+                data-item={s.name}
+              >
                 咨询{s.name} <ArrowUpRight size={17} />
               </a>
             </div>

@@ -1,0 +1,946 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import HomeInquiry from '../../components/HomeInquiry.astro';
+import {
+  brand,
+  categories,
+  categoryPath,
+  companiesFor,
+  pages,
+  scenes,
+  sceneNeeds,
+  sceneProducts,
+  sceneRequirement,
+  solutionPath,
+  type Scene,
+} from '../../data/site';
+import { casesForScene, industryName } from '../../data/cases';
+import ArrowLeft from 'lucide-astro/ArrowLeft';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Check from 'lucide-astro/Check';
+import ChevronRight from 'lucide-astro/ChevronRight';
+
+export function getStaticPaths() {
+  return scenes.map((scene) => ({
+    params: { id: scene.id },
+    props: { scene },
+  }));
+}
+
+interface Props {
+  scene: Scene;
+}
+
+const { scene: s } = Astro.props;
+const equipList = sceneProducts(s);
+const req = sceneRequirement(s);
+const needs = sceneNeeds(s);
+const relatedCases = casesForScene(s.id, 3);
+const otherScenes = scenes.filter((item) => item.id !== s.id);
+const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=${encodeURIComponent(req)}`;
+const hasPump =
+  s.systemRoles.some((r) => r.categoryId === 'pump') ||
+  equipList.some((p) => p.type === 'pump');
+---
+
+<BaseLayout
+  page="solutions"
+  title={`${s.name}解决方案 | ${pages.solutions.name} | ${brand.name}`}
+  description={s.intro}
+  shareImage={`/${s.image}.webp`}
+>
+  <section class="detail-top">
+    <div class="wrap">
+      <div class="top-bar">
+        <nav class="crumbs" aria-label="面包屑">
+          <a href="/">首页</a>
+          <ChevronRight size={14} aria-hidden="true" />
+          <a href="/solutions/">解决方案</a>
+          <ChevronRight size={14} aria-hidden="true" />
+          <span aria-current="page">{s.name}</span>
+        </nav>
+        <a class="link back" href="/solutions/">
+          <ArrowLeft size={16} aria-hidden="true" />
+          返回解决方案
+        </a>
+      </div>
+
+      <nav class="scene-switch" aria-label="切换应用场景">
+        {scenes.map((item, idx) => (
+          <a
+            href={solutionPath(item.id)}
+            aria-current={item.id === s.id ? 'page' : undefined}
+          >
+            <span class="switch-idx" aria-hidden="true">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <span>{item.name}</span>
+          </a>
+        ))}
+      </nav>
+
+      <div class="overview-grid">
+        <figure class="hero-media">
+          <img
+            src={`/${s.image}.webp`}
+            width="764"
+            height="508"
+            alt={`${s.name}应用场景示例`}
+            fetchpriority="high"
+          />
+        </figure>
+
+        <div class="overview-body">
+          <div class="eyebrow">{s.en}</div>
+          <h1>{s.name} · {s.title}</h1>
+          <p class="lead">{s.intro}</p>
+
+          <dl class="metrics-grid">
+            {s.metrics.map(([label, value]) => (
+              <div class="metric-card">
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div class="overview-actions">
+            <a
+              class="btn"
+              href={contactHref}
+              data-open-contact
+              data-topic="项目配套"
+              data-item={req}
+            >
+              咨询此方案 <ArrowUpRight size={17} />
+            </a>
+            <a class="btn outline" href="#equipment">
+              查看设备配置 <ArrowRight size={17} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft section" id="approach">
+    <div class="wrap">
+      <div class="eyebrow">01 / Challenges &amp; Approach</div>
+      <h2>工况痛点与系统配置思路</h2>
+      <div class="split-cards">
+        <article class="white-card">
+          <h3>常见工况痛点与边界</h3>
+          <ul class="challenge-list">
+            {s.challenges.map((text, idx) => (
+              <li>
+                <span class="badge-num" aria-hidden="true">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+        <article class="white-card">
+          <h3>系统配置与规划思路</h3>
+          <ol class="step-list">
+            {s.steps.map((text, idx) => (
+              <li>
+                <span class="badge-num accent" aria-hidden="true">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ol>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="equipment">
+    <div class="wrap">
+      <div class="row section-head">
+        <div>
+          <div class="eyebrow">02 / Equipment &amp; System Roles</div>
+          <h2>推荐设备组合与系统分工</h2>
+        </div>
+        <a class="link" href={`/products/?scene=${s.id}#scene-picker`}>
+          查看同类产品系列 <ArrowRight size={17} />
+        </a>
+      </div>
+
+      <div class="roles-grid">
+        {s.systemRoles.map((item) => {
+          const cat = categories.find((c) => c.id === item.categoryId);
+          const firms = companiesFor(item.categoryId);
+          return (
+            <a class="role-card" href={categoryPath(item.categoryId)}>
+              <div class="role-head">
+                <strong>{cat?.name ?? item.categoryId}</strong>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </div>
+              {firms.length > 0 && (
+                <div class="role-firms">
+                  {firms.map((f) => f.name).join(' · ')}
+                </div>
+              )}
+              <p>{item.role}</p>
+            </a>
+          );
+        })}
+      </div>
+
+      <div class="equip-grid">
+        {equipList.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+
+      <div class="equip-notes">
+        {hasPump && (
+          <p>
+            水泵业务说明：本方案涉及水泵配套，集团旗下<strong>壹泵江湖</strong>与<strong>众联智水</strong>均平权承接循环、输送及增压水泵业务，具体型号与归属以项目正式选型确认结果为准。
+          </p>
+        )}
+        <p>
+          选型边界提示：所列设备组合、型号及工况参数均为示例参考，实际工程配置需结合项目所在城市气候、建筑负荷与现有机房条件逐项复核。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft section" id="preparation">
+    <div class="wrap">
+      <div class="eyebrow">03 / Preparation &amp; Cases</div>
+      <h2>选型准备清单与关联工程案例</h2>
+
+      <div class="prep-layout">
+        <div class="prep-card">
+          <h3>咨询前可准备的项目资料</h3>
+          <p class="prep-desc">
+            整理以下基础条件，有助于售前技术团队更快核对{s.name}的负荷边界与设备配置。
+          </p>
+          <ul class="needs-list">
+            {needs.map((item) => (
+              <li>
+                <Check size={16} aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <aside class="consult-card">
+          <div class="consult-badge">项目配套咨询</div>
+          <h3>获取{s.name}初选配置建议</h3>
+          <p>
+            提交项目所在城市、规模与使用时段，或附既有图纸及设备铭牌，由对应业务团队协助复核方案组合。
+          </p>
+          <div class="consult-actions">
+            <a
+              class="btn white"
+              href={contactHref}
+              data-open-contact
+              data-topic="项目配套"
+              data-item={req}
+            >
+              立即咨询此方案 <ArrowUpRight size={17} />
+            </a>
+            <a class="consult-link" href="/service/">
+              查看选型常见问题 <ArrowRight size={15} />
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      {relatedCases.length > 0 && (
+        <div class="cases-block">
+          <div class="row cases-head">
+            <h3>相关工程案例示例</h3>
+            <a class="link" href={`/cases/?scene=${s.id}`}>
+              查看该场景更多案例 <ArrowRight size={16} />
+            </a>
+          </div>
+          <div
+            class:list={['cases-grid', { compact: relatedCases.length <= 2 }]}
+          >
+            {relatedCases.map((item) => (
+              <a class="case-card" href={item.href}>
+                <div class="case-media">
+                  <img
+                    src={`/${item.image}.webp`}
+                    width="764"
+                    height="508"
+                    alt={item.name}
+                    loading="lazy"
+                  />
+                  <span>{industryName(item.industry)}</span>
+                </div>
+                <div class="case-body">
+                  <h4>{item.name}</h4>
+                  <p>{item.scope}</p>
+                  <span class="case-cta">
+                    查看案例详情 <ArrowRight size={15} />
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section" id="other-scenes">
+    <div class="wrap">
+      <div class="row section-head">
+        <div>
+          <div class="eyebrow">Other Solutions</div>
+          <h2>其他应用场景导览</h2>
+        </div>
+        <a class="link" href="/solutions/">
+          返回方案总览 <ArrowRight size={17} />
+        </a>
+      </div>
+      <div class="other-grid">
+        {otherScenes.map((other) => (
+          <a class="other-card" href={solutionPath(other.id)}>
+            <div class="other-media">
+              <img
+                src={`/${other.image}.webp`}
+                width="764"
+                height="508"
+                alt={`${other.name}应用场景`}
+                loading="lazy"
+              />
+            </div>
+            <div class="other-body">
+              <span class="other-en">{other.en}</span>
+              <h3>{other.name}</h3>
+              <p>{other.title}</p>
+              <span class="other-cta">
+                查看方案 <ArrowRight size={15} />
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <HomeInquiry />
+</BaseLayout>
+
+<style>
+  :global(main) {
+    --pad: clamp(60px, 5.2vw, 92px);
+  }
+  :global(#inquiry) {
+    padding-top: var(--pad);
+  }
+
+  /* M0 顶栏与切换条 */
+  .detail-top {
+    padding: clamp(22px, 2.5vw, 34px) 0 var(--pad);
+    background: #ffffff;
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--gray);
+    min-width: 0;
+  }
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+  .crumbs span {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .scene-switch {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2.2vw, 34px);
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: clamp(24px, 3vw, 40px);
+  }
+  .scene-switch::-webkit-scrollbar {
+    display: none;
+  }
+  .scene-switch a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 48px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gray);
+    position: relative;
+    white-space: nowrap;
+  }
+  .switch-idx {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    opacity: 0.72;
+  }
+  .scene-switch a:hover,
+  .scene-switch a[aria-current='page'] {
+    color: var(--accent);
+  }
+  .scene-switch a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--accent-bright);
+    border-radius: 2px 2px 0 0;
+  }
+
+  /* M1 方案概览双栏 */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 48% minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: center;
+  }
+  .hero-media {
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 3 / 2;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--soft);
+    border: 1px solid var(--line);
+  }
+  .hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .overview-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .overview-body .eyebrow {
+    margin-bottom: 0;
+  }
+  h1 {
+    font-size: clamp(26px, 2.6vw, 42px);
+    color: var(--ink);
+  }
+  .lead {
+    font-size: 15.5px;
+    line-height: 1.8;
+    color: var(--gray);
+  }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 4px 0;
+  }
+  .metric-card {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 13px 15px;
+    min-width: 0;
+  }
+  .metric-card dt {
+    font-size: 12.5px;
+    color: var(--gray);
+  }
+  .metric-card dd {
+    margin: 5px 0 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .overview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  /* M2 工况痛点与系统配置思路 */
+  .split-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+    margin-top: 26px;
+  }
+  .white-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(22px, 2.4vw, 34px);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .white-card h3 {
+    font-size: 20px;
+    color: var(--ink);
+  }
+  .challenge-list,
+  .step-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .challenge-list li,
+  .step-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 15px;
+    line-height: 1.75;
+    color: #2f3944;
+  }
+  .badge-num {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    color: var(--gray);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .badge-num.accent {
+    background: var(--accent-tint);
+    border-color: var(--accent-border);
+    color: var(--accent-dark);
+  }
+
+  /* M3 推荐设备组合与系统分工 */
+  .section-head {
+    align-items: end;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    margin-bottom: clamp(22px, 2.5vw, 32px);
+  }
+  .role-card {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    transition:
+      border-color 0.24s,
+      background-color 0.24s,
+      box-shadow 0.24s;
+  }
+  .role-card:hover {
+    background: #ffffff;
+    border-color: var(--accent-border);
+    box-shadow: 0 8px 22px #1123360d;
+  }
+  .role-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .role-head strong {
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .role-head :global(svg) {
+    color: var(--accent);
+    transition: transform 0.22s;
+  }
+  .role-card:hover .role-head strong {
+    color: var(--accent);
+  }
+  .role-card:hover .role-head :global(svg) {
+    transform: translate(2px, -2px);
+  }
+  .role-firms {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent-dark);
+  }
+  .role-card p {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .equip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .equip-notes {
+    margin-top: 22px;
+    padding: 16px 20px;
+    border-radius: 10px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    display: grid;
+    gap: 6px;
+  }
+  .equip-notes p {
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+
+  /* M4 选型准备清单与关联工程案例 */
+  .prep-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--gap);
+    margin-top: 26px;
+  }
+  .prep-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(22px, 2.4vw, 34px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .prep-card h3 {
+    font-size: 20px;
+    color: var(--ink);
+  }
+  .prep-desc {
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+  .needs-list {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+  .needs-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--soft);
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .needs-list :global(svg) {
+    color: var(--accent);
+    margin-top: 3px;
+  }
+
+  .consult-card {
+    background: linear-gradient(125deg, #0e2438 0%, var(--accent-dark) 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: clamp(22px, 2.4vw, 34px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .consult-badge {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--accent-on-dark);
+  }
+  .consult-card h3 {
+    font-size: clamp(20px, 1.6vw, 24px);
+    color: #ffffff;
+  }
+  .consult-card p {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: #d6e2ee;
+  }
+  .consult-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  .consult-actions .btn {
+    height: 46px;
+    min-width: auto;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+  .consult-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+  .consult-link:hover {
+    color: var(--accent-on-dark);
+  }
+
+  .cases-block {
+    margin-top: clamp(32px, 3.6vw, 48px);
+  }
+  .cases-head {
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .cases-head h3 {
+    font-size: clamp(20px, 1.6vw, 24px);
+    color: var(--ink);
+  }
+  .cases-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .cases-grid.compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .case-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition:
+      border-color 0.24s,
+      box-shadow 0.24s;
+  }
+  .case-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 10px 24px #1123360d;
+  }
+  .case-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .case-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+  .case-card:hover .case-media img {
+    transform: scale(1.04);
+  }
+  .case-media span {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(17, 35, 54, 0.8);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .case-body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .case-body h4 {
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .case-body p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .case-cta {
+    margin-top: auto;
+    padding-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* M5 其他应用场景导览 */
+  .other-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .other-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition:
+      border-color 0.24s,
+      box-shadow 0.24s;
+  }
+  .other-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 10px 24px #1123360d;
+  }
+  .other-media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .other-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+  .other-card:hover .other-media img {
+    transform: scale(1.04);
+  }
+  .other-body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .other-en {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .other-body h3 {
+    font-size: 19px;
+    color: var(--ink);
+  }
+  .other-body p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .other-cta {
+    margin-top: auto;
+    padding-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  @media (max-width: 1080px) {
+    .metrics-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .roles-grid,
+    .equip-grid,
+    .cases-grid,
+    .other-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .prep-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .overview-grid,
+    .split-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .metrics-grid,
+    .roles-grid,
+    .equip-grid,
+    .needs-list,
+    .cases-grid,
+    .cases-grid.compact,
+    .other-grid {
+      grid-template-columns: 1fr;
+    }
+    .overview-actions .btn,
+    .consult-actions .btn {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .role-card,
+    .role-head :global(svg),
+    .case-card,
+    .case-media img,
+    .other-card,
+    .other-media img {
+      transition: none;
+    }
+    .role-card:hover .role-head :global(svg),
+    .case-card:hover .case-media img,
+    .other-card:hover .other-media img {
+      transform: none;
+    }
+  }
+</style>

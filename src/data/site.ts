@@ -224,6 +224,11 @@ export const pages = {
     en: 'ENERGY & WATER',
     desc: '众联投资集团聚焦能源与水系统产业，统筹 5 家实业企业与热泵侠产业集成平台，提供热泵、水泵、水箱、电控、太阳能和光伏产品选型与项目配套服务。',
   },
+  platform: {
+    name: '产业平台',
+    en: 'PLATFORM',
+    desc: '热泵侠产业集成平台：聚合众联投资集团自有全系产品与行业优秀产品，提供品牌宣发、终端用户服务、经销商采购与安装师傅活动支持。',
+  },
   products: {
     name: '产品中心',
     en: 'PRODUCTS',
@@ -233,6 +238,11 @@ export const pages = {
     name: '解决方案',
     en: 'SOLUTIONS',
     desc: '从供暖、供水和用能需求出发，了解不同场景的设备组合。',
+  },
+  cases: {
+    name: '行业案例',
+    en: 'CASE STUDIES',
+    desc: '覆盖酒店民宿、住宅采暖、工业园区、医院学校与屋顶能源等代表性工程案例，支持按行业与核心设备快速检索。',
   },
   service: {
     name: '服务支持',
@@ -253,8 +263,10 @@ export const pages = {
 export type Page = keyof typeof pages;
 export const bannerMedia: Record<Page, string> = {
   home: 'hero',
+  platform: 'group',
   products: 'hero',
   solutions: 'hotel',
+  cases: 'resort',
   service: 'factory',
   about: 'group',
   contact: 'home',
@@ -338,6 +350,7 @@ export interface Product {
   specs: [string, string][];
   companyIds?: string[];
   documents?: { label: string; href: string }[];
+  featured?: boolean;
   status: 'sample' | 'published';
 }
 export const products: Product[] = [
@@ -598,18 +611,67 @@ export const products: Product[] = [
   },
 ];
 
-export const scenes = [
+export type CategoryId = 'heat' | 'pump' | 'tank' | 'control' | 'solar' | 'pv';
+
+export interface SceneSystemRole {
+  categoryId: CategoryId;
+  role: string;
+}
+
+export interface Scene {
+  id: string;
+  name: string;
+  shortName: string;
+  en: string;
+  image: string;
+  title: string;
+  intro: string;
+  metrics: [string, string][];
+  challenges: string[];
+  steps: string[];
+  systemRoles: SceneSystemRole[];
+  products: number[];
+  needs: string;
+}
+
+export const scenes: Scene[] = [
   {
     id: 'home',
     name: '住宅采暖',
+    shortName: '住宅',
     en: 'RESIDENTIAL',
+    image: 'home',
     title: '让不同房间按需供暖',
     intro:
       '住宅的朝向、保温条件和使用时段各不相同。先按房间梳理热负荷，再确定热源和水路配置。',
+    metrics: [
+      ['典型末端', '地暖 / 风机盘管'],
+      ['配置方式', '一户一策分室控温'],
+      ['系统组成', '热泵 + 循环泵 + 缓冲水箱'],
+    ],
+    challenges: [
+      '不同朝向、外窗面积与墙体保温差异明显，仅按建筑面积估算易造成热负荷偏差。',
+      '部分房间关闭末端后系统水容量下降、阻力变化，易引发水力失衡或主机频繁启停。',
+      '室外机位通风、化霜排水与夜间静音条件受限，需在选型阶段同步核对安装边界。',
+    ],
     steps: [
       '以当地冬季气温和地暖、风机盘管的供水需求为依据选择热泵。',
       '根据各分区的管路阻力匹配循环泵，核对部分房间关闭后的流量。',
       '按系统水容量评估缓冲水箱的需求，并预留室外机通风和检修空间。',
+    ],
+    systemRoles: [
+      {
+        categoryId: 'heat',
+        role: '作为核心清洁热源，结合当地冬季气温与末端供水温度要求稳定制热。',
+      },
+      {
+        categoryId: 'pump',
+        role: '维持采暖闭式回路水力循环，兼顾部分房间关闭后的管路流量平衡。',
+      },
+      {
+        categoryId: 'tank',
+        role: '通过缓冲水箱增加系统水容量，缓和小负荷工况下的水温波动并保护主机。',
+      },
     ],
     products: [1, 8, 9],
     needs: '项目城市、采暖面积、房屋保温情况、末端类型',
@@ -617,14 +679,40 @@ export const scenes = [
   {
     id: 'hotel',
     name: '酒店热水',
+    shortName: '酒店',
     en: 'HOSPITALITY',
+    image: 'hotel',
     title: '应对早晚集中用水高峰',
     intro:
       '酒店的用水量随入住率和时段变化。将加热时间与储水容量一起规划，兼顾客房高峰和夜间低负荷。',
+    metrics: [
+      ['负荷特征', '早晚集中洗浴高峰'],
+      ['运行策略', '分时预热 + 储水补热'],
+      ['系统组成', '商用热泵 + 离心泵 + 保温水箱'],
+    ],
+    challenges: [
+      '客房入住率随淡旺季与节假日波动，早晚集中洗浴时段瞬时热水需求陡增。',
+      '建筑楼层高、供回水管路长，若循环水力不均，远端客房易出现等待热水时间偏长问题。',
+      '既有营业场所改造机房空间与停水窗口有限，常需兼顾原备用热源接口与分批切换。',
+    ],
     steps: [
       '按客房数、入住率和洗浴时段估算高峰热水需求，区分客房与后勤用水。',
       '结合机组可运行时间安排预热和补热，预留高峰时段的储水量。',
       '结合建筑分区规划供回水管路，核对远端客房的等水时间。',
+    ],
+    systemRoles: [
+      {
+        categoryId: 'heat',
+        role: '承担集中热水制备任务，支持按入住率与时段分时制热及多机并联。',
+      },
+      {
+        categoryId: 'pump',
+        role: '负责机房冷热水大流量循环与远端回水输送，缩短客房末端等水时间。',
+      },
+      {
+        categoryId: 'tank',
+        role: '利用不锈钢保温水箱预先储存热水，削峰填谷应对集中洗浴高峰。',
+      },
     ],
     products: [7, 2, 3],
     needs: '客房数量、入住率、用水时段、现有机房及管路情况',
@@ -632,14 +720,40 @@ export const scenes = [
   {
     id: 'factory',
     name: '工业园区',
+    shortName: '园区',
     en: 'INDUSTRIAL',
+    image: 'factory',
     title: '分区规划园区供水与热水',
     intro:
       '生产配套、员工宿舍和后勤用水的压力与时段各不相同。分开梳理各区域的需求，便于分期建设和检修。',
+    metrics: [
+      ['建筑特点', '多楼栋 / 高差分区'],
+      ['建设方式', '按需分期 + 备用冗余'],
+      ['系统组成', '商用热泵 + 多级泵 + 组合水箱'],
+    ],
+    challenges: [
+      '厂房生产配套、办公楼与员工宿舍用水时段与压力标准不同，共网运行易相互干扰。',
+      '园区占地广、楼栋高差较大，交接班淋浴高峰与生产用水叠加时易导致末端水压不足。',
+      '园区常分期投产或后期扩建，对机房模块化拼装、检修通道及并网预留提出较高要求。',
+    ],
     steps: [
       '按楼栋和班次记录用水量，分别核算各区域的水压与储水需求。',
       '生活供水分区增压，结合机房空间选择水箱规格和进出水口位置。',
       '宿舍淋浴区按交接班时间安排集中制热，规划分期投用和备用设备。',
+    ],
+    systemRoles: [
+      {
+        categoryId: 'heat',
+        role: '针对宿舍淋浴区与后勤集中热水按交接班时段错峰制热，支持分期并联扩展。',
+      },
+      {
+        categoryId: 'pump',
+        role: '通过立式多级泵实现高低区生活供水分区增压，保障远端及高层水压稳定。',
+      },
+      {
+        categoryId: 'tank',
+        role: '采用模块拼装式组合不锈钢水箱，灵活适配机房尺寸并满足大容量储水需求。',
+      },
     ],
     products: [7, 5, 6],
     needs: '园区总图、各楼栋用途、班次人数、供水高差及扩建计划',
@@ -647,14 +761,40 @@ export const scenes = [
   {
     id: 'rooftop',
     name: '屋顶能源',
+    shortName: '屋顶',
     en: 'SOLAR ENERGY',
+    image: 'rooftop',
     title: '屋顶空间如何兼顾热水与发电',
     intro:
       '楼顶面积有限时，可根据热水需求和白天的用电量，比较太阳能集热、光伏发电与两者分区布置的可行性。',
+    metrics: [
+      ['能源形态', '太阳能集热 + 光伏发电'],
+      ['规划原则', '日照遮挡与荷载复核'],
+      ['系统组成', '光热 + 光伏 + 集中电控'],
+    ],
+    challenges: [
+      '建筑可用屋面面积有限，且受女儿墙、风机、水箱等构件遮挡影响，需精细规划分区排布。',
+      '生活热水与白天用电负荷曲线并存，需综合权衡光热集热面积与光伏发电装机比例。',
+      '多能源设备并存时，集热补热、光伏发电与既有热源状态分散，需要统一监测与联动控制。',
+    ],
     steps: [
       '梳理可用屋面、日照遮挡和设备检修空间，由专业团队复核建筑条件。',
       '根据用水时段估算集热需求，结合现有热源和储水设备安排补热。',
       '对照白天用电负荷评估光伏配置，明确电控设备的监测与联动需求。',
+    ],
+    systemRoles: [
+      {
+        categoryId: 'solar',
+        role: '利用屋面日照直接集热制备生活热水，优先承担日间基础预热负荷。',
+      },
+      {
+        categoryId: 'pv',
+        role: '在无遮挡主屋面布置光伏组件，将太阳能转化为电能供白天负载就地消纳。',
+      },
+      {
+        categoryId: 'control',
+        role: '通过系统控制柜统一监测集热、补热与用电设备运行状态，实现多回路联动管理。',
+      },
     ],
     products: [11, 12, 10],
     needs: '屋面平面图、日均热水量、分时用电记录和现有设备清单',
@@ -759,12 +899,42 @@ export function productPath(id: number) {
   if (!product) throw new Error('未找到目录产品 ' + id);
   return '/products/' + product.slug + '/';
 }
+export function categoryPath(id: string) {
+  return '/products/series/' + id + '/';
+}
+export function solutionPath(id: string) {
+  return '/solutions/' + id + '/';
+}
+export function categoryProducts(categoryId: string): Product[] {
+  return products.filter((p) => p.type === categoryId);
+}
+export function featuredProducts(categoryId: string, limit = 3): Product[] {
+  const list = categoryProducts(categoryId);
+  const pinned = list.filter((p) => p.featured);
+  const rest = list.filter((p) => !p.featured);
+  return [...pinned, ...rest].slice(0, limit);
+}
+export function companyDetailPath(company: Pick<Company, 'id' | 'kind'>): string {
+  if (company.kind === 'platform') return '/platform/';
+  return `/about/${company.id}/`;
+}
+export function companyProductsPath(
+  company: Pick<Company, 'id' | 'kind' | 'types'>,
+) {
+  if (company.kind === 'platform') return '/platform/';
+  if (company.types.length === 1) {
+    return categoryPath(company.types[0]) + '?company=' + company.id;
+  }
+  return '/products/#company-' + company.id;
+}
+export function companyProducts(company: Pick<Company, 'types'>): Product[] {
+  return products.filter((p) => company.types.includes(p.type));
+}
 export function productCompanies(p: Product) {
   return companiesFor(p.type).filter(
     (c) => !p.companyIds?.length || p.companyIds.includes(c.id),
   );
 }
-export type Scene = (typeof scenes)[number];
 export function sceneProducts(scene: Scene): Product[] {
   return scene.products
     .map((id) => products.find((p) => p.id === id))
@@ -935,7 +1105,7 @@ export const searchItems = [
   ...categories.map((c) => ({
     name: c.name,
     group: '产品系列',
-    href: '/products/#' + c.id,
+    href: categoryPath(c.id),
     keywords: c.usage + ' ' + c.en,
   })),
   ...products.map((p) => ({
@@ -953,7 +1123,7 @@ export const searchItems = [
   ...scenes.map((s) => ({
     name: s.name,
     group: '应用方案',
-    href: '/solutions/#' + s.id,
+    href: solutionPath(s.id),
     keywords: s.intro,
   })),
   ...topics.map((topic) => ({
@@ -976,25 +1146,28 @@ export const searchItems = [
   ...companies.map((c) => ({
     name: c.name,
     group: c.kind === 'platform' ? '产业平台' : '旗下企业',
-    href:
-      c.kind === 'platform'
-        ? '/about/#company-repengxia'
-        : '/products/#company-' + c.id,
+    href: companyDetailPath(c),
     keywords: [
       c.shortScope,
       businessNames(c.types),
       c.badge,
       ...(c.platformTags ?? []),
+      c.kind === 'platform'
+        ? '产业平台 优品集成 经销采购 安装师傅 活动 宣发'
+        : '',
     ]
       .filter(Boolean)
       .join(' '),
   })),
-  ...nav.slice(1).map((n) => ({
-    name: n.name,
-    group: '页面',
-    href: n.href,
-    keywords: n.key === 'contact' ? '电话 邮箱 地址' : '',
-  })),
+  ...nav
+    .slice(1)
+    .filter((n) => n.key !== 'platform')
+    .map((n) => ({
+      name: n.name,
+      group: '页面',
+      href: n.href,
+      keywords: n.key === 'contact' ? '电话 邮箱 地址' : '',
+    })),
   ...faq.map(([group, name], i) => ({
     name,
     group: '问答',

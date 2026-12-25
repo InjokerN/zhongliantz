@@ -6,6 +6,7 @@ import {
   brand,
   companies,
   companyCategories,
+  companyProductsPath,
   contact,
   contactChannelStatus,
   topics,
@@ -283,11 +284,7 @@ const contactBoundaries = [
           return (
             <a
               class="company-ref"
-              href={
-                isPlatform
-                  ? '/about/#company-repengxia'
-                  : `/products/#company-${company.id}`
-              }
+              href={companyProductsPath(company)}
               data-enter
             >
               <div class="company-ref-brand">
