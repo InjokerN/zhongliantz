@@ -1,0 +1,420 @@
+---
+import { brand, contact, sampleContact } from '../data/site';
+import PhoneCall from 'lucide-astro/PhoneCall';
+import QrCode from 'lucide-astro/QrCode';
+import ArrowUp from 'lucide-astro/ArrowUp';
+import ChevronDown from 'lucide-astro/ChevronDown';
+import MessageCircleMore from 'lucide-astro/MessageCircleMore';
+import SendHorizontal from 'lucide-astro/SendHorizontal';
+import X from 'lucide-astro/X';
+---
+
+<aside id="quick-contact" aria-label="快捷咨询">
+  <div class="tools">
+    <a class="tool" aria-label="回到顶部" href="#top" hidden>
+      <ArrowUp size={22} />
+    </a>
+    <button
+      class="tool"
+      aria-label="联系方式"
+      aria-controls="quick-phone"
+      aria-expanded="false"
+    >
+      <PhoneCall size={21} />
+    </button>
+  </div>
+  <button
+    class="launcher"
+    aria-label="在线联系"
+    aria-controls="quick-chat"
+    aria-expanded="false"
+  >
+    <MessageCircleMore size={31} />
+    <ChevronDown size={30} />
+  </button>
+  <section id="quick-phone" class="panel" aria-label="电话与企业微信" hidden>
+    <div class="row">
+      <strong>联系方式</strong>
+      <button aria-label="关闭电话" class="close">
+        <X size={19} />
+      </button>
+    </div>
+    {contact.phone ? (
+      <a href={'tel:' + contact.phone}>{contact.phone}</a>
+    ) : (
+      <>
+        <b>{sampleContact.phone}</b>
+        <small>示例号码，暂不支持拨打</small>
+      </>
+    )}
+    <div class="qr-slot">
+      {contact.wechatQR ? (
+        <img
+          src={contact.wechatQR}
+          alt="企业微信二维码，扫码联系业务人员"
+          width="132"
+          height="132"
+        />
+      ) : (
+        <div class="qr-placeholder" role="img" aria-label="企业微信二维码，扫码联系业务人员">
+          <QrCode size={44} />
+        </div>
+      )}
+      <small>企业微信 · 扫码联系业务人员</small>
+    </div>
+  </section>
+  <section id="quick-chat" class="panel" aria-label="在线联系" hidden>
+    <div class="chat-head">
+      <img src={brand.logo} width="42" height="42" alt="" />
+      <div>
+        <strong>{brand.name}客服</strong>
+        <small>在线联系 · 界面预览</small>
+      </div>
+      <button aria-label="收起对话" class="close">
+        <ChevronDown size={22} />
+      </button>
+    </div>
+    <div
+      class="conversation"
+      role="log"
+      aria-label="对话预览"
+      aria-live="polite"
+    >
+      <div class="bubble">
+        您好，欢迎来到{brand.name}！
+        <br />
+        想了解哪类设备，或是咨询项目配套？
+      </div>
+    </div>
+    <form>
+      <div class="composer">
+        <input
+          aria-label="预览消息"
+          maxlength="500"
+          placeholder="输入消息…"
+          autocomplete="off"
+        />
+        <button type="submit" aria-label="预览此消息" disabled>
+          <SendHorizontal size={21} />
+        </button>
+      </div>
+      <small>客服尚未接入，消息仅在本页预览</small>
+    </form>
+  </section>
+</aside>
+<script>
+  const rail = document.querySelector<HTMLElement>('#quick-contact')!;
+  const toTop = rail.querySelector<HTMLAnchorElement>('a[href="#top"]')!;
+  const triggers = rail.querySelectorAll<HTMLButtonElement>(
+    'button[aria-controls]',
+  );
+  const chat = rail.querySelector<HTMLElement>('#quick-chat')!;
+  const input = chat.querySelector('input')!;
+  const send = chat.querySelector<HTMLButtonElement>('[type=submit]')!;
+  const log = chat.querySelector<HTMLElement>('[role=log]')!;
+  let current: HTMLButtonElement | undefined;
+  function togglePanel(next?: HTMLButtonElement) {
+    current = next === current ? undefined : next;
+    for (const trigger of triggers) {
+      const open = trigger === current;
+      trigger.setAttribute('aria-expanded', String(open));
+      document.getElementById(trigger.getAttribute('aria-controls')!)!.hidden =
+        !open;
+    }
+    if (!chat.hidden) {
+      log.scrollTop = log.scrollHeight;
+      if (matchMedia('(hover:hover)').matches)
+        input.focus({ preventScroll: true });
+    }
+  }
+  function closePanel() {
+    const button = current;
+    togglePanel();
+    button?.focus({ preventScroll: true });
+  }
+  triggers.forEach((b) => b.addEventListener('click', () => togglePanel(b)));
+  rail
+    .querySelectorAll('.close')
+    .forEach((b) => b.addEventListener('click', closePanel));
+  document.addEventListener('keydown', (e) => {
+    if (current && e.key === 'Escape') closePanel();
+  });
+  const outside = (e: Event) => {
+    if (current && !rail.contains(e.target as Node)) togglePanel();
+  };
+  document.addEventListener('pointerdown', outside);
+  document.addEventListener('focusin', outside);
+  const onScroll = () => {
+    toTop.hidden = window.scrollY < 100;
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  toTop.addEventListener('click', () => togglePanel());
+
+  // Local preview only. Replace this composer with the live chat provider on integration.
+  input.addEventListener('input', () => {
+    send.disabled = !input.value.trim();
+  });
+  chat.querySelector('form')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!input.value.trim()) return;
+    const message = document.createElement('div');
+    message.className = 'bubble outgoing';
+    message.textContent = input.value.trim();
+    log.append(message);
+    log.scrollTop = log.scrollHeight;
+    input.value = '';
+    send.disabled = true;
+    input.focus({ preventScroll: true });
+  });
+</script>
+<style>
+  aside {
+    --offset: max(22px, env(safe-area-inset-bottom));
+    --button: 58px;
+    position: fixed;
+    right: max(24px, env(safe-area-inset-right));
+    bottom: var(--offset);
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .tools,
+  .launcher,
+  .panel {
+    box-shadow:
+      0 5px 24px #182c4926,
+      0 1px 5px #182c4912;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    border-radius: 10px;
+    background: white;
+  }
+  .tool {
+    width: 49px;
+    height: 49px;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .tool:not([hidden]) + .tool {
+    border-left: 1px solid var(--line);
+  }
+  .tool:hover,
+  .tool[aria-expanded='true'] {
+    color: var(--accent);
+  }
+  .launcher {
+    position: relative;
+    width: var(--button);
+    height: var(--button);
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+  }
+  .launcher:hover {
+    background: var(--accent-dark);
+    color: white;
+    transform: translateY(-2px);
+  }
+  .launcher[aria-expanded='false'] svg:last-child,
+  .launcher[aria-expanded='true'] svg:first-child {
+    display: none;
+  }
+  @media (hover: hover) {
+    .tool:after,
+    .launcher:after {
+      content: attr(aria-label);
+      position: absolute;
+      bottom: calc(100% + 12px);
+      right: 0;
+      background: #182332;
+      color: white;
+      border-radius: 6px;
+      font-size: 13px;
+      white-space: nowrap;
+      padding: 7px 11px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+    aside:not(:has([aria-expanded='true'])) :is(.tool, .launcher):hover:after {
+      opacity: 1;
+    }
+  }
+  .panel {
+    position: absolute;
+    bottom: calc(100% + 14px);
+    right: 0;
+    background: white;
+    border: 1px solid #19233210;
+    border-radius: 16px;
+    overflow: hidden;
+    max-height: calc(100dvh - var(--button) - var(--offset) - 32px);
+  }
+  .close,
+  .composer button {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  #quick-phone {
+    padding: 10px 12px 22px 22px;
+    width: min(296px, calc(100vw - 32px));
+    overflow: auto;
+  }
+  #quick-phone b,
+  #quick-phone a {
+    display: block;
+    color: var(--accent);
+    font-size: 25px;
+    font-weight: bold;
+    margin: 6px 0 10px;
+  }
+  .qr-slot {
+    margin-top: 18px;
+  }
+  .qr-slot img,
+  .qr-placeholder {
+    width: 132px;
+    height: 132px;
+    border-radius: 8px;
+  }
+  .qr-placeholder {
+    background: var(--soft);
+    border: 1px dashed #cfd5da;
+    color: #9aa4b0;
+    display: grid;
+    place-items: center;
+  }
+  .qr-slot small {
+    margin-top: 10px;
+  }
+  small {
+    font-size: 13px;
+    display: block;
+    color: var(--gray);
+  }
+  #quick-chat {
+    width: min(360px, calc(100vw - 28px));
+    height: 462px;
+    display: flex;
+    flex-direction: column;
+  }
+  .chat-head,
+  .composer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .chat-head {
+    padding: 18px 12px 18px 20px;
+    color: white;
+    background: linear-gradient(120deg, var(--accent-dark), var(--accent));
+  }
+  .chat-head img {
+    width: 42px;
+    height: 42px;
+    padding: 5px;
+    border-radius: 10px;
+    background: #ffffff;
+    object-fit: contain;
+  }
+  .chat-head strong {
+    font-size: 17px;
+  }
+  .chat-head small {
+    font-size: 12px;
+    color: #fff;
+    margin-top: 4px;
+  }
+  .chat-head button {
+    margin-left: auto;
+    color: white;
+  }
+  .conversation {
+    flex: 1;
+    background: #f5f7fa;
+    padding: 20px 16px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .conversation :global(.bubble) {
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 12px 15px;
+    border-radius: 4px 14px 14px 14px;
+    background: white;
+    width: fit-content;
+    max-width: 86%;
+    overflow-wrap: anywhere;
+    box-shadow: 0 1px 5px #1a263009;
+  }
+  .conversation :global(.outgoing) {
+    margin: 12px 0 0 auto;
+    background: var(--accent);
+    color: white;
+    border-radius: 14px 4px 14px 14px;
+  }
+  form {
+    padding: 8px 12px 14px;
+    border-top: 1px solid var(--line);
+  }
+  .composer input {
+    font-size: 16px;
+    height: 44px;
+    min-width: 0;
+    flex: 1;
+    padding: 0 6px;
+    border: 0;
+    outline: none;
+  }
+  .composer button {
+    color: var(--accent);
+  }
+  .composer button:disabled {
+    color: #8b96a4;
+    cursor: default;
+  }
+  form small {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  @media (max-width: 740px), (max-height: 540px) {
+    aside {
+      --button: 49px;
+      --offset: max(12px, env(safe-area-inset-bottom));
+      right: max(14px, env(safe-area-inset-right));
+      gap: 9px;
+    }
+    .tool {
+      width: 44px;
+      height: 44px;
+    }
+    .launcher svg {
+      width: 26px;
+    }
+    .panel {
+      border-radius: 13px;
+    }
+  }
+  @media (max-height: 460px) {
+    .chat-head,
+    .conversation,
+    form {
+      padding-block: 6px;
+    }
+    .conversation :global(.bubble) {
+      font-size: 14px;
+      line-height: 1.45;
+      padding: 8px;
+    }
+    form small {
+      margin-top: 0;
+    }
+  }
+</style>

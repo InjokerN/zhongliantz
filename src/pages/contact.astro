@@ -1,0 +1,1115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import Title from '../components/Title.astro';
+import {
+  brand,
+  companies,
+  companyCategories,
+  contact,
+  contactChannelStatus,
+  topics,
+  topicGuides,
+  pages,
+  bannerMedia,
+} from '../data/site';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Check from 'lucide-astro/Check';
+import Clock from 'lucide-astro/Clock';
+import Copy from 'lucide-astro/Copy';
+import Info from 'lucide-astro/Info';
+import Mail from 'lucide-astro/Mail';
+import MapPin from 'lucide-astro/MapPin';
+import MessageSquare from 'lucide-astro/MessageSquare';
+import Phone from 'lucide-astro/Phone';
+import QrCode from 'lucide-astro/QrCode';
+
+const channelStatus = contactChannelStatus();
+const { fields } = channelStatus;
+const statusBadge = channelStatus.allReal
+  ? '正式联络渠道'
+  : channelStatus.hasReal
+    ? '部分示例信息'
+    : '示例信息 · 仅作展示';
+
+const channelRows = [
+  { label: '咨询电话', icon: Phone, field: fields.phone },
+  { label: '联系邮箱', icon: Mail, field: fields.email },
+  { label: '办公地址', icon: MapPin, field: fields.address },
+  { label: '服务时间', icon: Clock, field: fields.hours },
+  { label: '企业微信', icon: MessageSquare, field: fields.wechat },
+];
+
+const contactBoundaries = [
+  '本地整理：需求单仅在当前浏览器中生成，不会自动上传至服务器或留存您的输入记录。',
+  '示例边界：标注为示例的电话、邮箱、地址与微信号仅作页面展示，不用于实际拨打或发送。',
+  '水泵对接：壹泵江湖与众联智水均负责水泵业务，已有意向企业可在需求描述中注明公司名称。',
+  '多企协同：涉及热泵、水泵、水箱、电控、太阳能或光伏多品类配套时，可一次写明场景与参数。',
+];
+---
+
+<BaseLayout page="contact" showInquiry={false}>
+  <PageBanner
+    en={pages.contact.en}
+    title={pages.contact.name}
+    desc={pages.contact.desc}
+    media={bannerMedia.contact}
+  />
+
+  <section id="contact-hub" class="section">
+    <div class="wrap contact-hub-grid">
+      <div class="contact-aside" data-enter>
+        <Title en="Get in touch" title="业务咨询" />
+        <p class="aside-intro">
+          欢迎联系{brand.name}，咨询热泵、水泵、水箱、电控、太阳能和光伏产品选型、工程项目配套或热泵侠产业集成平台合作。已有意向企业时，请在需求中注明公司名称。
+        </p>
+
+        <div class="channels">
+          <div class="channels-head">
+            <h3>直连方式</h3>
+            <span
+              class:list={[
+                'pill-badge',
+                { 'is-sample': !channelStatus.allReal },
+              ]}
+            >
+              {statusBadge}
+            </span>
+          </div>
+
+          <dl class="channel-list">
+            {channelRows.map(({ label, icon: Icon, field }) => (
+              <div class="channel-row">
+                <dt>
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{label}</span>
+                </dt>
+                <dd>
+                  {!field.isSample && field.href ? (
+                    <a href={field.href}>{field.value}</a>
+                  ) : (
+                    <span>{field.value}</span>
+                  )}
+                  {field.isSample && !channelStatus.isSampleOnly && (
+                    <small class="field-tag">示例</small>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div class="qr-card">
+            <div class="qr-slot">
+              {contact.wechatQR ? (
+                <img
+                  src={contact.wechatQR}
+                  alt="企业微信二维码，扫码联系业务人员"
+                  width="112"
+                  height="112"
+                />
+              ) : (
+                <div
+                  class="qr-placeholder"
+                  role="img"
+                  aria-label="企业微信二维码占位，正式上线后可扫码联系业务人员"
+                >
+                  <QrCode size={38} />
+                </div>
+              )}
+            </div>
+            <div class="qr-meta">
+              <strong>企业微信扫码沟通</strong>
+              <p>
+                {contact.wechatQR
+                  ? '扫码添加业务联系人，发送设备参数或现场照片。'
+                  : '正式二维码配置后将在此展示，当前为示例占位槽。'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form
+        id="request"
+        class="request-card"
+        data-brand={brand.name}
+        data-email={contact.email}
+        data-enter
+      >
+        <div class="request-head">
+          <h3>咨询需求单</h3>
+          <span class="request-sub">填写要点并生成结构化文本，便于快速对接</span>
+        </div>
+
+        <div class="topic-pills-wrap" hidden>
+          <span class="pills-label">快捷选择咨询类型</span>
+          <div
+            class="topic-pills"
+            role="group"
+            aria-label="快捷选择咨询类型"
+          >
+            {topics.map((t, i) => (
+              <button
+                type="button"
+                class="topic-pill"
+                data-topic-pill={t}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label class="field-label">
+          咨询类型
+          <select name="topic">
+            {topics.map((t) => (
+              <option value={t}>{t}</option>
+            ))}
+          </select>
+        </label>
+
+        <div class="topic-guide" aria-live="polite">
+          <div class="guide-head">
+            <span class="guide-title">建议准备的资料</span>
+            <span class="pill-badge" data-guide-topic>
+              {topics[0]}
+            </span>
+          </div>
+          {topics.map((t, i) => (
+            <ul
+              class="guide-list"
+              data-guide-list={t}
+              hidden={i !== 0}
+            >
+              {(topicGuides[t] || []).map((item) => (
+                <li>
+                  <Check size={14} aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+
+        <div class="fields">
+          <label class="field-label">
+            联系人
+            <input
+              type="text"
+              autocomplete="name"
+              placeholder="您的称呼"
+              maxlength="40"
+              name="person"
+            />
+          </label>
+          <label class="field-label">
+            联系方式
+            <input
+              type="text"
+              placeholder="电话或邮箱"
+              name="method"
+              maxlength="100"
+            />
+          </label>
+        </div>
+
+        <label class="field-label">
+          需求描述 <em class="req-mark">（必填）</em>
+          <textarea
+            required
+            rows="5"
+            placeholder="请说明产品、用途、关键参数或意向企业，方便对接相关团队"
+            name="message"
+            maxlength="1500"
+          ></textarea>
+        </label>
+
+        <p class="hint">
+          内容仅在本机整理。
+          {contact.email
+            ? '生成后可一键复制或通过邮件客户端发送。'
+            : '生成后可复制给业务联系人，当前页面不会发送或保存您的信息。'}
+        </p>
+
+        <noscript>
+          <p class="noscript-tip">
+            当前浏览器未启用脚本，需求单自动汇总功能暂不可用。您可参考上方资料清单整理信息，直接通过左侧联系方式与我们沟通。
+          </p>
+        </noscript>
+
+        <button class="btn" type="submit">
+          生成需求单 <ArrowRight size={18} />
+        </button>
+
+        <div hidden id="result" class="result-card">
+          <label class="field-label result-label">
+            需求单预览
+            <textarea rows="6" readonly></textarea>
+          </label>
+          <div class="send">
+            <button type="button" class="copy-btn">
+              <Copy size={16} />
+              复制需求单
+            </button>
+            {contact.email && (
+              <a class="link">
+                <Mail size={16} />
+                打开邮箱发送
+              </a>
+            )}
+          </div>
+          <p class="copy-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="contact-guide" class="soft section">
+    <div class="wrap">
+      <Title
+        en="Companies & Platform"
+        title={brand.name + '旗下企业与平台速查'}
+        link="/about/#companies"
+        label="查看成员完整介绍"
+      />
+
+      <div class="company-ref-grid">
+        {companies.map((company) => {
+          const isPlatform = company.kind === 'platform';
+          const cats = companyCategories(company);
+          return (
+            <a
+              class="company-ref"
+              href={
+                isPlatform
+                  ? '/about/#company-repengxia'
+                  : `/products/#company-${company.id}`
+              }
+              data-enter
+            >
+              <div class="company-ref-brand">
+                <img
+                  class="company-ref-logo"
+                  src={company.logo}
+                  alt=""
+                  loading="lazy"
+                />
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </div>
+              <div class="company-ref-top">
+                <h3>{company.name}</h3>
+                {isPlatform && (
+                  <span class="platform-pill">{company.badge}</span>
+                )}
+              </div>
+              <div class="company-ref-tags">
+                {isPlatform
+                  ? (company.platformTags || []).map((tag) => (
+                      <span class="cat-tag is-platform">{tag}</span>
+                    ))
+                  : cats.map((cat) => (
+                      <span class="cat-tag">{cat.role}</span>
+                    ))}
+              </div>
+            </a>
+          );
+        })}
+      </div>
+
+      <div class="quick-routes" data-enter>
+        <span class="quick-routes-label">自助查阅入口</span>
+        <div class="quick-routes-links">
+          <a class="link" href="/products/">
+            浏览产品中心 <ArrowRight size={16} />
+          </a>
+          <a class="link" href="/solutions/">
+            查看解决方案 <ArrowRight size={16} />
+          </a>
+          <a class="link" href="/service/">
+            查阅服务支持与 FAQ <ArrowRight size={16} />
+          </a>
+        </div>
+      </div>
+
+      <div class="boundary-band" data-enter>
+        <div class="boundary-head">
+          <span class="boundary-title">
+            <Info size={16} aria-hidden="true" />
+            本地整理与信息边界说明
+          </span>
+          <span class="boundary-note">
+            当前页面不采集或上传表单数据，正式联系方式以已配置实项为准
+          </span>
+        </div>
+        <ul class="boundary-list">
+          {contactBoundaries.map((line) => (
+            <li>
+              <Check size={14} aria-hidden="true" />
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    applyTopicOption,
+    buildMailtoHref,
+    copyInquiryPreview,
+    formatInquiryText,
+    mergePrefillMessage,
+    validateInquiryMessage,
+  } from '../scripts/inquiry';
+
+  const form = document.querySelector<HTMLFormElement>('#request')!;
+  const topic = form.querySelector<HTMLSelectElement>('select[name=topic]')!;
+  const description = form.querySelector<HTMLTextAreaElement>(
+    'textarea[name=message]',
+  )!;
+  const pillsWrap = form.querySelector<HTMLElement>('.topic-pills-wrap');
+  const pills = Array.from(
+    form.querySelectorAll<HTMLButtonElement>('[data-topic-pill]'),
+  );
+  const guideLists = Array.from(
+    form.querySelectorAll<HTMLElement>('[data-guide-list]'),
+  );
+  const guideTopicBadge = form.querySelector<HTMLElement>('[data-guide-topic]');
+  const result = document.querySelector<HTMLElement>('#result')!;
+  const preview = result.querySelector('textarea')!;
+  const status = result.querySelector<HTMLElement>('[role="status"]')!;
+
+  let generated = '';
+
+  function syncTopicUI() {
+    const current = topic.value;
+    for (const pill of pills) {
+      pill.setAttribute(
+        'aria-pressed',
+        pill.dataset.topicPill === current ? 'true' : 'false',
+      );
+    }
+    for (const list of guideLists) {
+      list.hidden = list.dataset.guideList !== current;
+    }
+    if (guideTopicBadge) {
+      guideTopicBadge.textContent = current;
+    }
+  }
+
+  function applyPrefill(opts?: { topic?: string | null; item?: string | null }) {
+    applyTopicOption(topic, opts?.topic);
+    if (opts?.item !== undefined) {
+      const merged = mergePrefillMessage(
+        description.value,
+        generated,
+        opts.item,
+      );
+      generated = merged.generated;
+      description.value = merged.value;
+    }
+    description.setCustomValidity('');
+    result.hidden = true;
+    status.textContent = '';
+    syncTopicUI();
+  }
+
+  if (pillsWrap) {
+    pillsWrap.hidden = false;
+  }
+
+  const params = new URLSearchParams(location.search);
+  applyPrefill({
+    topic: params.get('topic'),
+    item: params.has('item') ? params.get('item') : undefined,
+  });
+
+  for (const pill of pills) {
+    pill.addEventListener('click', () => {
+      const next = pill.dataset.topicPill;
+      if (!next) return;
+      applyTopicOption(topic, next);
+      syncTopicUI();
+      result.hidden = true;
+      status.textContent = '';
+    });
+  }
+
+  topic.addEventListener('change', () => {
+    syncTopicUI();
+    result.hidden = true;
+    status.textContent = '';
+  });
+
+  document.addEventListener('contact:focus', (e) => {
+    const detail = (e as CustomEvent<{ topic?: string; item?: string }>).detail;
+    applyPrefill({
+      topic: detail?.topic,
+      item: detail?.item,
+    });
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    form.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    description.focus({ preventScroll: true });
+  });
+
+  form.addEventListener('input', () => {
+    description.setCustomValidity('');
+    result.hidden = true;
+    status.textContent = '';
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const error = validateInquiryMessage(description.value);
+    if (error) {
+      description.setCustomValidity(error);
+      description.reportValidity();
+      return;
+    }
+    const data = new FormData(form);
+    preview.value = formatInquiryText({
+      brand: form.dataset.brand || '',
+      topic: topic.value,
+      person: String(data.get('person') || ''),
+      method: String(data.get('method') || ''),
+      message: description.value,
+    });
+    const mail = result.querySelector('a');
+    const mailHref = buildMailtoHref(
+      form.dataset.email,
+      topic.value,
+      preview.value,
+    );
+    if (mail && mailHref) mail.href = mailHref;
+    result.hidden = false;
+    preview.focus({ preventScroll: true });
+    result.scrollIntoView({ block: 'nearest' });
+  });
+
+  result.querySelector('button')!.addEventListener('click', async () => {
+    status.textContent = await copyInquiryPreview(preview);
+  });
+
+  // 不给元素设置初始隐藏状态，禁用脚本、降低动效或跳转到锚点时内容仍可读。
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (
+    !reduced.matches &&
+    'IntersectionObserver' in window &&
+    'animate' in Element.prototype
+  ) {
+    const enterObserver = new IntersectionObserver(
+      (entries) => {
+        let order = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          enterObserver.unobserve(entry.target);
+          if (reduced.matches || entry.boundingClientRect.top < 100) continue;
+          entry.target.animate(
+            [
+              { opacity: 0.35, transform: 'translateY(14px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 460,
+              delay: Math.min(order++, 3) * 45,
+              easing: 'cubic-bezier(.2,.7,.2,1)',
+              fill: 'backwards',
+            },
+          );
+        }
+      },
+      { rootMargin: '0px 0px 24px' },
+    );
+    document
+      .querySelectorAll('main [data-enter]')
+      .forEach((el) => enterObserver.observe(el));
+  }
+</script>
+
+<style>
+  :global(main) {
+    --pad: clamp(80px, 6vw, 112px);
+  }
+
+  .pill-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(4, 113, 188, 0.1);
+    padding: 4px 10px;
+    border-radius: 999px;
+    line-height: 1.4;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pill-badge.is-sample {
+    color: var(--gray);
+    background: #e9edf1;
+  }
+
+  /* M2: 主咨询工作台 */
+  .contact-hub-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
+    gap: clamp(28px, 4.5vw, 64px);
+    align-items: start;
+  }
+  .contact-aside {
+    min-width: 0;
+  }
+  .contact-aside :global(.section-title) {
+    margin-bottom: 18px;
+  }
+  .aside-intro {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--gray);
+  }
+
+  .channels {
+    margin-top: 24px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 2.2vw, 28px);
+  }
+  .channels-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .channels-head h3 {
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .channel-list {
+    margin: 14px 0 0;
+    display: grid;
+    gap: 12px;
+  }
+  .channel-row {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 8px 12px;
+    align-items: baseline;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .channel-row dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--gray);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .channel-row dt :global(svg) {
+    color: var(--accent);
+  }
+  .channel-row dd {
+    margin: 0;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .channel-row dd a {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .channel-row dd a:hover {
+    color: var(--accent);
+  }
+  .field-tag {
+    font-size: 11px;
+    color: var(--gray);
+    background: #e9edf1;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .qr-card {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .qr-slot {
+    flex-shrink: 0;
+  }
+  .qr-slot img {
+    width: 96px;
+    height: 96px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    object-fit: cover;
+    background: #ffffff;
+  }
+  .qr-placeholder {
+    width: 96px;
+    height: 96px;
+    border-radius: 8px;
+    border: 1.5px dashed #c2cbd4;
+    background: #ffffff;
+    color: var(--gray);
+    display: grid;
+    place-items: center;
+  }
+  .qr-meta {
+    min-width: 0;
+  }
+  .qr-meta strong {
+    display: block;
+    font-size: 14px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .qr-meta p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--gray);
+  }
+
+  /* 右栏：需求单工作台 */
+  .request-card {
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(22px, 3vw, 40px);
+  }
+  .request-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .request-head h3 {
+    font-size: clamp(20px, 1.6vw, 24px);
+    color: var(--ink);
+  }
+  .request-sub {
+    font-size: 13px;
+    color: var(--gray);
+  }
+
+  .topic-pills-wrap {
+    margin-top: 18px;
+  }
+  .pills-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray);
+    margin-bottom: 10px;
+  }
+  .topic-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .topic-pill {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--soft);
+    border: 1px solid var(--line);
+    line-height: 1.3;
+  }
+  .topic-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .topic-pill[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 18px;
+    min-width: 0;
+  }
+  .req-mark {
+    font-style: normal;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--gray);
+  }
+  .request-card input,
+  .request-card select,
+  .request-card textarea {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    margin-top: 8px;
+    color: var(--ink);
+    background: var(--soft);
+    font-size: 15px;
+    font-weight: 400;
+    outline: none;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s,
+      background-color 0.2s;
+  }
+  .request-card input:focus,
+  .request-card select:focus,
+  .request-card textarea:focus {
+    background: #ffffff;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(4, 113, 188, 0.14);
+  }
+  .request-card textarea {
+    resize: vertical;
+    line-height: 1.65;
+  }
+
+  .topic-guide {
+    margin-top: 16px;
+    padding: 16px 18px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .guide-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .guide-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .guide-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 7px;
+  }
+  .guide-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--gray);
+  }
+  .guide-list li :global(svg) {
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .hint {
+    margin: 14px 0 20px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--gray);
+  }
+  .noscript-tip {
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  .result-card {
+    margin-top: 22px;
+    padding: 18px 20px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .result-label {
+    margin-top: 0;
+  }
+  .result-card textarea {
+    background: #ffffff;
+    border-color: var(--line);
+    font-size: 14px;
+  }
+  .send {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    margin-top: 14px;
+  }
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .copy-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .copy-status {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--accent);
+    min-height: 1.5em;
+  }
+
+  /* M3: 6 成员企业与平台速查及边界说明 */
+  .company-ref-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .company-ref {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    transition:
+      transform 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .company-ref:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(4, 113, 188, 0.08);
+  }
+  .company-ref-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .company-ref-logo {
+    height: 30px;
+    max-width: 124px;
+    width: auto;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .company-ref-brand :global(svg) {
+    color: var(--accent);
+  }
+  .company-ref-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    color: var(--ink);
+  }
+  .company-ref-top h3 {
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .platform-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .company-ref-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cat-tag {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    line-height: 1.45;
+  }
+  .cat-tag.is-platform {
+    color: var(--accent);
+    background: var(--accent-tint);
+  }
+
+  .quick-routes {
+    margin-top: 20px;
+    padding: 16px 22px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    flex-wrap: wrap;
+  }
+  .quick-routes-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .quick-routes-links {
+    display: flex;
+    align-items: center;
+    gap: 12px 24px;
+    flex-wrap: wrap;
+  }
+  .quick-routes-links .link {
+    font-size: 14px;
+    color: var(--accent);
+  }
+
+  .boundary-band {
+    margin-top: 20px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 2.2vw, 28px);
+  }
+  .boundary-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .boundary-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .boundary-title :global(svg) {
+    color: var(--accent);
+  }
+  .boundary-note {
+    font-size: 13px;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+  .boundary-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 28px;
+  }
+  .boundary-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--gray);
+  }
+  .boundary-list li :global(svg) {
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  @media (max-width: 1120px) {
+    .company-ref-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 960px) {
+    :global(main) {
+      --pad: 64px;
+    }
+    .contact-hub-grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .company-ref-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 740px) {
+    :global(main) {
+      --pad: clamp(44px, 8vw, 60px);
+    }
+    .fields {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .channel-row {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+    .qr-card {
+      align-items: flex-start;
+    }
+    .company-ref-grid {
+      grid-template-columns: 1fr;
+    }
+    .boundary-list {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  }
+</style>

@@ -1,0 +1,11 @@
+node_modules/
+.astro/
+dist/
+tmp/
+.env
+*.log
+backups/
+.mcp-trash/
+.taste-skill/
+.workbuddy/
+众联投资集团.png

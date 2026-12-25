@@ -1,0 +1,623 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Title from '../components/Title.astro';
+import Applications from '../components/Applications.astro';
+import Group from '../components/Group.astro';
+import Projects from '../components/Projects.astro';
+import HomeInquiry from '../components/HomeInquiry.astro';
+import { categories, companiesFor } from '../data/site';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import ArrowDown from 'lucide-astro/ArrowDown';
+---
+
+<BaseLayout page="home">
+  <section class="hero">
+    <picture>
+      <source
+        media="(max-aspect-ratio: 5/8)"
+        srcset="/screen-tall.webp"
+        width="887"
+        height="1774"
+      />
+      <source
+        media="(max-aspect-ratio: 5/4)"
+        srcset="/screen-square.webp"
+        width="1254"
+        height="1254"
+      />
+      <img
+        src="/screen-wide.webp"
+        width="1536"
+        height="1024"
+        alt="空气源热泵、不锈钢保温水箱和离心泵组合示意"
+        fetchpriority="high"
+      />
+    </picture>
+    <div class="wrap hero-copy">
+      <div class="eyebrow">Energy &amp; Water</div>
+      <h1>
+        能源与水系统
+        <br />
+        从单品选型到<em>系统配套</em>
+      </h1>
+      <p>
+        热泵、水泵、水箱、电控、太阳能与光伏，
+        <br />
+        为住宅、商业建筑和工业园区提供配套方案。
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href="#products">
+          查看产品系列 <ArrowRight size={19} />
+        </a>
+        <a class="btn outline" href="#solutions">
+          按场景选方案 <ArrowDown size={19} />
+        </a>
+      </div>
+    </div>
+  </section>
+  <Group />
+  <section class="wrap section product-section" id="products">
+    <Title
+      en="Products"
+      title="产品中心"
+      label="查看全部产品"
+      link="/products/"
+    />
+    <div class="grid">
+      {categories.map((c) => (
+        <a
+          class:list={['category', { photographic: c.photographic }]}
+          href={'/products/#' + c.id}
+          data-enter
+        >
+          <div class="product-copy">
+            <h3>{c.name}</h3>
+            <p>{c.usage}</p>
+            <small>
+              {companiesFor(c.id)
+                .map((company) => company.name)
+                .join(' · ')}
+            </small>
+          </div>
+          <div class="product-image">
+            <img
+              src={'/p' + c.image + '.webp'}
+              alt=""
+              width="418"
+              height="418"
+              loading="lazy"
+            />
+          </div>
+          <span class="product-link">
+            查看产品 <ArrowRight size={18} />
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <Applications />
+  <Projects />
+  <HomeInquiry />
+</BaseLayout>
+<script>
+  // 不给元素设置初始隐藏状态，禁用脚本、降低动效或跳转到锚点时内容仍可读。
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (
+    !reduced.matches &&
+    'IntersectionObserver' in window &&
+    'animate' in Element.prototype
+  ) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let order = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          if (reduced.matches || entry.boundingClientRect.top < 100) continue;
+          entry.target.animate(
+            [
+              { opacity: 0.35, transform: 'translateY(14px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 460,
+              delay: Math.min(order++, 3) * 45,
+              easing: 'cubic-bezier(.2,.7,.2,1)',
+              fill: 'backwards',
+            },
+          );
+        }
+      },
+      { rootMargin: '0px 0px 24px' },
+    );
+    document
+      .querySelectorAll('main [data-enter]')
+      .forEach((el) => observer.observe(el));
+  }
+</script>
+<style>
+  :global(main) {
+    --pad: clamp(80px, 6vw, 112px);
+  }
+  @media (max-width: 960px) {
+    :global(main) {
+      --pad: 64px;
+    }
+  }
+  @media (max-width: 740px) {
+    :global(main) {
+      --pad: clamp(44px, 8vw, 60px);
+    }
+  }
+  .hero {
+    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
+    position: relative;
+    container-type: size;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    background: #e3f1ff;
+  }
+  picture,
+  picture:after,
+  picture img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  picture {
+    z-index: -1;
+  }
+  picture img {
+    object-fit: cover;
+    object-position: 76% 59%;
+  }
+  picture:after {
+    content: '';
+    background: linear-gradient(
+      90deg,
+      #f9fcffed,
+      #f6fbffb0 30%,
+      #f7fbff44 44%,
+      transparent 53%
+    );
+  }
+  .hero-copy {
+    width: 86%;
+  }
+  .hero-copy .eyebrow {
+    font-size: clamp(13px, 1vw, 17px);
+    letter-spacing: 0.15em;
+    margin-bottom: 1.4em;
+  }
+  .hero h1 {
+    font-size: min(3.76vw, 8.7cqh, 82px);
+    line-height: 1.32;
+    letter-spacing: 0.01em;
+    color: #111a24;
+  }
+  em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .hero p {
+    margin-top: 1.14em;
+    font-size: clamp(14px, 1.29vw, 23px);
+    line-height: 1.8;
+    color: #3e4955;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 18px;
+    margin-top: clamp(24px, 2.4vw, 52px);
+  }
+  .hero .outline {
+    backdrop-filter: blur(8px);
+    background: #ffffff69;
+    border-color: #656e78;
+  }
+  .hero .outline:hover {
+    background: white;
+  }
+
+  /* Extend the empty lake on wide monitors while keeping the equipment proportional. */
+  @media (aspect-ratio > 5/4) {
+    @container (aspect-ratio > 23/10) {
+      picture {
+        --shot: 230cqh;
+      }
+      picture img {
+        width: var(--shot);
+        left: auto;
+      }
+      picture:before {
+        content: '';
+        position: absolute;
+        inset: 0 var(--shot) 0 0;
+        background: url('/screen-wide.webp') left 59% / 380% 153.3333% no-repeat;
+        transform: scaleX(-1);
+        mask-image: linear-gradient(90deg, #000, transparent 90%);
+      }
+      picture:after {
+        background: linear-gradient(
+          90deg,
+          #f9fcffed,
+          #f6fbff99 calc(100% - 155cqh),
+          transparent calc(100% - 110cqh)
+        );
+      }
+      .hero-copy {
+        width: min(86%, 345cqh);
+      }
+    }
+    @container (max-width:1180px) {
+      .hero-copy {
+        width: 90%;
+      }
+      .hero-actions {
+        gap: 10px;
+      }
+      .hero .btn {
+        min-width: auto;
+        padding: 0 14px;
+        gap: 10px;
+      }
+      .hero p {
+        font-size: clamp(12px, 1.55vw, 16px);
+      }
+    }
+    @container (aspect-ratio < 1.45) {
+      .hero-copy {
+        width: 90%;
+      }
+      .hero h1 {
+        font-size: 3.65vw;
+      }
+    }
+    @container (max-width:790px) {
+      .hero h1 {
+        font-size: 3.86vw;
+      }
+      .hero-actions .btn {
+        padding: 0 9px;
+        font-size: 13px;
+        gap: 5px;
+      }
+      .hero p {
+        font-size: 1.78vw;
+      }
+    }
+    @container (max-height:450px) {
+      .hero-actions {
+        margin-top: 16px;
+      }
+      .hero-copy .eyebrow {
+        margin-bottom: 10px;
+        font-size: 11px;
+      }
+      .hero p {
+        font-size: min(1.65vw, 15px);
+        margin-top: 12px;
+      }
+      .hero .btn {
+        height: 42px;
+      }
+    }
+    @container (max-height:325px) {
+      picture img {
+        object-position: 76% 70%;
+      }
+      .hero p {
+        display: none;
+      }
+      .hero-copy {
+        width: 92%;
+      }
+      .hero h1 {
+        font-size: min(3.9vw, 10cqh);
+      }
+    }
+    @container (max-width:600px) {
+      .hero-actions {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .hero .btn {
+        height: 36px;
+      }
+      .hero-copy .eyebrow,
+      .hero p {
+        display: none;
+      }
+      .hero h1 {
+        font-size: min(4vw, 9cqh);
+      }
+    }
+    @container (max-height:235px) {
+      .hero-copy .eyebrow {
+        display: none;
+      }
+      .hero-actions {
+        margin-top: 10px;
+      }
+      .hero .btn {
+        padding: 0 9px;
+        font-size: 12px;
+        gap: 4px;
+        height: 36px;
+      }
+    }
+  }
+  @media (max-aspect-ratio: 5/4) {
+    .hero {
+      align-items: start;
+    }
+    picture img {
+      object-position: 50% 92%;
+    }
+    picture:after {
+      background: linear-gradient(#f4faff85, transparent 55%);
+    }
+    .hero-copy {
+      width: 96%;
+      text-align: center;
+      height: 48%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-copy .eyebrow {
+      justify-content: center;
+      font-size: clamp(11px, 1.6cqh, 16px);
+      margin-bottom: 1.1em;
+    }
+    .hero-copy .eyebrow:after {
+      content: '';
+      width: 26px;
+      height: 2px;
+      background: var(--accent-bright);
+    }
+    .hero h1 {
+      font-size: min(8.65vw, 5.5cqh, 64px);
+      line-height: 1.28;
+    }
+    .hero p {
+      font-size: clamp(13px, min(4.1vw, 2.15cqh), 20px);
+      margin-top: 1em;
+      line-height: 1.65;
+    }
+    .hero-actions {
+      justify-content: center;
+      gap: 12px;
+      margin-top: clamp(14px, 3cqh, 32px);
+    }
+    .hero-actions .btn {
+      padding-inline: 13px;
+      gap: 8px;
+    }
+    @container (aspect-ratio > 1.15) {
+      .hero-copy {
+        height: 41%;
+      }
+      .hero-copy .eyebrow {
+        display: none;
+      }
+      .hero h1 {
+        font-size: min(5.2cqh, 62px);
+      }
+    }
+    @container (max-height:590px) {
+      .hero-copy .eyebrow {
+        display: none;
+      }
+      .hero-actions .btn {
+        height: 42px;
+      }
+      .hero p {
+        margin-top: 8px;
+      }
+    }
+    @container (max-height:490px) {
+      .hero p {
+        display: none;
+      }
+    }
+    @container (max-height:445px) {
+      .hero p {
+        display: none;
+      }
+      .hero h1 {
+        font-size: min(6.5vw, 6.5cqh);
+      }
+      .hero-actions .btn {
+        height: 38px;
+        font-size: 13px;
+        padding: 0 8px;
+      }
+    }
+  }
+  /* Extend only the stone terrace beneath the product to leave room for the controls. */
+  @media (5/8 < aspect-ratio <= 5/4) {
+    @container (aspect-ratio < 1.13) {
+      picture {
+        --edge: clamp(0px, 76px - 8cqh, 6.7cqh);
+      }
+      picture img {
+        height: calc(100% - var(--edge));
+        object-position: center bottom;
+      }
+      picture:before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: var(--edge);
+        background: url('/screen-square.webp') center bottom /
+          max(100cqw, 100cqh - var(--edge)) auto no-repeat;
+        transform: scaleY(-1);
+      }
+    }
+  }
+  @media (max-aspect-ratio: 5/8) {
+    picture img {
+      object-position: 50% 83%;
+    }
+    .hero-copy {
+      height: 50%;
+    }
+    @container (aspect-ratio > .63) {
+      .hero-copy {
+        height: 46%;
+      }
+    }
+    @container (aspect-ratio < 44/100) {
+      picture img {
+        height: auto;
+        bottom: 0;
+        top: auto;
+        mask-image: linear-gradient(transparent, #000 14%);
+      }
+      .hero-copy {
+        height: calc(100% - 90vw);
+      }
+    }
+  }
+  @media (max-width: 365px) {
+    .hero-actions {
+      gap: 7px;
+    }
+    .hero-actions .btn {
+      padding: 0 8px;
+    }
+  }
+
+  .category {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44%;
+    grid-template-rows: 1fr auto;
+    background: linear-gradient(115deg, #f6f8fa, #eef2f5);
+    padding: clamp(23px, 2.2vw, 38px) 5% clamp(23px, 2.2vw, 38px) 7%;
+    border-radius: 12px;
+    min-height: clamp(210px, 16.5vw, 286px);
+    align-items: start;
+    row-gap: 24px;
+    transition:
+      box-shadow 0.28s,
+      background-color 0.28s;
+  }
+  .category:hover {
+    box-shadow: 0 10px 28px #20385212;
+  }
+  .product-copy {
+    align-self: start;
+  }
+  .category p,
+  .category small {
+    font-size: clamp(13px, 1vw, 16px);
+    line-height: 1.55;
+    color: var(--gray);
+  }
+  .category p {
+    margin-top: 9px;
+  }
+  .category small {
+    display: block;
+    font-size: clamp(12px, 0.92vw, 15px);
+    margin-top: 5px;
+  }
+  .product-image {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: center;
+    overflow: hidden;
+    mix-blend-mode: multiply;
+  }
+  .product-image img {
+    width: 100%;
+    height: auto;
+    transition: transform 0.35s;
+  }
+  .photographic .product-image {
+    margin: 5%;
+    border-radius: 8px;
+  }
+  .category:hover img {
+    transform: scale(1.055);
+  }
+  .product-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .product-link :global(svg) {
+    transition: transform 0.25s;
+  }
+  .category:hover .product-link :global(svg) {
+    transform: translateX(5px);
+  }
+  @media (max-width: 1100px) {
+    .product-section .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .category {
+      min-height: 190px;
+    }
+    .product-image {
+      max-width: 160px;
+      justify-self: center;
+    }
+  }
+  @media (max-width: 660px) {
+    .product-section .grid {
+      gap: 12px;
+    }
+    .category {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      min-height: 0;
+      padding: 14px 8%;
+      border-radius: 9px;
+    }
+    .product-copy {
+      width: 100%;
+    }
+    .category h3 {
+      font-size: clamp(17px, 4.8vw, 22px);
+    }
+    .product-image {
+      width: 72%;
+      max-width: clamp(86px, 21vw, 106px);
+      align-self: center;
+      margin: auto 0 0;
+    }
+    .photographic .product-image {
+      width: 72%;
+      margin: auto 0 0;
+    }
+    .product-image img {
+      height: 100%;
+      object-fit: contain;
+    }
+    .category p,
+    .category small {
+      font-size: clamp(11px, 3.15vw, 14px);
+      margin-top: 3px;
+    }
+    .product-link {
+      justify-content: space-between;
+      font-size: 13px;
+    }
+  }
+</style>

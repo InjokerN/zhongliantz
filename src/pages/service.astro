@@ -1,0 +1,734 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import Title from '../components/Title.astro';
+import HomeInquiry from '../components/HomeInquiry.astro';
+import {
+  faq,
+  pages,
+  bannerMedia,
+  supportChannels,
+  serviceBoundaries,
+} from '../data/site';
+import Plus from 'lucide-astro/Plus';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import ClipboardList from 'lucide-astro/ClipboardList';
+import PanelsTopLeft from 'lucide-astro/PanelsTopLeft';
+import Headset from 'lucide-astro/Headset';
+import Check from 'lucide-astro/Check';
+import Search from 'lucide-astro/Search';
+import Info from 'lucide-astro/Info';
+
+const channelIcons = {
+  selection: ClipboardList,
+  solution: PanelsTopLeft,
+  aftersales: Headset,
+} as const;
+
+const faqCategories = ['全部', '产品选型', '项目配套', '售后服务'] as const;
+const faqCounts = faqCategories.map((cat) => ({
+  cat,
+  count:
+    cat === '全部' ? faq.length : faq.filter(([type]) => type === cat).length,
+}));
+---
+
+<BaseLayout page="service">
+  <PageBanner
+    en={pages.service.en}
+    title={pages.service.name}
+    desc={pages.service.desc}
+    media={bannerMedia.service}
+  />
+
+  <section id="channels" class="section">
+    <div class="wrap">
+      <Title en="Support Paths" title="服务支持通道" />
+      <div class="channel-grid">
+        {supportChannels.map((channel, i) => {
+          const Icon =
+            channelIcons[channel.id as keyof typeof channelIcons] ??
+            ClipboardList;
+          return (
+            <article class="channel-card" data-enter>
+              <div class="channel-top">
+                <span class="channel-idx" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span class="pill-badge">{channel.badge}</span>
+              </div>
+              <div class="channel-head">
+                <Icon size={24} aria-hidden="true" />
+                <h3>{channel.title}</h3>
+              </div>
+              <p class="channel-desc">{channel.desc}</p>
+              <div class="channel-prep">
+                <div class="prep-label">
+                  {channel.id === 'aftersales'
+                    ? '报修前可准备'
+                    : '沟通前可准备'}
+                </div>
+                <ul class="prep-list">
+                  {channel.prep.map((item) => (
+                    <li>
+                      <Check size={14} aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div class="channel-foot">
+                <a
+                  class="link"
+                  href={channel.href}
+                  data-open-contact={channel.openModal ? '' : undefined}
+                  data-topic={channel.topic}
+                >
+                  {channel.cta}
+                  <ArrowRight size={17} />
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="boundary-band" data-enter>
+        <div class="boundary-head">
+          <span class="boundary-title">
+            <Info size={16} aria-hidden="true" />
+            对接流程与资料边界说明
+          </span>
+          <span class="boundary-note">
+            以下为服务对接参考边界，具体范围与期限以采购合同及随附凭证为准
+          </span>
+        </div>
+        <ul class="boundary-list">
+          {serviceBoundaries.map((line) => (
+            <li>
+              <Check size={14} aria-hidden="true" />
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="soft section">
+    <div class="wrap faq-layout">
+      <div class="faq-aside">
+        <Title en="FAQ" title="常见问题" />
+
+        <div class="faq-controls" hidden>
+          <div class="faq-search-box">
+            <Search size={17} aria-hidden="true" />
+            <input
+              id="faq-search"
+              type="search"
+              placeholder="检索问题、关键词或分类..."
+              aria-label="检索常见问题"
+              autocomplete="off"
+            />
+          </div>
+          <div
+            class="faq-filters"
+            role="group"
+            aria-label="按分类筛选常见问题"
+          >
+            {faqCounts.map(({ cat, count }) => (
+              <button
+                type="button"
+                class="faq-pill"
+                data-faq-filter={cat}
+                aria-pressed={cat === '全部' ? 'true' : 'false'}
+              >
+                {cat}
+                <span class="faq-count">{count}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="faq-aside-cta">
+          <p>有具体工况、改造接口或售后编号需要核实？可直接整理需求。</p>
+          <a
+            class="link"
+            href="/contact/?topic=售后服务"
+            data-open-contact
+            data-topic="售后服务"
+          >
+            发起咨询
+            <ArrowRight size={16} />
+          </a>
+        </div>
+      </div>
+
+      <div class="faq-main">
+        <div class="faq-list">
+          {faq.map(([type, q, a], i) => (
+            <details id={'q' + i} data-faq-type={type} class="faq-item">
+              <summary>
+                <span class="pill-badge faq-tag">{type}</span>
+                <span class="faq-q">{q}</span>
+                <Plus size={20} aria-hidden="true" />
+              </summary>
+              <div class="faq-answer">
+                <p>{a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+
+        <div id="faq-empty" class="faq-empty" hidden>
+          <p>未找到与当前筛选或关键词匹配的常见问题。</p>
+          <div class="faq-empty-actions">
+            <button type="button" id="faq-reset" class="btn outline">
+              重置筛选
+            </button>
+            <a
+              class="btn"
+              href="/contact/?topic=售后服务"
+              data-open-contact
+              data-topic="售后服务"
+            >
+              发起咨询
+              <ArrowRight size={17} />
+            </a>
+          </div>
+        </div>
+
+        <div class="faq-bottom-bar" data-enter>
+          <span>未找到对应解答或需进一步协助？</span>
+          <a class="link" href="/contact/" data-open-contact>
+            发起咨询
+            <ArrowRight size={17} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <HomeInquiry />
+</BaseLayout>
+
+<script>
+  const controls = document.querySelector<HTMLElement>('.faq-controls');
+  const searchInput = document.querySelector<HTMLInputElement>('#faq-search');
+  const filterButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-faq-filter]'),
+  );
+  const faqItems = Array.from(
+    document.querySelectorAll<HTMLDetailsElement>('.faq-item'),
+  );
+  const emptyState = document.querySelector<HTMLElement>('#faq-empty');
+  const resetButton = document.querySelector<HTMLButtonElement>('#faq-reset');
+
+  let activeType = '全部';
+  let keyword = '';
+
+  function applyFilter() {
+    const query = keyword.trim().toLowerCase();
+    let visibleCount = 0;
+
+    for (const item of faqItems) {
+      const typeMatch =
+        activeType === '全部' || item.dataset.faqType === activeType;
+      const textMatch =
+        !query || (item.textContent || '').toLowerCase().includes(query);
+      const show = typeMatch && textMatch;
+      item.hidden = !show;
+      if (show) visibleCount += 1;
+    }
+
+    for (const btn of filterButtons) {
+      btn.setAttribute(
+        'aria-pressed',
+        btn.dataset.faqFilter === activeType ? 'true' : 'false',
+      );
+    }
+
+    if (emptyState) emptyState.hidden = visibleCount > 0;
+  }
+
+  function resetFilters() {
+    activeType = '全部';
+    keyword = '';
+    if (searchInput) searchInput.value = '';
+    applyFilter();
+  }
+
+  if (controls) {
+    controls.hidden = false;
+  }
+
+  for (const btn of filterButtons) {
+    btn.addEventListener('click', () => {
+      activeType = btn.dataset.faqFilter || '全部';
+      applyFilter();
+    });
+  }
+
+  searchInput?.addEventListener('input', () => {
+    keyword = searchInput.value;
+    applyFilter();
+  });
+
+  resetButton?.addEventListener('click', () => {
+    resetFilters();
+    searchInput?.focus();
+  });
+
+  function revealAnswer() {
+    const id = location.hash.slice(1);
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (el instanceof HTMLDetailsElement) {
+      if (el.hidden) {
+        resetFilters();
+      }
+      el.open = true;
+      el.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  window.addEventListener('hashchange', revealAnswer);
+  revealAnswer();
+
+  // 不给元素设置初始隐藏状态，禁用脚本、降低动效或跳转到锚点时内容仍可读。
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (
+    !reduced.matches &&
+    'IntersectionObserver' in window &&
+    'animate' in Element.prototype
+  ) {
+    const enterObserver = new IntersectionObserver(
+      (entries) => {
+        let order = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          enterObserver.unobserve(entry.target);
+          if (reduced.matches || entry.boundingClientRect.top < 100) continue;
+          entry.target.animate(
+            [
+              { opacity: 0.35, transform: 'translateY(14px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 460,
+              delay: Math.min(order++, 3) * 45,
+              easing: 'cubic-bezier(.2,.7,.2,1)',
+              fill: 'backwards',
+            },
+          );
+        }
+      },
+      { rootMargin: '0px 0px 24px' },
+    );
+    document
+      .querySelectorAll('main [data-enter]')
+      .forEach((el) => enterObserver.observe(el));
+  }
+</script>
+
+<style>
+  :global(main) {
+    --pad: clamp(80px, 6vw, 112px);
+  }
+  :global(#inquiry) {
+    padding-top: var(--pad);
+  }
+
+  /* 统一语义胶囊 */
+  .pill-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(4, 113, 188, 0.1);
+    padding: 4px 10px;
+    border-radius: 999px;
+    line-height: 1.4;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* M2: 服务支持通道 */
+  .channel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .channel-card {
+    background: var(--soft);
+    border-radius: 12px;
+    padding: clamp(24px, 2.5vw, 34px);
+    display: flex;
+    flex-direction: column;
+    transition:
+      transform 0.22s,
+      box-shadow 0.22s;
+  }
+  .channel-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(17, 35, 54, 0.07);
+  }
+  .channel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .channel-idx {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+  .channel-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+  }
+  .channel-head :global(svg) {
+    color: var(--accent);
+  }
+  .channel-card h3 {
+    font-size: clamp(20px, 1.5vw, 26px);
+    color: var(--ink);
+  }
+  .channel-desc {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .channel-prep {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .prep-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+  }
+  .prep-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .prep-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.55;
+  }
+  .prep-list li :global(svg) {
+    color: var(--accent);
+    margin-top: 4px;
+  }
+  .channel-foot {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+  .channel-foot .link {
+    font-size: 15px;
+    color: var(--accent);
+  }
+
+  /* M3: 轻量浅色对接边界提示带（1B） */
+  .boundary-band {
+    margin-top: clamp(24px, 2.8vw, 40px);
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 2.2vw, 28px);
+  }
+  .boundary-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .boundary-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .boundary-title :global(svg) {
+    color: var(--accent);
+  }
+  .boundary-note {
+    font-size: 13px;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+  .boundary-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 28px;
+  }
+  .boundary-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--gray);
+  }
+  .boundary-list li :global(svg) {
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  /* M4: 常见问题（2A + 3B） */
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(250px, 30%) minmax(0, 1fr);
+    gap: clamp(28px, 4.5vw, 64px);
+    align-items: start;
+  }
+  .faq-aside {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    min-width: 0;
+  }
+  .faq-aside :global(.section-title) {
+    margin-bottom: 18px;
+  }
+  .faq-controls {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .faq-search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0 14px;
+    height: 44px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .faq-search-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(4, 113, 188, 0.12);
+  }
+  .faq-search-box :global(svg) {
+    color: var(--gray);
+  }
+  .faq-search-box input {
+    border: 0;
+    background: transparent;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+  }
+  .faq-search-box input::placeholder {
+    color: var(--gray);
+  }
+  .faq-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .faq-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .faq-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .faq-pill[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .faq-count {
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.78;
+  }
+  .faq-aside-cta {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: grid;
+    gap: 10px;
+  }
+  .faq-aside-cta p {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--gray);
+  }
+  .faq-aside-cta .link {
+    font-size: 14px;
+    color: var(--accent);
+    justify-self: start;
+  }
+
+  .faq-main {
+    min-width: 0;
+  }
+  .faq-list {
+    display: grid;
+    gap: 12px;
+  }
+  .faq-item {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-height) + 28px);
+    transition:
+      box-shadow 0.2s,
+      border-color 0.2s;
+  }
+  .faq-item:hover {
+    box-shadow: 0 8px 20px rgba(17, 35, 54, 0.05);
+  }
+  .faq-item[open] {
+    border-color: rgba(4, 113, 188, 0.28);
+  }
+  .faq-item summary {
+    padding: 20px 24px;
+    gap: 12px;
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .faq-item summary:hover,
+  .faq-item[open] summary {
+    color: var(--accent);
+  }
+  .faq-q {
+    flex: 1;
+    min-width: 0;
+  }
+  .faq-answer {
+    padding: 0 24px 22px;
+  }
+  .faq-answer p {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--gray);
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .faq-empty {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 36px 24px;
+    text-align: center;
+  }
+  .faq-empty p {
+    font-size: 15px;
+    color: var(--gray);
+  }
+  .faq-empty-actions {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .faq-bottom-bar {
+    margin-top: 18px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+  }
+  .faq-bottom-bar span {
+    font-size: 14px;
+    color: var(--gray);
+  }
+  .faq-bottom-bar .link {
+    font-size: 15px;
+    color: var(--accent);
+  }
+
+  @media (max-width: 960px) {
+    :global(main) {
+      --pad: 64px;
+    }
+    .channel-grid {
+      grid-template-columns: 1fr;
+    }
+    .faq-layout {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .faq-aside {
+      position: static;
+    }
+  }
+
+  @media (max-width: 740px) {
+    :global(main) {
+      --pad: clamp(44px, 8vw, 60px);
+    }
+    .boundary-list {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .faq-item summary {
+      padding: 16px 18px;
+      font-size: 15px;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .faq-tag {
+      margin-top: 1px;
+    }
+    .faq-answer {
+      padding: 0 18px 18px;
+    }
+    .faq-bottom-bar {
+      padding: 16px 18px;
+    }
+  }
+</style>

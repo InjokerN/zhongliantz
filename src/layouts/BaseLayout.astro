@@ -1,0 +1,68 @@
+---
+import '../styles/site.css';
+import { brand, pages, type Page } from '../data/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import QuickContact from '../components/QuickContact.astro';
+import ContactModal from '../components/ContactModal.astro';
+import ScrollIndicator from '../components/ScrollIndicator.astro';
+
+interface Props {
+  page: Page;
+  title?: string;
+  description?: string;
+  shareImage?: string;
+  showInquiry?: boolean;
+}
+
+const {
+  page,
+  title,
+  description,
+  shareImage = '/cover-1440.webp',
+  showInquiry = false,
+} = Astro.props;
+const info = pages[page];
+const pageTitle =
+  title ??
+  (page === 'home'
+    ? brand.name + '｜' + brand.endorsement
+    : info.name + ' | ' + brand.name);
+const pageDesc = description ?? info.desc;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    {!Astro.site && <meta name="robots" content="noindex" />}
+    {Astro.site && (
+      <meta
+        property="og:image"
+        content={new URL(shareImage, Astro.site).href}
+      />
+    )}
+    {Astro.site && (
+      <link
+        rel="canonical"
+        href={new URL(Astro.url.pathname, Astro.site).href}
+      />
+    )}
+    <link rel="icon" type="image/png" href={brand.favicon} />
+  </head>
+  <body id="top">
+    <Header page={page} />
+    <main>
+      <slot />
+    </main>
+    <Footer showInquiry={showInquiry} />
+    <QuickContact />
+    <ContactModal />
+    <ScrollIndicator />
+  </body>
+</html>

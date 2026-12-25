@@ -1,0 +1,68 @@
+---
+---
+
+<div class="scroll-indicator" aria-hidden="true"><span></span></div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('.scroll-indicator');
+  if (bar) {
+    const thumb = bar.querySelector<HTMLElement>('span')!;
+    let trackH = 0;
+    let thumbH = 0;
+    let maxScroll = 0;
+    let dragging = false;
+    let startY = 0;
+    let startScroll = 0;
+
+    const update = () => {
+      const doc = document.documentElement;
+      const view = window.innerHeight;
+      const total = doc.scrollHeight;
+      maxScroll = Math.max(0, total - view);
+      const shouldHide = maxScroll <= 0;
+      if (bar.hidden !== shouldHide) bar.hidden = shouldHide;
+      if (shouldHide) return;
+      trackH = view - 4;
+      thumbH = Math.max(32, Math.round((view / total) * trackH));
+      const top = Math.round((scrollY / maxScroll) * (trackH - thumbH));
+      thumb.style.setProperty('--thumb-h', thumbH + 'px');
+      thumb.style.setProperty('--thumb-top', top + 'px');
+    };
+
+    bar.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || maxScroll <= 0) return;
+      dragging = true;
+      startY = e.clientY;
+      startScroll = scrollY;
+      try {
+        bar.setPointerCapture(e.pointerId);
+      } catch {
+        /* 指针捕获不可用时仍由 window 级监听接管 */
+      }
+      e.preventDefault();
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const range = Math.max(1, trackH - thumbH);
+      const next = startScroll + ((e.clientY - startY) / range) * maxScroll;
+      window.scrollTo({
+        top: Math.max(0, Math.min(maxScroll, next)),
+        behavior: 'instant',
+      });
+    });
+    const endDrag = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      if (bar.hasPointerCapture(e.pointerId)) bar.releasePointerCapture(e.pointerId);
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    window.addEventListener('blur', () => {
+      dragging = false;
+    });
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+</script>

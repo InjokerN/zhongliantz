@@ -1,0 +1,275 @@
+---
+import { projects } from '../data/home';
+import { productPath, products, scenes } from '../data/site';
+import Title from './Title.astro';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import X from 'lucide-astro/X';
+const featured = projects.slice(0, 3);
+---
+
+<section id="cases" class="wrap section">
+  <div class="row heading">
+    <Title title="精选工程案例" en="Projects" />
+    <small>项目名称、图片与配置均为示例</small>
+  </div>
+  <div class="gallery" data-enter>
+    {featured.map((p, i) => (
+      <button data-case={'case-' + i} aria-haspopup="dialog">
+        <img
+          src={'/' + p.image + '.webp'}
+          width="764"
+          height="508"
+          loading="lazy"
+          alt=""
+        />
+        <span>
+          <strong>{p.name}</strong>
+          {p.scope}
+        </span>
+        <ArrowUpRight />
+      </button>
+    ))}
+  </div>
+  <noscript>
+    <style>
+      #cases .gallery {
+        display: none;
+      }
+    </style>
+    {featured.map((p) => (
+      <article>
+        <h3>{p.name}</h3>
+        <p>{p.detail}</p>
+        <a class="link" href={'/solutions/#' + p.scene}>
+          相关方案
+        </a>
+      </article>
+    ))}
+  </noscript>
+  {featured.map((p, i) => (
+    <dialog id={'case-' + i} aria-labelledby={'project-' + i}>
+      <button aria-label="关闭案例" class="close">
+        <X />
+      </button>
+      <img
+        src={'/' + p.image + '.webp'}
+        width="764"
+        height="508"
+        alt=""
+        loading="lazy"
+      />
+      <div class="detail">
+        <div class="eyebrow">工程案例示例</div>
+        <h3 id={'project-' + i}>{p.name}</h3>
+        <p>{p.detail}</p>
+        <h4>设备配置</h4>
+        <p>{p.equipment}</p>
+        <div class="related" aria-label="相关产品">
+          {scenes
+            .find((s) => s.id === p.scene)
+            ?.products.map((id) => (
+              <a href={productPath(id)}>
+                {products.find((product) => product.id === id)?.name}
+                <ArrowUpRight size={14} />
+              </a>
+            ))}
+        </div>
+        <h4>项目交付</h4>
+        <p>{p.result}</p>
+        <div class="row">
+          <a class="link" href={'/solutions/#' + p.scene}>
+            相关方案 <ArrowRight size={16} />
+          </a>
+          <a
+            class="btn"
+            href={'/contact/?topic=项目配套&item=' + p.name + '同类项目'}
+          >
+            咨询类似项目 <ArrowUpRight size={16} />
+          </a>
+        </div>
+      </div>
+    </dialog>
+  ))}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-case]').forEach((b) => {
+    const modal = document.getElementById(b.dataset.case!) as HTMLDialogElement;
+    b.addEventListener('click', () => modal.showModal());
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal || (e.target as Element).closest('.close'))
+        modal.close();
+    });
+  });
+</script>
+<style>
+  .heading {
+    align-items: end;
+  }
+  .heading small {
+    color: var(--gray);
+    margin-bottom: 36px;
+  }
+  .gallery {
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: 1.36fr 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    height: clamp(440px, 37vw, 610px);
+  }
+  .gallery button {
+    color: white;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    border-radius: 10px;
+    text-align: left;
+    padding: clamp(22px, 2.4vw, 48px);
+    gap: 10px;
+  }
+  .gallery button:first-child {
+    grid-row: span 2;
+  }
+  .gallery button:before,
+  .gallery img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+  }
+  .gallery button:before {
+    content: '';
+    background: linear-gradient(transparent 12%, #0b1527bb);
+  }
+  .gallery img {
+    object-fit: cover;
+    z-index: -2;
+    transition: transform 0.45s;
+  }
+  .gallery button:hover img {
+    transform: scale(1.05);
+  }
+  .gallery strong {
+    display: block;
+    font-size: clamp(20px, 1.7vw, 32px);
+    margin-bottom: 8px;
+  }
+  .gallery button:first-child strong {
+    font-size: clamp(25px, 2.1vw, 40px);
+  }
+  .gallery svg {
+    border: 1px solid #ffffff99;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+  }
+  .gallery button:hover svg {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  dialog {
+    padding: 0;
+    color: var(--ink);
+    border-radius: 12px;
+    border: 0;
+    width: min(92%, 580px);
+    max-height: 88dvh;
+  }
+  dialog::backdrop {
+    background: #0a1426ab;
+  }
+  .close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: white;
+  }
+  dialog img {
+    width: 100%;
+    height: clamp(120px, 25vh, 240px);
+    object-fit: cover;
+  }
+  .detail {
+    padding: clamp(20px, 3vw, 36px);
+  }
+  .detail p {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .detail h4 {
+    margin: 16px 0 0;
+  }
+  .detail .row {
+    margin-top: 22px;
+  }
+  @media (max-width: 740px) {
+    .heading {
+      display: block;
+    }
+    .heading small {
+      display: block;
+      margin: -12px 0 20px;
+    }
+    .gallery {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      gap: 14px;
+    }
+    .gallery button {
+      aspect-ratio: 2.1;
+      font-size: 13px;
+      padding: 18px;
+    }
+    .gallery button:first-child {
+      aspect-ratio: 1.5;
+    }
+    .gallery button:first-child strong {
+      font-size: 22px;
+    }
+    .gallery svg {
+      width: 35px;
+      height: 35px;
+      padding: 7px;
+    }
+    .detail .row {
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+  }
+  .related {
+    display: flex;
+    gap: 6px 16px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .related a {
+    font-size: 14px;
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+  }
+  .related a:hover {
+    text-decoration: underline;
+  }
+  @media (min-width: 741px) {
+    .gallery:has(button:only-child) {
+      grid-template-columns: 1fr;
+    }
+    .gallery:has(button:nth-child(2):last-child) button {
+      grid-row: span 2;
+    }
+  }
+</style>

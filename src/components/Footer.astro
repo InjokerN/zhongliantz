@@ -1,0 +1,262 @@
+---
+import {
+  brand,
+  categories,
+  contact,
+  sampleContact,
+  scenes,
+} from '../data/site';
+import ArrowUp from 'lucide-astro/ArrowUp';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Phone from 'lucide-astro/Phone';
+import Mail from 'lucide-astro/Mail';
+import MapPin from 'lucide-astro/MapPin';
+interface Props {
+  showInquiry?: boolean;
+}
+const { showInquiry = false } = Astro.props;
+---
+
+{showInquiry && (
+  <aside class="inquiry">
+    <div class="wrap row">
+      <div>
+        <h2>正在选购设备或规划项目？</h2>
+        <p>带上项目城市、设备用途和数量，或直接提供已有型号。</p>
+      </div>
+      <div class="choices">
+        <a class="btn white" href="/contact/?topic=产品选型">
+          产品选型咨询 <ArrowUpRight size={18} />
+        </a>
+        <a class="btn" href="/contact/?topic=项目配套">
+          工程项目咨询 <ArrowUpRight size={18} />
+        </a>
+      </div>
+    </div>
+  </aside>
+)}
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="identity">
+        <a href="/" class="brand">
+          <img src={brand.logo} alt="" width="52" height="52" />
+          <span>
+            {brand.name}
+            <small>{brand.endorsement}</small>
+          </span>
+        </a>
+        <p>从单品选型到系统配套</p>
+        <a class="directory" href="/about/#companies">
+          旗下企业与平台 <ArrowUpRight size={15} />
+        </a>
+      </div>
+      <div>
+        <b>产品中心</b>
+        {categories.map((c) => (
+          <a href={'/products/#' + c.id}>{c.name}</a>
+        ))}
+      </div>
+      <div>
+        <b>行业方案</b>
+        {scenes.map((s) => (
+          <a href={'/solutions/#' + s.id}>{s.name}</a>
+        ))}
+      </div>
+      <div>
+        <b>关于我们</b>
+        <a href="/about/">集团简介</a>
+        <a href="/#group">企业概况</a>
+        <a href="/#manufacturing">生产制造</a>
+        <a href="/#cases">工程案例</a>
+      </div>
+      <div>
+        <b>服务支持</b>
+        <a href="/service/">常见问题</a>
+        <a href="/#inquiry">业务咨询</a>
+        <a href="/contact/?topic=渠道合作">渠道合作</a>
+        <a href="/contact/?topic=售后服务">售后服务</a>
+      </div>
+      <div class="reach">
+        <b>
+          联系我们{' '}
+          {(!contact.phone || !contact.email || !contact.address) && (
+            <small>示例资料</small>
+          )}
+        </b>
+        <span>
+          <Phone size={16} />
+          {contact.phone ? (
+            <a href={'tel:' + contact.phone}>{contact.phone}</a>
+          ) : (
+            sampleContact.phone
+          )}
+        </span>
+        <span>
+          <Mail size={16} />
+          {contact.email ? (
+            <a href={'mailto:' + contact.email}>{contact.email}</a>
+          ) : (
+            sampleContact.email
+          )}
+        </span>
+        <span>
+          <MapPin size={16} />
+          {contact.address || sampleContact.address}
+        </span>
+      </div>
+    </div>
+    <div class="row copyright">
+      <span>
+        © {new Date().getFullYear()} {brand.name} · {brand.endorsement}{' '}
+        <a href="/image-credits.txt" target="_blank" rel="noopener">
+          图片来源
+        </a>{' '}
+        {contact.icp && <a href="https://beian.miit.gov.cn/">{contact.icp}</a>}
+      </span>
+      <a class="link" href="#top">
+        返回顶部 <ArrowUp size={16} />
+      </a>
+    </div>
+  </div>
+</footer>
+<style>
+  .inquiry {
+    background: linear-gradient(105deg, var(--accent-dark), var(--accent));
+    color: white;
+    padding-block: 46px;
+  }
+  .inquiry h2 {
+    font-size: clamp(25px, 2vw, 38px);
+  }
+  .inquiry p {
+    color: white;
+    margin-top: 7px;
+  }
+  .choices {
+    display: flex;
+    gap: 14px;
+  }
+  .choices .btn:not(.white) {
+    background: transparent;
+    border-color: #fff9;
+  }
+  .choices .btn:hover {
+    color: var(--ink);
+    background: white;
+  }
+  footer {
+    background: #151c24;
+    color: #bec5ce;
+    font-size: 14px;
+  }
+  footer a:hover {
+    color: var(--accent-on-dark);
+  }
+  footer .brand img {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 5px;
+    height: 2em;
+    width: auto;
+  }
+  .foot-grid {
+    display: grid;
+    grid-template-columns: 1.8fr repeat(4, 1fr) 1.8fr;
+    gap: 24px;
+    padding: 60px 0 48px;
+  }
+  .foot-grid > div {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 16px;
+  }
+  .foot-grid b,
+  .brand {
+    color: white;
+  }
+  .foot-grid b {
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+  .reach span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-wrap: anywhere;
+  }
+  .reach small {
+    color: #abb4bf;
+    font-weight: 400;
+    margin-left: 8px;
+    font-size: 12px;
+  }
+  .identity .directory {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--accent-on-dark);
+    font-size: 14px;
+  }
+  .identity .directory:hover {
+    color: white;
+  }
+  .identity p {
+    font-size: 14px;
+    color: inherit;
+  }
+  .copyright {
+    border-top: 1px solid #ffffff20;
+    padding: 22px 0;
+  }
+  .copyright,
+  .copyright .link {
+    font-size: 13px;
+    font-weight: 400;
+  }
+  @media (max-width: 1120px) {
+    .foot-grid {
+      grid-template-columns: repeat(4, 1fr) 2fr;
+    }
+    .identity {
+      grid-column: 1/-1;
+    }
+  }
+  @media (max-width: 840px) {
+    .inquiry .row {
+      align-items: start;
+      flex-direction: column;
+    }
+    .foot-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .reach {
+      grid-column: 1/-1;
+    }
+  }
+  @media (max-width: 600px) {
+    .inquiry {
+      padding: 34px 0;
+    }
+    .choices {
+      gap: 10px;
+    }
+    .btn {
+      padding: 0 10px;
+      gap: 5px;
+    }
+    .foot-grid {
+      grid-template-columns: repeat(2, 1fr);
+      font-size: 14px;
+      padding: 36px 0;
+    }
+    .foot-grid > div {
+      gap: 12px;
+    }
+    .copyright,
+    .copyright .link {
+      font-size: 11px;
+    }
+  }
+</style>

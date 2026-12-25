@@ -1,0 +1,248 @@
+---
+import { scenes, products, productPath } from '../data/site';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Title from './Title.astro';
+---
+
+<section class="scene-band section" id="scene-picker">
+  <div class="wrap">
+    <div class="row scene-heading">
+      <Title en="Applications" title="按场景选设备" />
+      <div class="scene-tabs" aria-label="应用场景">
+        {scenes.map((s) => (
+          <a
+            href={'#scene-panel-' + s.id}
+            id={'tab-' + s.id}
+            data-scene-tab={s.id}
+            aria-controls={'scene-panel-' + s.id}
+          >
+            {s.name}
+          </a>
+        ))}
+      </div>
+    </div>
+    {scenes.map((s) => {
+      const devices = s.products.map((id) =>
+        products.find((p) => p.id === id)!,
+      );
+      const requirement =
+        s.name + '配套方案（' + devices.map((p) => p.name).join('、') + '）';
+      return (
+        <article
+          class="scene-panel"
+          id={'scene-panel-' + s.id}
+          aria-labelledby={'tab-' + s.id}
+          data-scene-panel={s.id}
+          data-ids={s.products.join(',')}
+          data-requirement={requirement}
+        >
+          <img
+            class="scene-photo"
+            src={'/' + s.id + '.webp'}
+            loading="lazy"
+            alt={s.name + '场景示意'}
+            width="764"
+            height="508"
+          />
+          <div class="description">
+            <h3>{s.title}</h3>
+            <p>{s.intro}</p>
+            <div class="devices">
+              {devices.map((p) => (
+                <a
+                  href={productPath(p.id) + '?scene=' + s.id}
+                  data-scene-product={p.id}
+                >
+                  <img
+                    src={'/p' + p.id + '.webp'}
+                    width="70"
+                    height="70"
+                    loading="lazy"
+                    alt=""
+                  />
+                  {p.name}
+                </a>
+              ))}
+            </div>
+            <div class="scene-actions">
+              <button type="button" class="btn" data-locate-scene={s.id} hidden>
+                查看设备组合 <ArrowRight size={17} />
+              </button>
+              <a
+                class="link"
+                data-open-contact
+                data-topic="项目配套"
+                data-item={requirement}
+                href={
+                  '/contact/?topic=项目配套&item=' +
+                  encodeURIComponent(requirement)
+                }
+              >
+                整套咨询 <ArrowUpRight size={17} />
+              </a>
+              <a class="solution" href={'/solutions/#' + s.id}>
+                完整方案
+              </a>
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+<style>
+  .scene-band {
+    background: var(--soft);
+    margin-bottom: var(--pad);
+  }
+  .scene-heading {
+    align-items: end;
+  }
+  .scene-tabs {
+    display: flex;
+    gap: clamp(18px, 2vw, 40px);
+    margin-bottom: 32px;
+    white-space: nowrap;
+    overflow: auto;
+  }
+  .scene-tabs a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 3px solid transparent;
+    color: var(--gray);
+    font-weight: 600;
+  }
+  .scene-tabs a[aria-selected='true'],
+  .scene-tabs a:hover {
+    color: var(--accent);
+    border-color: var(--accent-bright);
+  }
+  .scene-tabs a:focus-visible {
+    outline-offset: -3px;
+  }
+  .scene-panel {
+    display: grid;
+    grid-template-columns: 48% minmax(0, 1fr);
+    border-radius: 12px;
+    overflow: hidden;
+    background: white;
+  }
+  .scene-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .description {
+    padding: clamp(30px, 3.3vw, 56px);
+    align-self: center;
+  }
+  h3 {
+    font-size: clamp(23px, 2vw, 34px);
+  }
+  p {
+    line-height: 1.8;
+    margin-top: 12px;
+    min-height: 5.4em;
+  }
+  .devices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+    gap: 12px;
+    margin: 22px 0 30px;
+  }
+  .devices a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .devices img {
+    border-radius: 6px;
+  }
+  .devices a:hover,
+  .solution:hover {
+    color: var(--accent);
+  }
+  .scene-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px clamp(15px, 1.7vw, 32px);
+    flex-wrap: wrap;
+  }
+  .scene-actions .btn {
+    font-size: 15px;
+    height: 46px;
+    padding: 0 16px;
+    min-width: auto;
+    gap: 10px;
+  }
+  .solution {
+    color: var(--gray);
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  @media (max-width: 960px) {
+    .scene-panel {
+      grid-template-columns: 40% minmax(0, 1fr);
+    }
+    .description {
+      padding: 24px;
+    }
+    .devices {
+      gap: 8px;
+    }
+    .scene-actions .btn {
+      font-size: 14px;
+      padding: 0 12px;
+    }
+  }
+  @media (max-width: 740px) {
+    .scene-heading,
+    .scene-panel {
+      display: block;
+    }
+    .scene-tabs {
+      font-size: clamp(13px, 3.6vw, 15px);
+      gap: 10px;
+      justify-content: space-between;
+      margin: -12px 0 16px;
+    }
+    .scene-photo {
+      aspect-ratio: 2.2;
+      height: auto;
+    }
+    .description {
+      padding: 22px 5%;
+    }
+    h3 {
+      font-size: 21px;
+    }
+    .devices {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 16px 0 20px;
+    }
+    .devices a {
+      font-size: 12px;
+    }
+    .devices img {
+      width: 54px;
+      height: auto;
+    }
+    .scene-actions {
+      gap: 10px 16px;
+    }
+    .scene-actions .btn {
+      font-size: 13px;
+    }
+    .solution {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+    }
+  }
+</style>

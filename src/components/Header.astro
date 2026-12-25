@@ -1,0 +1,640 @@
+---
+import {
+  productPath,
+  brand,
+  nav,
+  categories,
+  companiesFor,
+  products,
+  searchItems,
+  scenes,
+  type Page,
+} from '../data/site';
+import Search from 'lucide-astro/Search';
+import Menu from 'lucide-astro/Menu';
+import X from 'lucide-astro/X';
+import ChevronDown from 'lucide-astro/ChevronDown';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+interface Props {
+  page: Page;
+}
+const { page } = Astro.props;
+---
+
+<header id="masthead">
+  <div class="wrap head">
+    <a class="brand" href="/">
+      <img src={brand.logo} alt="" width="56" height="56" />
+      <span>
+        {brand.name}
+        <small>{brand.endorsement}</small>
+      </span>
+    </a>
+    <nav id="main-nav" aria-label="主导航">
+      {nav.slice(0, -1).map((n) => (
+        <div class="nav-item">
+          <a
+            class="nav-link"
+            href={n.href}
+            aria-current={page === n.key ? 'page' : undefined}
+          >
+            {n.name}
+          </a>
+          {(n.key === 'products' || n.key === 'solutions') && (
+            <>
+              <button
+                class="expand"
+                aria-label={n.name + '子菜单'}
+                aria-controls={'sub-' + n.key}
+                aria-expanded="false"
+              >
+                <ChevronDown size={16} />
+              </button>
+              <div id={'sub-' + n.key} class="dropdown" hidden>
+                <div class="wrap grid">
+                  {n.key === 'products'
+                    ? categories.map((c) => (
+                        <div class="submenu">
+                          <a href={'/products/#' + c.id}>
+                            <img
+                              src={'/p' + c.image + '.webp'}
+                              width="74"
+                              height="74"
+                              alt=""
+                            />
+                            <span>
+                              {c.name}
+                              <small>
+                                {companiesFor(c.id)
+                                  .map((firm) => firm.name)
+                                  .join(' · ')}
+                              </small>
+                            </span>
+                            <ArrowUpRight size={17} />
+                          </a>
+                          {products
+                            .filter((p) => p.type === c.id)
+                            .map((p) => (
+                              <a href={productPath(p.id)}>{p.name}</a>
+                            ))}
+                        </div>
+                      ))
+                    : scenes.map((s) => (
+                        <a href={'/solutions/#' + s.id} class="menu-scene">
+                          <img
+                            src={'/' + s.id + '.webp'}
+                            alt=""
+                            loading="lazy"
+                          />
+                          <b>{s.name}</b>
+                          <ArrowUpRight size={17} />
+                        </a>
+                      ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      ))}
+    </nav>
+    <div class="actions">
+      <button id="search-btn" aria-label="站内搜索">
+        <Search size={22} />
+      </button>
+      <a
+        class="btn"
+        href="/contact/"
+        data-open-contact
+        aria-current={page === 'contact' ? 'page' : undefined}
+      >
+        联系我们 <ArrowUpRight size={18} />
+      </a>
+      <button
+        id="toggle"
+        aria-label="导航菜单"
+        aria-controls="main-nav"
+        aria-expanded="false"
+      >
+        <Menu />
+        <X />
+      </button>
+    </div>
+  </div>
+</header>
+<dialog id="search" aria-label="站内搜索">
+  <div class="search-row">
+    <Search />
+    <input
+      aria-label="搜索"
+      type="search"
+      placeholder="搜索产品、企业、方案或服务"
+      autofocus
+    />
+    <button aria-label="关闭搜索">
+      <X />
+    </button>
+  </div>
+  <div class="results">
+    {searchItems.map(({ name, group, href, keywords }) => (
+      <a
+        href={href}
+        data-name={name}
+        data-group={group}
+        data-key={keywords}
+        hidden={group !== '产品系列' && group !== '应用方案'}
+      >
+        <small>{group}</small>
+        {name}
+        <ArrowUpRight size={17} />
+      </a>
+    ))}
+    <p hidden>
+      没有找到匹配内容，试试以下系列或<a href="/service/">获取选型支持</a>
+    </p>
+  </div>
+</dialog>
+<script>
+  const header = document.querySelector('#masthead')!;
+  const toggle = header.querySelector('#toggle')!;
+  const nav = header.querySelector('nav')!;
+  const buttons = Array.from(
+    nav.querySelectorAll<HTMLButtonElement>('.expand'),
+  );
+  const desktop = window.matchMedia('(min-width:961px)');
+  function submenu(active?: Element) {
+    for (const b of buttons) {
+      b.setAttribute('aria-expanded', String(b === active));
+      document.getElementById(b.getAttribute('aria-controls')!)!.hidden =
+        b !== active;
+    }
+  }
+  function menu(open = false) {
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('open', open);
+    submenu();
+  }
+  for (const item of nav.querySelectorAll('.nav-item')) {
+    const b = item.querySelector<HTMLButtonElement>('.expand');
+    item.addEventListener('pointerenter', (e) => {
+      if (desktop.matches && (e as PointerEvent).pointerType === 'mouse')
+        submenu(b ?? undefined);
+    });
+    b?.addEventListener('click', (event) => {
+      if (
+        desktop.matches &&
+        event.detail &&
+        matchMedia('(hover:hover)').matches
+      )
+        submenu(b);
+      else submenu(b.getAttribute('aria-expanded') === 'true' ? undefined : b);
+    });
+  }
+  nav.addEventListener('pointerleave', () => {
+    if (desktop.matches && !nav.querySelector(':focus-visible')) submenu();
+  });
+  toggle.addEventListener('click', () => menu(!nav.classList.contains('open')));
+  document.addEventListener('click', (e) => {
+    const target = e.target as Element;
+    if (!header.contains(target) || target.closest('a')) menu();
+  });
+  document.addEventListener('focusin', (e) => {
+    const target = e.target as Element;
+    if (!header.contains(target)) menu();
+    else if (
+      !target.closest('.nav-item')?.querySelector('[aria-expanded=true]')
+    )
+      submenu();
+  });
+  desktop.addEventListener('change', () => menu());
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const active = buttons.find(
+      (b) => b.getAttribute('aria-expanded') === 'true',
+    );
+    if (active) {
+      submenu();
+      active.focus();
+    } else if (nav.classList.contains('open')) {
+      menu();
+      (toggle as HTMLElement).focus();
+    }
+  });
+  const setScroll = () => header.classList.toggle('scrolled', scrollY > 10);
+  window.addEventListener('scroll', setScroll, { passive: true });
+  setScroll();
+  const dialog = document.querySelector<HTMLDialogElement>('#search')!;
+  const input = dialog.querySelector('input')!;
+  const list = dialog.querySelector('.results')!;
+  const empty = list.querySelector('p')!;
+  const results = Array.from(
+    list.querySelectorAll<HTMLAnchorElement>('a[data-name]'),
+  );
+  function filter() {
+    const q = input.value.trim().toLowerCase();
+    const rank = (a: HTMLAnchorElement) => {
+      const { name = '', key = '', group = '' } = a.dataset;
+      if (!q) return ['产品系列', '应用方案'].includes(group) ? 1 : 0;
+      if (name === q) return 7;
+      if (group === '产品系列' && name === q + '系列') return 6;
+      // 系列检索时优先展示本系列设备，再显示名称相近的配套件。
+      if (group === '产品' && key.startsWith(q + ' ')) return 5;
+      if (group === '问答')
+        return name.includes(q) ? 3 : key.includes(q) ? 1 : 0;
+      if (name.startsWith(q)) return 4;
+      if (name.includes(q)) return 3;
+      if (key.toLowerCase().includes(q)) return 2;
+      return 0;
+    };
+    const matches = results
+      .map((a) => ({ a, score: rank(a) }))
+      .sort((a, b) => b.score - a.score);
+    const hasMatch = matches.some((m) => m.score > 0);
+    empty.hidden = hasMatch;
+    for (const { a, score } of matches) {
+      a.hidden = !score && (hasMatch || a.dataset.group !== '产品系列');
+      list.append(a);
+    }
+    list.scrollTop = 0;
+  }
+  header.querySelector('#search-btn')!.addEventListener('click', () => {
+    menu();
+    input.value = '';
+    filter();
+    dialog.showModal();
+  });
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog || (e.target as Element).closest('button,a'))
+      dialog.close();
+  });
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing && empty.hidden) {
+      // 同页跳转时焦点会回到搜索按钮，阻止回车再次打开弹窗。
+      e.preventDefault();
+      list
+        .querySelector<HTMLAnchorElement>('a[data-name]:not([hidden])')
+        ?.click();
+    }
+  });
+</script>
+<style>
+  @media (scripting: none) {
+    header #search-btn,
+    header #toggle,
+    header .expand {
+      display: none;
+    }
+    header .head {
+      flex-wrap: wrap;
+      height: auto;
+      padding: 8px 0;
+      row-gap: 10px;
+    }
+    header #main-nav {
+      display: flex;
+      position: static;
+      box-shadow: none;
+      flex-wrap: wrap;
+      width: 100%;
+      order: 3;
+      padding: 0;
+      gap: 4px 16px;
+      justify-content: center;
+    }
+    header .nav-item {
+      border: 0;
+    }
+    header .nav-link {
+      height: 34px;
+      font-size: 14px;
+    }
+  }
+  header {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 20;
+    border-bottom: 1px solid #1111;
+  }
+  header.scrolled {
+    box-shadow: 0 3px 20px #1a283411;
+  }
+  .head {
+    height: calc(var(--header-height) - 1px);
+  }
+  nav {
+    height: 100%;
+    gap: clamp(22px, 2.9vw, 55px);
+  }
+  .nav-item,
+  .nav-link {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    font-size: clamp(15px, 1.13vw, 18px);
+    font-weight: 600;
+  }
+  .nav-link {
+    position: relative;
+  }
+  .nav-link:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    transition: transform 0.22s;
+    background: var(--accent-bright);
+    transform: scaleX(0);
+  }
+  .nav-link[aria-current]:after,
+  .nav-item:hover .nav-link:after {
+    transform: scaleX(1);
+  }
+  nav a:hover,
+  .nav-link[aria-current],
+  .expand[aria-expanded='true'] {
+    color: var(--accent);
+  }
+  .expand {
+    height: 44px;
+    width: 25px;
+  }
+  .expand svg {
+    transition: transform 0.2s;
+  }
+  .expand[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  @media (min-width: 961px) {
+    #sub-solutions .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .dropdown {
+      max-height: calc(100dvh - 90px);
+      overflow-y: auto;
+    }
+  }
+  .dropdown {
+    position: absolute;
+    inset: 100% 0 auto;
+    background: white;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 24px 26px #15253414;
+    padding: 30px 0;
+  }
+  .submenu {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .submenu a {
+    font-size: 15px;
+    color: var(--gray);
+    font-weight: 400;
+    padding-left: 20px;
+    line-height: 1.7;
+  }
+  .submenu a:hover {
+    color: var(--accent);
+  }
+  .submenu a:first-child,
+  .menu-scene {
+    background: var(--soft);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 20px;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .submenu small {
+    display: block;
+    margin-top: 5px;
+    color: var(--gray);
+    font-weight: 400;
+    font-size: 13px;
+  }
+  .submenu img {
+    border-radius: 6px;
+    width: clamp(48px, 4.6vw, 72px);
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+  @media (min-width: 961px) and (max-width: 1200px) {
+    .menu-scene,
+    .submenu a:first-child {
+      gap: 10px;
+      font-size: 16px;
+      padding: 12px;
+    }
+    .menu-scene img {
+      max-width: 34%;
+    }
+  }
+  .menu-scene img {
+    width: 40%;
+    border-radius: 4px;
+    aspect-ratio: 1.65;
+    object-fit: cover;
+  }
+  .dropdown svg {
+    margin-left: auto;
+    color: var(--accent);
+  }
+  .submenu a:first-child:hover,
+  .menu-scene:hover {
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+  .actions {
+    gap: clamp(16px, 1.7vw, 32px);
+  }
+  .actions .btn {
+    height: 44px;
+    min-width: auto;
+    padding: 0 20px;
+    font-size: 15px;
+    gap: 12px;
+  }
+  #search-btn,
+  #toggle,
+  dialog button {
+    height: 44px;
+    width: 44px;
+  }
+  #toggle {
+    display: none;
+  }
+  dialog {
+    color: var(--ink);
+    border: 0;
+    border-radius: 12px;
+    padding: 0;
+    width: min(92%, 660px);
+    margin: 12vh auto;
+    box-shadow: 0 20px 90px #10182630;
+  }
+  dialog::backdrop {
+    background: #141a2580;
+  }
+  .search-row {
+    gap: 14px;
+    border-bottom: 1px solid var(--line);
+    padding: 12px 16px 12px 22px;
+  }
+  .search-row input {
+    border: 0;
+    outline: none;
+    min-width: 0;
+    flex: 1;
+  }
+  .results {
+    max-height: 56dvh;
+    overflow: auto;
+    padding: 10px;
+  }
+  .results > a {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 16px;
+    font-size: 15px;
+  }
+  .results > a:hover {
+    background: var(--soft);
+  }
+  .results small,
+  .results p a {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .results svg {
+    margin-left: auto;
+  }
+  .results p {
+    padding: 12px;
+  }
+  @media (max-width: 960px) {
+    #toggle {
+      display: grid;
+    }
+    #toggle[aria-expanded='true'] svg:first-child,
+    #toggle[aria-expanded='false'] svg:last-child {
+      display: none;
+    }
+    nav {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      background: white;
+      box-shadow: 0 18px 20px #17253612;
+      height: auto;
+      padding: 6px 5% 22px;
+      max-height: calc(100dvh - 72px);
+      overflow: auto;
+    }
+    nav.open {
+      display: block;
+    }
+    .nav-item {
+      height: auto;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--line);
+    }
+    .nav-link {
+      flex: 1;
+      height: 52px;
+    }
+    .nav-link:after,
+    .dropdown img,
+    .dropdown .submenu a:not(:first-child) {
+      display: none;
+    }
+    .expand {
+      width: 52px;
+      height: 52px;
+    }
+    .dropdown {
+      position: static;
+      width: 100%;
+      padding: 0 0 8px;
+      box-shadow: none;
+      border: none;
+    }
+    .dropdown .wrap {
+      width: 100%;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+    .submenu a:first-child span {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .submenu small {
+      margin: 0;
+      font-size: 12px;
+    }
+    .submenu a:first-child,
+    .menu-scene {
+      min-height: 46px;
+      margin: 0;
+      font-size: 15px;
+      padding: 10px 18px;
+    }
+  }
+  @media (max-width: 700px) {
+    .head {
+      width: 93%;
+      gap: 0;
+    }
+    .actions {
+      gap: 3px;
+    }
+    .actions .btn {
+      height: 44px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+    .actions .btn svg {
+      display: none;
+    }
+  }
+  @media (max-width: 365px) {
+    .head {
+      width: 95%;
+    }
+    .brand {
+      font-size: 14px;
+      gap: 5px;
+      min-width: 0;
+    }
+    .brand img {
+      height: 1.65em;
+    }
+    .brand small {
+      font-size: 9px;
+      letter-spacing: 0;
+    }
+    .actions {
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .actions .icon {
+      width: 38px;
+      height: 38px;
+    }
+    .actions .btn {
+      height: 38px;
+      padding: 0 8px;
+      font-size: 12px;
+    }
+  }
+</style>

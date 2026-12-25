@@ -1,0 +1,973 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import HomeInquiry from '../components/HomeInquiry.astro';
+import {
+  productPath,
+  scenes,
+  sceneProducts,
+  sceneRequirement,
+  sceneNeeds,
+  pages,
+  bannerMedia,
+} from '../data/site';
+import { projects } from '../data/home';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import Check from 'lucide-astro/Check';
+import X from 'lucide-astro/X';
+
+const deliverySteps = [
+  [
+    '需求梳理',
+    '收集建筑规模、气候条件、用水用能曲线与现有机房限制，明确系统边界。',
+  ],
+  [
+    '方案配置',
+    '按负荷峰值与运行时段匹配热源、水路、储水及控制组合，给出初选清单。',
+  ],
+  [
+    '跨品类联调',
+    '统一核对热泵、水泵、水箱、电控与光热光伏之间的接口、流量及联动逻辑。',
+  ],
+  [
+    '交付支持',
+    '随设备提供型号资料与安装对接要点，协助现场调试核验及后续配件支持。',
+  ],
+] as const;
+---
+
+<BaseLayout page="solutions">
+  <PageBanner
+    en={pages.solutions.en}
+    title={pages.solutions.name}
+    desc={pages.solutions.desc}
+    media={bannerMedia.solutions}
+  />
+
+  <div class="scene-nav-bar">
+    <div class="wrap">
+      <nav class="filters" aria-label="应用场景导航">
+        {scenes.map((s, i) => (
+          <a href={'#' + s.id} aria-current={i === 0 ? 'true' : undefined}>
+            <span class="nav-idx" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            {s.name}
+          </a>
+        ))}
+      </nav>
+    </div>
+  </div>
+
+  {scenes.map((s, i) => {
+    const equipList = sceneProducts(s);
+    const req = sceneRequirement(s);
+    const needs = sceneNeeds(s);
+    const relatedProjects = projects.filter((p) => p.scene === s.id);
+    const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=${encodeURIComponent(req)}`;
+
+    return (
+      <section
+        id={s.id}
+        class:list={['solution', 'section', { soft: i % 2 === 1 }]}
+      >
+        <div class="wrap">
+          <div class="scene-hero">
+            <div class="scene-media" data-enter>
+              <img
+                src={'/' + s.id + '.webp'}
+                width="764"
+                height="508"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                alt={s.name + '应用场景'}
+              />
+            </div>
+            <div class="scene-body" data-enter>
+              <div class="eyebrow">
+                {String(i + 1).padStart(2, '0')} / {s.en} · {s.name}
+              </div>
+              <h2>{s.title}</h2>
+              <p class="intro">{s.intro}</p>
+              <ol class="steps">
+                {s.steps.map((text, stepIdx) => (
+                  <li>
+                    <span class="step-num" aria-hidden="true">
+                      {String(stepIdx + 1).padStart(2, '0')}
+                    </span>
+                    <span class="step-text">{text}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          <div class="equip-block" data-enter>
+            <div class="equip-head">
+              <h3>建议设备组合</h3>
+              <span class="equip-count">{equipList.length} 款核心设备</span>
+            </div>
+            <div class="equip-grid">
+              {equipList.map((p) => (
+                <a class="equipment" href={productPath(p.id)}>
+                  <img
+                    src={'/p' + p.id + '.webp'}
+                    width="76"
+                    height="76"
+                    loading="lazy"
+                    alt=""
+                  />
+                  <div class="equip-meta">
+                    <span class="equip-subtype">{p.subtype}</span>
+                    <strong class="equip-name">{p.name}</strong>
+                  </div>
+                  <ArrowUpRight class="equip-arrow" size={18} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div class="action-bar" data-enter>
+            <div class="prep-block">
+              <div class="prep-label">咨询前可准备</div>
+              <ul class="needs-list">
+                {needs.map((item) => (
+                  <li>
+                    <Check size={14} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="cta-group">
+              <a
+                class="btn"
+                href={contactHref}
+                data-open-contact
+                data-topic="项目配套"
+                data-item={req}
+              >
+                咨询此方案 <ArrowRight size={18} />
+              </a>
+              <a class="link" href={`/products/?scene=${s.id}#catalog`}>
+                查看同类设备 <ArrowUpRight size={17} />
+              </a>
+            </div>
+          </div>
+
+          {relatedProjects.length > 0 && (
+            <div class="case-list" data-enter>
+              {relatedProjects.map((p, pi) => {
+                const dialogId = `solution-case-${s.id}-${pi}`;
+                const titleId = `solution-case-title-${s.id}-${pi}`;
+                const caseItem = `${p.name}同类项目`;
+                return (
+                  <>
+                    <button
+                      type="button"
+                      class="case-strip"
+                      data-solution-case={dialogId}
+                      aria-haspopup="dialog"
+                    >
+                      <span class="case-badge">相关工程案例示例</span>
+                      <span class="case-main">
+                        <strong>{p.name}</strong>
+                        <span class="case-scope">{p.scope}</span>
+                      </span>
+                      <span class="case-cta">
+                        查看案例 <ArrowUpRight size={16} aria-hidden="true" />
+                      </span>
+                    </button>
+                    <noscript>
+                      <article class="case-noscript">
+                        <span class="case-badge">相关工程案例示例</span>
+                        <strong>{p.name}</strong>
+                        <p>{p.scope} — {p.detail}</p>
+                      </article>
+                    </noscript>
+                    <dialog
+                      id={dialogId}
+                      class="case-dialog"
+                      aria-labelledby={titleId}
+                    >
+                      <button
+                        type="button"
+                        aria-label="关闭案例"
+                        class="close"
+                      >
+                        <X />
+                      </button>
+                      <img
+                        src={'/' + p.image + '.webp'}
+                        width="764"
+                        height="508"
+                        alt=""
+                        loading="lazy"
+                      />
+                      <div class="detail">
+                        <div class="eyebrow">工程案例示例</div>
+                        <h3 id={titleId}>{p.name}</h3>
+                        <p>{p.detail}</p>
+                        <h4>设备配置</h4>
+                        <p>{p.equipment}</p>
+                        <div class="related" aria-label="相关产品">
+                          {equipList.map((ep) => (
+                            <a href={productPath(ep.id)}>
+                              {ep.name}
+                              <ArrowUpRight size={14} />
+                            </a>
+                          ))}
+                        </div>
+                        <h4>项目交付</h4>
+                        <p>{p.result}</p>
+                        <div class="row">
+                          <a
+                            class="btn"
+                            href={`/contact/?topic=${encodeURIComponent('项目配套')}&item=${encodeURIComponent(caseItem)}`}
+                            data-open-contact
+                            data-topic="项目配套"
+                            data-item={caseItem}
+                          >
+                            咨询类似项目 <ArrowUpRight size={16} />
+                          </a>
+                        </div>
+                      </div>
+                    </dialog>
+                  </>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  })}
+
+  <section id="delivery" class="delivery section">
+    <div class="wrap">
+      <div class="eyebrow">Delivery Process</div>
+      <div class="row delivery-head">
+        <h2>配套交付协同流程</h2>
+        <small>从选型评估到多品类协同交付</small>
+      </div>
+      <ol class="delivery-steps">
+        {deliverySteps.map(([title, desc], i) => (
+          <li data-enter>
+            <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{title}</h3>
+            <p>{desc}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <HomeInquiry />
+</BaseLayout>
+
+<script>
+  const filtersBar = document.querySelector<HTMLElement>(
+    '.scene-nav-bar .filters',
+  );
+  const navLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('.scene-nav-bar .filters a'),
+  );
+  const sections = Array.from(
+    document.querySelectorAll<HTMLElement>('section.solution[id]'),
+  );
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const scrollNavHorizontally = (link: HTMLAnchorElement) => {
+    if (!filtersBar || filtersBar.scrollWidth <= filtersBar.clientWidth) return;
+    const barRect = filtersBar.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+    const pad = 16;
+    let targetLeft: number | null = null;
+    if (linkRect.left < barRect.left + pad) {
+      targetLeft = filtersBar.scrollLeft - (barRect.left + pad - linkRect.left);
+    } else if (linkRect.right > barRect.right - pad) {
+      targetLeft =
+        filtersBar.scrollLeft + (linkRect.right - (barRect.right - pad));
+    }
+    if (targetLeft !== null) {
+      filtersBar.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: reduced.matches ? 'auto' : 'smooth',
+      });
+    }
+  };
+
+  const setActiveNav = (id: string, scrollNav = false) => {
+    navLinks.forEach((link) => {
+      const active = link.getAttribute('href') === '#' + id;
+      if (active) {
+        link.setAttribute('aria-current', 'true');
+        if (scrollNav) {
+          scrollNavHorizontally(link);
+        }
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  };
+
+  let lockedUntil = 0;
+  window.addEventListener(
+    'scrollend',
+    () => {
+      lockedUntil = 0;
+    },
+    { passive: true },
+  );
+
+  if (location.hash && sections.some((s) => '#' + s.id === location.hash)) {
+    setActiveNav(location.hash.slice(1), true);
+  }
+
+  navLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      const targetId = link.getAttribute('href')?.slice(1);
+      if (targetId) {
+        lockedUntil = Date.now() + 750;
+        setActiveNav(targetId, true);
+      }
+    });
+  });
+
+  if ('IntersectionObserver' in window && sections.length) {
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < lockedUntil) return;
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort(
+            (a, b) =>
+              Math.abs(a.boundingClientRect.top) -
+              Math.abs(b.boundingClientRect.top),
+          );
+        if (visible[0]?.target.id) {
+          setActiveNav(visible[0].target.id, true);
+        }
+      },
+      { rootMargin: '-25% 0px -60% 0px', threshold: 0 },
+    );
+    sections.forEach((s) => navObserver.observe(s));
+  }
+
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-solution-case]')
+    .forEach((btn) => {
+      const modal = document.getElementById(
+        btn.dataset.solutionCase!,
+      ) as HTMLDialogElement | null;
+      if (!modal) return;
+      btn.addEventListener('click', () => modal.showModal());
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal || (e.target as Element).closest('.close')) {
+          modal.close();
+        }
+      });
+    });
+
+  // 不给元素设置初始隐藏状态，禁用脚本、降低动效或跳转到锚点时内容仍可读。
+  if (
+    !reduced.matches &&
+    'IntersectionObserver' in window &&
+    'animate' in Element.prototype
+  ) {
+    const enterObserver = new IntersectionObserver(
+      (entries) => {
+        let order = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          enterObserver.unobserve(entry.target);
+          if (reduced.matches || entry.boundingClientRect.top < 100) continue;
+          entry.target.animate(
+            [
+              { opacity: 0.35, transform: 'translateY(14px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 460,
+              delay: Math.min(order++, 3) * 45,
+              easing: 'cubic-bezier(.2,.7,.2,1)',
+              fill: 'backwards',
+            },
+          );
+        }
+      },
+      { rootMargin: '0px 0px 24px' },
+    );
+    document
+      .querySelectorAll('main [data-enter]')
+      .forEach((el) => enterObserver.observe(el));
+  }
+</script>
+
+<style>
+  :global(main) {
+    --pad: clamp(80px, 6vw, 112px);
+  }
+  :global(#inquiry) {
+    padding-top: var(--pad);
+  }
+
+  /* 吸顶场景导航栏 */
+  .scene-nav-bar {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .scene-nav-bar .filters {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: clamp(20px, 2.8vw, 44px);
+    margin-bottom: 0;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+  .scene-nav-bar .filters::-webkit-scrollbar {
+    display: none;
+  }
+  .scene-nav-bar .filters > a {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 2px;
+    border-radius: 0;
+    background: transparent;
+    color: var(--gray);
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    position: relative;
+    text-align: left;
+  }
+  .scene-nav-bar .filters > a:hover,
+  .scene-nav-bar .filters > a[aria-current='true'] {
+    background: transparent;
+    color: var(--accent);
+  }
+  .scene-nav-bar .filters > a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--accent-bright);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.25s;
+  }
+  .scene-nav-bar .filters > a:hover::after,
+  .scene-nav-bar .filters > a[aria-current='true']::after {
+    transform: scaleX(1);
+  }
+  .nav-idx {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    opacity: 0.72;
+  }
+
+  /* 全宽交替场景章节 */
+  .solution {
+    background: #ffffff;
+    scroll-margin-top: calc(var(--header-height) + 72px);
+  }
+  .solution.soft {
+    background: var(--soft);
+  }
+
+  /* 1. 上部主叙事区 */
+  .scene-hero {
+    display: grid;
+    grid-template-columns: 46% minmax(0, 1fr);
+    gap: clamp(28px, 4.5vw, 72px);
+    align-items: center;
+  }
+  .scene-media {
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    background: var(--line);
+  }
+  .scene-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .scene-body h2 {
+    margin: 10px 0 14px;
+  }
+  .intro {
+    font-size: 16px;
+    line-height: 1.85;
+  }
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 22px 0 0;
+    display: grid;
+    gap: 12px;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+    line-height: 1.75;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .step-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+
+  /* 2. 中部建议设备组合（1A） */
+  .equip-block {
+    margin-top: clamp(32px, 3.6vw, 48px);
+  }
+  .equip-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .equip-head h3 {
+    font-size: clamp(18px, 1.35vw, 22px);
+  }
+  .equip-count {
+    font-size: 13px;
+    color: var(--gray);
+    font-weight: 500;
+  }
+  .equip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: clamp(14px, 1.6vw, 22px);
+  }
+  .equipment {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--soft);
+    transition:
+      transform 0.22s,
+      box-shadow 0.22s,
+      color 0.22s;
+  }
+  .solution.soft .equipment {
+    background: #ffffff;
+  }
+  .equipment:hover {
+    color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(17, 35, 54, 0.08);
+  }
+  .equipment img {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    flex-shrink: 0;
+    mix-blend-mode: multiply;
+  }
+  .equip-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding-right: 22px;
+  }
+  .equip-subtype {
+    font-size: 12px;
+    color: var(--gray);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .equip-name {
+    font-size: 16px;
+    line-height: 1.35;
+    color: inherit;
+  }
+  .equipment :global(.equip-arrow) {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    color: var(--gray);
+    transition:
+      transform 0.22s,
+      color 0.22s;
+  }
+  .equipment:hover :global(.equip-arrow) {
+    color: var(--accent);
+    transform: translate(2px, -2px);
+  }
+
+  /* 3. 下部方案落地与转化栏 */
+  .action-bar {
+    margin-top: clamp(20px, 2.2vw, 28px);
+    padding: clamp(20px, 2.4vw, 28px);
+    border-radius: 12px;
+    background: var(--soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+    flex-wrap: wrap;
+  }
+  .solution.soft .action-bar {
+    background: #ffffff;
+  }
+  .prep-block {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+  .prep-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+  }
+  .needs-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+  .needs-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+  .needs-list li :global(svg) {
+    color: var(--accent);
+  }
+  .cta-group {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .cta-group .btn {
+    height: 46px;
+    padding: 0 22px;
+    min-width: auto;
+    font-size: 15px;
+    gap: 10px;
+  }
+
+  /* 4. 就近关联工程案例条（2A） */
+  .case-list {
+    margin-top: 14px;
+    display: grid;
+    gap: 10px;
+  }
+  .case-strip {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    padding: 14px 20px;
+    border-radius: 10px;
+    background: rgba(17, 35, 54, 0.04);
+    text-align: left;
+    transition:
+      background-color 0.22s,
+      color 0.22s;
+  }
+  .solution.soft .case-strip {
+    background: rgba(255, 255, 255, 0.72);
+  }
+  .case-strip:hover {
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+  .case-badge {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-tint);
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .case-main {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .case-main strong {
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .case-scope {
+    font-size: 14px;
+    color: var(--gray);
+  }
+  .case-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .case-strip:hover .case-cta :global(svg) {
+    transform: translate(2px, -2px);
+  }
+  .case-noscript {
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: rgba(17, 35, 54, 0.04);
+    display: grid;
+    gap: 6px;
+  }
+  .case-noscript p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* 案例弹窗（对齐 Projects.astro） */
+  .case-dialog {
+    padding: 0;
+    color: var(--ink);
+    border-radius: 12px;
+    border: 0;
+    width: min(92%, 580px);
+    max-height: 88dvh;
+  }
+  .case-dialog::backdrop {
+    background: #0a1426ab;
+  }
+  .case-dialog .close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: white;
+  }
+  .case-dialog img {
+    width: 100%;
+    height: clamp(120px, 25vh, 240px);
+    object-fit: cover;
+  }
+  .case-dialog .detail {
+    padding: clamp(20px, 3vw, 36px);
+  }
+  .case-dialog .detail p {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .case-dialog .detail h4 {
+    margin: 16px 0 0;
+  }
+  .case-dialog .detail .row {
+    margin-top: 22px;
+  }
+  .case-dialog .related {
+    display: flex;
+    gap: 6px 16px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .case-dialog .related a {
+    font-size: 14px;
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+  }
+  .case-dialog .related a:hover {
+    text-decoration: underline;
+  }
+
+  /* 深海蓝配套交付流程（3A） */
+  .delivery {
+    background: #112336;
+    color: #ffffff;
+  }
+  .delivery .eyebrow {
+    color: var(--accent-on-dark);
+  }
+  .delivery-head {
+    align-items: baseline;
+  }
+  .delivery-head small {
+    font-size: 14px;
+    color: #c9d5e2;
+  }
+  .delivery-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    row-gap: 32px;
+    list-style: none;
+    padding: 0;
+    margin: clamp(36px, 4vw, 72px) 0 0;
+  }
+  .delivery-steps span {
+    font: 600 17px/1.2 Arial, sans-serif;
+    letter-spacing: 0.05em;
+    color: var(--accent-on-dark);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .delivery-steps li:not(:last-child) span::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #ffffff4d;
+    margin-right: 18px;
+  }
+  .delivery-steps h3 {
+    margin: 16px 0 10px;
+    font-size: clamp(19px, 1.45vw, 25px);
+  }
+  .delivery-steps p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #dce5ef;
+    max-width: 19em;
+    padding-right: 10%;
+  }
+
+  @media (max-width: 960px) {
+    :global(main) {
+      --pad: 64px;
+    }
+    .scene-hero {
+      grid-template-columns: 40% minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .delivery-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .delivery-steps li:nth-child(even) span::after {
+      display: none;
+    }
+    .delivery-steps p {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 740px) {
+    :global(main) {
+      --pad: clamp(44px, 8vw, 60px);
+    }
+    .scene-nav-bar .filters {
+      gap: 20px;
+      margin-bottom: 0;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+    }
+    .scene-nav-bar .filters > a {
+      flex: 0 0 auto;
+      padding: 14px 2px;
+      font-size: 14px;
+      text-align: left;
+    }
+    .solution {
+      scroll-margin-top: calc(var(--header-height) + 56px);
+    }
+    .scene-hero {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .steps li {
+      font-size: 14px;
+    }
+    .equip-grid {
+      grid-template-columns: 1fr;
+    }
+    .equipment {
+      padding: 12px 16px;
+    }
+    .equipment img {
+      width: 56px;
+      height: 56px;
+    }
+    .action-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 18px;
+      padding: 18px;
+    }
+    .prep-block {
+      flex: none;
+    }
+    .cta-group {
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .case-strip {
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      gap: 8px 12px;
+    }
+    .case-cta {
+      margin-left: auto;
+    }
+    .delivery-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .delivery-steps {
+      gap: 26px 16px;
+      margin-top: 28px;
+    }
+    .delivery-steps h3 {
+      font-size: 18px;
+      margin: 10px 0 6px;
+    }
+    .delivery-steps p {
+      font-size: 14px;
+      padding: 0;
+    }
+    .delivery-steps span {
+      font-size: 15px;
+    }
+  }
+</style>
+
+<noscript>
+  <style is:inline>
+    .case-strip {
+      display: none;
+    }
+  </style>
+</noscript>

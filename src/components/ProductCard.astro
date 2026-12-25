@@ -1,0 +1,293 @@
+---
+import {
+  categories,
+  productCompanies,
+  productPath,
+  aliases,
+  type Product,
+} from '../data/site';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+
+interface Props {
+  product: Product;
+  catalog?: boolean;
+}
+const { product: p, catalog = false } = Astro.props;
+const firms = productCompanies(p);
+const series = categories.find((c) => c.id === p.type)!;
+const searchText = [
+  series.role,
+  p.name,
+  p.model,
+  p.subtype,
+  aliases[p.id],
+  p.description,
+  p.criteria,
+  series.usage,
+].join(' ');
+const description = p.name + '（' + p.model + '）';
+---
+
+<article
+  class="item"
+  id={catalog ? 'p' + p.id : undefined}
+  data-id={p.id}
+  data-type={p.type}
+  data-sub={p.subcategory}
+  data-companies={firms.map((f) => f.id).join(',')}
+  data-search={catalog ? searchText : undefined}
+  data-name={description}
+>
+  <a class="view" href={productPath(p.id)} data-product-link>
+    <div class:list={['photo', { photographic: series.photographic }]}>
+      <img
+        loading="lazy"
+        width="418"
+        height="418"
+        src={'/p' + p.id + '.webp'}
+        alt=""
+      />
+    </div>
+    <div class="info">
+      <div class="series">
+        <span>{series.role}</span>
+        {p.model}
+      </div>
+      <h3>{p.name}</h3>
+      <p>{firms.map((f) => f.name).join(' · ')}</p>
+      <dl>
+        {p.specs.slice(0, 2).map(([key, value]) => (
+          <div>
+            <dt>{key}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <span class="more">
+      查看详情 <ArrowRight size={17} />
+    </span>
+  </a>
+  <a
+    class="ask"
+    href={'/contact/?topic=产品选型&item=' + encodeURIComponent(description)}
+    data-open-contact
+    data-topic="产品选型"
+    data-item={description}
+    aria-label={'咨询' + p.name}
+  >
+    咨询 <ArrowUpRight size={16} />
+  </a>
+</article>
+<style>
+  .item {
+    --edge: clamp(18px, 1.8vw, 32px);
+    position: relative;
+    display: flex;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+  .item:hover,
+  .item:focus-within {
+    border-color: var(--accent-border);
+    box-shadow: 0 9px 28px #28384b0e;
+  }
+  .view {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .view:focus-visible {
+    outline-offset: -4px;
+  }
+  .photo {
+    background: linear-gradient(120deg, #fafbfc, #f0f3f6);
+    display: grid;
+    place-items: center;
+    height: clamp(190px, 16vw, 266px);
+    overflow: hidden;
+  }
+  .photo img {
+    max-height: 100%;
+    width: auto;
+    height: clamp(152px, 14vw, 236px);
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    transition: transform 0.32s;
+  }
+  .photographic img {
+    height: clamp(146px, 12.6vw, 210px);
+    border-radius: 7px;
+  }
+  .view:hover img {
+    transform: scale(1.05);
+  }
+  .info {
+    padding: var(--edge);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .series {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    color: var(--gray);
+  }
+  .series span {
+    color: var(--accent);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .series span:after {
+    content: '';
+    height: 11px;
+    width: 1px;
+    background: #d5dae0;
+  }
+  h3 {
+    font-size: clamp(19px, 1.45vw, 23px);
+    margin: 9px 0 5px;
+  }
+  p {
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 20px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: auto 0 0;
+  }
+  dt {
+    color: var(--gray);
+    font-size: 13px;
+  }
+  dd {
+    margin: 4px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .more,
+  .ask {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    height: 56px;
+  }
+  .more {
+    margin: 0 var(--edge);
+    border-top: 1px solid var(--line);
+  }
+  .more :global(svg) {
+    transition: transform 0.24s;
+  }
+  .view:hover .more {
+    color: var(--accent);
+  }
+  .view:hover .more :global(svg) {
+    transform: translateX(4px);
+  }
+  .ask {
+    position: absolute;
+    right: var(--edge);
+    bottom: 0;
+    color: var(--accent);
+    padding-left: 6px;
+  }
+  .ask:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .ask:focus-visible {
+    outline-offset: -3px;
+  }
+  @media (max-width: 740px) {
+    .item {
+      --edge: clamp(12px, 3vw, 18px);
+      border-radius: 9px;
+    }
+    .photo {
+      height: clamp(126px, 33vw, 182px);
+    }
+    .photo img {
+      height: clamp(105px, 29vw, 156px);
+    }
+    .photographic img {
+      height: clamp(94px, 26vw, 146px);
+    }
+    h3 {
+      font-size: clamp(16px, 3.9vw, 19px);
+      margin: 7px 0 4px;
+    }
+    .series,
+    .series span {
+      font-size: 11px;
+      gap: 6px;
+    }
+    p {
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    dl {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+    }
+    dl div {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    dt {
+      font-size: 11px;
+    }
+    dd {
+      font-size: 12px;
+      margin: 0;
+    }
+    .more,
+    .ask {
+      font-size: 13px;
+      gap: 2px;
+      height: 46px;
+    }
+    .more :global(svg) {
+      display: none;
+    }
+  }
+  @media (max-width: 360px) {
+    .view {
+      display: grid;
+      grid-template-columns: 36% minmax(0, 1fr);
+    }
+    .photo {
+      height: 100%;
+      grid-row: 1;
+    }
+    .photo img {
+      width: 92%;
+      height: auto;
+    }
+    .more {
+      grid-column: 1/-1;
+    }
+    .more :global(svg) {
+      display: block;
+    }
+  }
+</style>

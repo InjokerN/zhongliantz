@@ -1,0 +1,812 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import ProductScenes from '../components/ProductScenes.astro';
+import HomeInquiry from '../components/HomeInquiry.astro';
+import {
+  categories,
+  productFirms,
+  products,
+  productCompanies,
+} from '../data/site';
+import Fan from 'lucide-astro/Fan';
+import Waves from 'lucide-astro/Waves';
+import Cylinder from 'lucide-astro/Cylinder';
+import CircuitBoard from 'lucide-astro/CircuitBoard';
+import Sun from 'lucide-astro/Sun';
+import SolarPanel from 'lucide-astro/SolarPanel';
+import Package from 'lucide-astro/Package';
+import Search from 'lucide-astro/Search';
+import ArrowDown from 'lucide-astro/ArrowDown';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import RotateCcw from 'lucide-astro/RotateCcw';
+import SlidersHorizontal from 'lucide-astro/SlidersHorizontal';
+import X from 'lucide-astro/X';
+import ChevronLeft from 'lucide-astro/ChevronLeft';
+import ChevronRight from 'lucide-astro/ChevronRight';
+const icons: Record<string, typeof Fan> = {
+  heat: Fan,
+  pump: Waves,
+  tank: Cylinder,
+  control: CircuitBoard,
+  solar: Sun,
+  pv: SolarPanel,
+};
+const series = categories.map((c) => ({
+  ...c,
+  items: products.filter((p) => p.type === c.id),
+}));
+const inquiry = '/contact/?topic=项目配套';
+---
+
+<BaseLayout page="products">
+  <section class="masthead">
+    <img
+      class="masthead-media"
+      src="/hero.webp"
+      width="2042"
+      height="770"
+      fetchpriority="high"
+      alt=""
+    />
+    <div class="wrap">
+      <div class="eyebrow">Products</div>
+      <h1>产品中心</h1>
+      <p>按产品、企业或应用场景，查找适合项目的设备。</p>
+      <div class="tools">
+        <form
+          role="search"
+          id="product-search"
+          aria-label="搜索产品目录"
+          hidden
+        >
+          <Search size={19} />
+          <input
+            type="search"
+            name="q"
+            maxlength="80"
+            placeholder="产品、型号或用途"
+            aria-label="搜索产品、型号或用途"
+          />
+          <button type="submit">搜索</button>
+        </form>
+        <a class="link" href="#scene-picker">
+          按场景选型 <ArrowDown size={17} />
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="wrap catalog" id="catalog" aria-label="产品目录">
+    <div id="series" class="series-grid" aria-label="按产品系列筛选">
+      {series.map((c) => {
+        const Icon = icons[c.id] || Package;
+        return (
+          <a
+            class="category"
+            id={c.id}
+            data-series={c.id}
+            data-label={c.name}
+            data-detail={c.detail}
+            href={c.items.length ? '#p' + c.items[0].id : '#results'}
+          >
+            <Icon size={34} aria-hidden="true" />
+            <span>
+              <b>{c.name}</b>
+              <small>{c.items.length} 款产品</small>
+            </span>
+          </a>
+        );
+      })}
+    </div>
+    <div class="filters-area" hidden>
+      <div
+        class="filter-row"
+        id="company-filter"
+        role="group"
+        aria-label="按企业筛选"
+      >
+        <b>相关企业</b>
+        <div class="options">
+          <button data-company="" aria-pressed="true">
+            全部企业
+          </button>
+          {productFirms.map((c) => (
+            <button data-company={c.id} aria-pressed="false">
+              {c.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      {series.map((c) => {
+        const subtypes = [
+          ...new Map(
+            c.items
+              .filter((p) => p.subcategory)
+              .map((p) => [p.subcategory, p.subtype]),
+          ).entries(),
+        ];
+        return (
+          subtypes.length > 0 && (
+            <div
+              class="filter-row"
+              data-parent={c.id}
+              role="group"
+              aria-label={c.role + '分类'}
+              hidden
+            >
+              <b>产品类型</b>
+              <div class="options">
+                <button data-subtype="" aria-pressed="true">
+                  全部类型
+                </button>
+                {subtypes.map(([id, name]) => (
+                  <button data-subtype={id} aria-pressed="false">
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
+        );
+      })}
+    </div>
+    <div id="results" tabindex="-1" class="result-bar">
+      <div class="row result-title">
+        <h2>产品目录</h2>
+        <span
+          class="result-count"
+          aria-live="polite"
+          data-demo={
+            products.some((p) => p.status === 'sample') ? 'true' : 'false'
+          }
+        >
+          共 {products.length} 款
+        </span>
+      </div>
+      <div class="filter-actions" hidden>
+        <a class="choose" href="#catalog">
+          <SlidersHorizontal size={16} />
+          筛选
+        </a>
+        <button class="reset" data-reset>
+          <RotateCcw size={15} />
+          重置筛选
+        </button>
+      </div>
+    </div>
+    <div class="active" hidden>
+      <div class="chips">
+        {['category', 'company', 'sub', 'q', 'scene'].map((key) => (
+          <button data-clear={key} hidden>
+            <span></span>
+            <X size={14} />
+          </button>
+        ))}
+      </div>
+      <a
+        class="link"
+        id="set-consult"
+        data-open-contact
+        data-topic="项目配套"
+        href={inquiry}
+        hidden
+      >
+        咨询整套方案 <ArrowUpRight size={17} />
+      </a>
+    </div>
+    <p class="category-note" hidden></p>
+    <div class="product-grid">
+      {products.map((product) => (
+        <ProductCard product={product} catalog />
+      ))}
+    </div>
+    <div class="empty" hidden>
+      <Search size={30} />
+      <h3>暂无匹配产品</h3>
+      <p>可以换个关键词，或移除上方的筛选条件。</p>
+      <button class="btn" data-reset>
+        查看全部产品
+      </button>
+    </div>
+    <nav class="pagination" hidden aria-label="产品分页">
+      <button id="previous" aria-label="上一页">
+        <ChevronLeft size={18} />
+      </button>
+      <div class="numbers"></div>
+      <button id="next" aria-label="下一页">
+        <ChevronRight size={18} />
+      </button>
+    </nav>
+    <p class="note">
+      {products.some((p) => p.status === 'sample') &&
+        '产品、型号与参数均为示例，选型请以正式资料为准。'}
+      水泵系列由壹泵江湖与众联智水共同展示，具体产品归属待确认。
+    </p>
+    <noscript>
+      <div class="fallback">
+        {productFirms.map((c) => (
+          <section id={'company-' + c.id}>
+            <h3>{c.name}</h3>
+            {products
+              .filter((p) => productCompanies(p).includes(c))
+              .map((p) => (
+                <a href={'#p' + p.id}>{p.name}</a>
+              ))}
+          </section>
+        ))}
+      </div>
+    </noscript>
+  </section>
+  <ProductScenes />
+  <HomeInquiry />
+</BaseLayout>
+<script>
+  import '../scripts/catalog';
+</script>
+<style>
+  .masthead {
+    position: relative;
+    isolation: isolate;
+    background: #f0f6fa;
+    display: grid;
+    align-items: center;
+    min-height: clamp(300px, 23vw, 415px);
+    padding: 38px 0;
+  }
+  .masthead-media,
+  .masthead:after {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(68%, 1210px);
+    height: 100%;
+    object-fit: cover;
+    object-position: right 23%;
+    mask-image: linear-gradient(90deg, transparent, black 27%);
+    z-index: -2;
+  }
+  .masthead:after {
+    content: '';
+    width: 100%;
+    background: linear-gradient(
+      90deg,
+      #f2f7fb 16%,
+      #f2f7fbeb 31%,
+      #f2f7fb90 44%,
+      transparent 58%
+    );
+    z-index: -1;
+  }
+  h1 {
+    font-size: clamp(46px, 3.8vw, 64px);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+  .masthead p {
+    color: #3f4a57;
+    margin: 12px 0 25px;
+    line-height: 1.7;
+    max-width: 44%;
+  }
+  .tools,
+  form,
+  .category,
+  .options,
+  .filter-row,
+  .active,
+  .filter-actions,
+  .reset,
+  .choose,
+  .chips,
+  .chips button,
+  .pagination,
+  .numbers {
+    display: flex;
+    align-items: center;
+  }
+  .tools {
+    gap: clamp(14px, 1.6vw, 30px);
+  }
+  form {
+    width: min(32vw, 470px);
+    gap: 12px;
+    color: var(--gray);
+    padding-left: 16px;
+    background: white;
+    border-radius: 7px;
+    box-shadow:
+      0 4px 18px #1423380c,
+      0 0 0 1px #1e2d4317;
+    overflow: hidden;
+  }
+  form:focus-within {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    outline: none;
+    border: 0;
+    padding: 0;
+    color: var(--ink);
+    font-size: 15px;
+    height: 44px;
+  }
+  form button {
+    background: var(--accent);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    min-width: 80px;
+    height: 50px;
+  }
+  form button:hover {
+    background: var(--accent-dark);
+  }
+  form button:focus-visible {
+    outline-color: white;
+    outline-offset: -4px;
+  }
+  .catalog {
+    padding: clamp(32px, 3vw, 58px) 0 var(--pad);
+    scroll-margin-top: -18px;
+  }
+  .series-grid,
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(10px, 1vw, 18px);
+  }
+  .category {
+    gap: clamp(10px, 1vw, 18px);
+    justify-content: center;
+    background: var(--soft);
+    border-radius: 10px;
+    min-height: clamp(104px, 8.2vw, 142px);
+    border: 1px solid transparent;
+  }
+  .category :global(svg) {
+    color: var(--accent);
+    stroke-width: 1.55;
+  }
+  .category b {
+    font-size: clamp(16px, 1.2vw, 21px);
+    display: block;
+  }
+  .category small {
+    display: block;
+    font-size: 13px;
+    color: var(--gray);
+    margin-top: 6px;
+  }
+  .category:hover,
+  .category[aria-pressed='true'] {
+    color: var(--accent);
+    background: var(--accent-tint);
+    border-color: var(--accent-bright);
+  }
+  .category[aria-disabled='true'],
+  .options button:disabled {
+    cursor: not-allowed;
+    opacity: 0.42;
+    background: var(--soft);
+    border-color: transparent;
+    color: var(--gray);
+  }
+  .filters-area {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .filter-row {
+    gap: clamp(24px, 3.4vw, 76px);
+    font-size: 15px;
+  }
+  .filter-row b {
+    white-space: nowrap;
+    font-size: 14px;
+    color: var(--gray);
+  }
+  .options {
+    gap: 4px clamp(8px, 1vw, 22px);
+    flex-wrap: wrap;
+  }
+  .options button,
+  .reset,
+  .choose {
+    min-height: 44px;
+  }
+  .options button {
+    position: relative;
+    padding: 0 13px;
+  }
+  .options button[aria-pressed='true'] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .options button[aria-pressed='true']:after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    inset-inline: 13px;
+    height: 2px;
+    background: var(--accent-bright);
+  }
+  .result-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    gap: 12px;
+    padding: 22px 0;
+    position: sticky;
+    top: var(--header-height);
+    z-index: 3;
+  }
+  #results {
+    scroll-margin-top: -18px;
+    outline: none;
+  }
+  h2 {
+    font-size: clamp(26px, 2.1vw, 36px);
+  }
+  .result-title {
+    gap: 16px;
+  }
+  .result-count,
+  .note,
+  .category-note {
+    color: var(--gray);
+    font-size: 14px;
+  }
+  .filter-actions {
+    gap: 20px;
+  }
+  .choose,
+  .reset {
+    font-size: 14px;
+    gap: 7px;
+    color: var(--gray);
+  }
+  .choose:hover,
+  .reset:hover {
+    color: var(--accent);
+  }
+  .reset:disabled {
+    opacity: 0.54;
+    cursor: default;
+    color: var(--gray);
+  }
+  .active {
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .chips {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chips button {
+    padding: 7px 12px;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--accent-dark);
+    background: var(--accent-tint);
+    border-radius: 6px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .chips {
+    min-width: 0;
+  }
+  .category-note {
+    margin-bottom: 18px;
+  }
+  .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .product-grid :global(article) {
+    scroll-margin-top: 80px;
+  }
+  .pagination,
+  .numbers {
+    gap: 10px;
+    justify-content: center;
+  }
+  .pagination {
+    margin-top: 36px;
+    height: auto;
+  }
+  .pagination button,
+  .numbers :global(button) {
+    height: 44px;
+    min-width: 44px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .numbers :global(button[aria-current]) {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .pagination button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .note {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 26px;
+  }
+  .empty {
+    text-align: center;
+    padding: 48px 0;
+    background: var(--soft);
+    border-radius: 10px;
+  }
+  .empty :global(svg) {
+    margin: 0 auto 16px;
+    color: var(--gray);
+  }
+  .empty p {
+    margin: 10px 0 18px;
+  }
+  .fallback section {
+    margin-top: 22px;
+  }
+  .fallback a {
+    display: inline-block;
+    color: var(--accent);
+    padding: 8px;
+  }
+  @media (max-width: 1100px) {
+    .category {
+      gap: 8px;
+      flex-direction: column;
+      padding: 12px 0;
+    }
+    .category :global(svg) {
+      width: 28px;
+      height: 28px;
+    }
+    .category span {
+      text-align: center;
+    }
+    .product-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .options {
+      gap: 6px;
+    }
+    .filter-row {
+      gap: 14px;
+    }
+    .options button {
+      padding-inline: 10px;
+    }
+    .tools {
+      gap: 14px;
+    }
+    form {
+      width: 32vw;
+    }
+    form button {
+      min-width: 60px;
+    }
+    form {
+      gap: 8px;
+      padding-left: 12px;
+    }
+  }
+  @media (max-width: 960px) {
+    .masthead {
+      min-height: 270px;
+    }
+    .masthead-media {
+      width: 78%;
+      object-position: 91% center;
+    }
+    .masthead p {
+      font-size: 15px;
+    }
+    .category b {
+      font-size: 15px;
+    }
+    .filter-row {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 740px) {
+    .masthead {
+      min-height: 236px;
+      padding: 26px 0;
+    }
+    .masthead-media {
+      width: 100%;
+      height: min(34vw, 157px);
+      top: 12px;
+      object-position: right 28%;
+      mask-image: linear-gradient(
+        0deg,
+        transparent,
+        black 22%,
+        black 90%,
+        transparent
+      );
+    }
+    .masthead:after {
+      background:
+        linear-gradient(
+          90deg,
+          #f2f7fb 0%,
+          #f2f7fbf5 39%,
+          #f2f7fbc4 49%,
+          transparent 63%
+        ),
+        linear-gradient(0deg, #f2f7fb 0%, transparent 45%);
+    }
+    h1 {
+      font-size: 35px;
+    }
+    .masthead p {
+      font-size: 13px;
+      max-width: 45%;
+      margin: 10px 0 22px;
+      text-wrap: balance;
+    }
+    .tools {
+      gap: 12px;
+    }
+    .tools .link {
+      gap: 3px;
+      font-size: 13px;
+    }
+    form {
+      flex: 1;
+      min-width: 0;
+      padding-left: 10px;
+      gap: 6px;
+    }
+    input {
+      font-size: 13px;
+    }
+    form button {
+      height: 44px;
+      min-width: 46px;
+      font-size: 13px;
+    }
+    .catalog {
+      padding-top: 24px;
+    }
+    .series-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .category {
+      min-height: 76px;
+      gap: 6px;
+      padding: 10px 0;
+    }
+    .category b {
+      font-size: 14px;
+    }
+    .category small {
+      margin-top: 2px;
+      font-size: 11px;
+    }
+    .category {
+      gap: 4px;
+      min-height: 83px;
+    }
+    .category :global(svg) {
+      width: 25px;
+      height: 25px;
+    }
+    .filter-row {
+      align-items: start;
+      gap: 8px;
+    }
+    .filter-row b {
+      line-height: 44px;
+      font-size: 12px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      flex: 1;
+    }
+    .options button {
+      font-size: 13px;
+      padding: 0 2px;
+    }
+    .options button[aria-pressed='true']:after {
+      inset-inline: 16%;
+      bottom: 5px;
+    }
+    .filters-area {
+      padding: 10px 0;
+    }
+    .result-bar {
+      padding: 10px 0;
+      gap: 4px;
+    }
+    .result-title {
+      gap: 8px;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    .result-count,
+    .reset,
+    .choose {
+      font-size: 12px;
+    }
+    .choose,
+    .reset {
+      gap: 4px;
+    }
+    .filter-actions {
+      gap: 12px;
+    }
+    .product-grid {
+      gap: 12px;
+    }
+    .chips button {
+      font-size: 13px;
+    }
+    .note {
+      text-align: left;
+    }
+    .pagination,
+    .numbers {
+      gap: 5px;
+    }
+  }
+  @media (max-width: 360px) {
+    .product-grid {
+      grid-template-columns: 1fr;
+    }
+    form :global(svg) {
+      display: none;
+    }
+    .choose :global(svg),
+    .reset :global(svg) {
+      display: none;
+    }
+  }
+  @media (min-width: 741px) and (max-width: 920px) {
+    .tools .link {
+      background: #ffffffd9;
+      padding: 0 10px;
+      min-height: 44px;
+      border-radius: 6px;
+      font-size: 14px;
+      gap: 4px;
+    }
+    .masthead-media {
+      width: 78%;
+      height: 95%;
+      top: auto;
+      mask-image: linear-gradient(90deg, transparent, black 40%);
+    }
+  }
+  @media (min-width: 1921px) {
+    .masthead-media {
+      right: calc((100vw - 1920px) / 2);
+      mask-image: linear-gradient(
+        90deg,
+        transparent,
+        black 27%,
+        black 94%,
+        transparent
+      );
+    }
+  }
+  @media (max-height: 540px) {
+    .result-bar {
+      position: static;
+    }
+  }
+</style>

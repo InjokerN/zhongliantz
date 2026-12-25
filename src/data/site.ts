@@ -1,0 +1,1004 @@
+const owner = '众联投资集团';
+export const brand = {
+  name: '众联投资集团',
+  owner,
+  shortName: '众联投资',
+  endorsement: '能源与水系统产业集团',
+  logo: '/logos/zhonglian-mark.webp',
+  fullLogo: '/logos/zhonglian.webp',
+  favicon: '/logos/zhonglian-favicon.png',
+  channels: ['官网', '小程序', '商城', '公众号'],
+};
+
+export interface Company {
+  id: string;
+  name: string;
+  kind: 'company' | 'platform';
+  logo: string;
+  types: string[];
+  badge: string;
+  shortScope: string;
+  tagline: string;
+  profile: string;
+  highlights: string[];
+  serviceFocus: string;
+  platformTags?: string[];
+}
+
+export const companies: Company[] = [
+  {
+    id: 'zhidian',
+    name: '众联智电',
+    kind: 'company',
+    logo: '/logos/zhidian.webp',
+    types: ['control', 'solar', 'pv'],
+    badge: '电控 · 太阳能 · 光伏',
+    shortScope: '电控、太阳能、光伏',
+    tagline: '专注系统电控与太阳能、光伏用能设备研发制造',
+    profile:
+      '众联智电负责集团电控、太阳能集热及光伏发电三大业务板块，提供系统控制柜、水泵变频调速设备、太阳能集热热水系统及屋顶光伏组件与逆变器配套，满足多能源协同运行与集中监测需求（示例资料）。',
+    highlights: [
+      '覆盖多回路系统控制柜与水泵变频调速，支持设备联动与远程监测',
+      '提供真空管及平板太阳能集热设备，适配住宅及集中热水工程',
+      '配置屋顶光伏组件与并网逆变器，支撑工商业及住宅清洁用电',
+    ],
+    serviceFocus:
+      '对接多设备联动控制逻辑、屋面日照与用电负荷评估，协助确定电控及光热光伏配套方案。',
+  },
+  {
+    id: 'yitong',
+    name: '壹筒江湖',
+    kind: 'company',
+    logo: '/logos/yitong.webp',
+    types: ['tank'],
+    badge: '水箱制造',
+    shortScope: '水箱',
+    tagline: '专注不锈钢保温储水、组合式水箱与系统缓冲容器',
+    profile:
+      '壹筒江湖深耕储水与缓冲容器制造领域，产品涵盖立式圆筒不锈钢保温水箱、模块拼装组合式水箱及冷热水系统缓冲水箱，兼顾保温性能、承压结构与现场拼装便利性，适配住宅、酒店与园区项目（示例资料）。',
+    highlights: [
+      '立式保温水箱适配热泵热水系统，应对酒店及宿舍集中用水高峰',
+      '模块化组合式不锈钢水箱支持现场拼装，灵活适配大容量储水机房',
+      '采暖及空调回路专用缓冲水箱，有效稳定水温并保护主机启停',
+    ],
+    serviceFocus:
+      '结合用水高峰、安装场地尺寸与基础承重条件，协助规划储水容积与接口布局。',
+  },
+  {
+    id: 'yibeng',
+    name: '壹泵江湖',
+    kind: 'company',
+    logo: '/logos/yibeng.webp',
+    types: ['pump'],
+    badge: '水泵制造',
+    shortScope: '水泵',
+    tagline: '专注循环输送、供水增压与多工况水泵设备供应',
+    profile:
+      '壹泵江湖专注于水路循环、介质输送与建筑供水增压设备研发制造，产品覆盖卧式离心泵、立式多级泵及热水循环泵等系列，注重水力效率与运行稳定性，广泛配套暖通、热水及园区供水工程（示例资料）。',
+    highlights: [
+      '卧式离心泵满足机房冷热水大流量循环与地面便捷检修需求',
+      '立式多级泵结构紧凑，适配高层建筑及工业园区增压供水场景',
+      '热水循环泵平稳维持采暖及回水管路水力循环，降低末端等待',
+    ],
+    serviceFocus:
+      '依据设计流量、扬程、介质温度及管路阻力条件，提供水泵选型与工况复核支持。',
+  },
+  {
+    id: 'zhishui',
+    name: '众联智水',
+    kind: 'company',
+    logo: '/logos/zhishui.webp',
+    types: ['pump'],
+    badge: '水泵制造',
+    shortScope: '水泵',
+    tagline: '专注循环输送、供水增压与多工况水泵设备供应',
+    profile:
+      '众联智水专注于水路循环、介质输送与建筑供水增压设备研发制造，产品覆盖卧式离心泵、立式多级泵及热水循环泵等系列，注重水力效率与运行稳定性，广泛配套暖通、热水及园区供水工程（示例资料）。',
+    highlights: [
+      '卧式离心泵满足机房冷热水大流量循环与地面便捷检修需求',
+      '立式多级泵结构紧凑，适配高层建筑及工业园区增压供水场景',
+      '热水循环泵平稳维持采暖及回水管路水力循环，降低末端等待',
+    ],
+    serviceFocus:
+      '依据设计流量、扬程、介质温度及管路阻力条件，提供水泵选型与工况复核支持。',
+  },
+  {
+    id: 'meisennier',
+    name: '梅森尼尔',
+    kind: 'company',
+    logo: '/logos/meisennier.webp',
+    types: ['heat'],
+    badge: '热泵制造',
+    shortScope: '热泵',
+    tagline: '专注家用采暖、低温供热及商用集中热水热泵机组',
+    profile:
+      '梅森尼尔专注空气源热泵机组研发与生产，覆盖家用采暖、严寒地区低温采暖及酒店宿舍商用集中热水等应用，针对不同气候带与末端温差优化换热及除霜控制，提供可靠清洁热源方案（示例资料）。',
+    highlights: [
+      '家用空气源热泵灵活适配地暖与风机盘管，满足独立住宅采暖需求',
+      '低温采暖机组针对北方冬季气候优化，保障低温环境下稳定制热',
+      '商用热水机组支持分时制热与多机并联，契合酒店及园区集中供水',
+    ],
+    serviceFocus:
+      '结合项目所在城市气候、建筑热负荷、末端形式与目标水温，提供热泵选型配套建议。',
+  },
+  {
+    id: 'repengxia',
+    name: '热泵侠',
+    kind: 'platform',
+    logo: '/logos/repengxia.webp',
+    types: [],
+    badge: '产业集成平台',
+    shortScope: '优品集成 · 品牌宣发 · 经销采购 · 师傅赋能',
+    tagline: '集合集团全系与行业优品的能源水系统产业集成平台',
+    profile:
+      '热泵侠是众联投资集团打造的产业集成平台，汇集集团自有全系产品及行业同行优秀产品，全面承载品牌宣发、终端用户触达、经销商集中采购对接与安装师傅赋能活动，打通产业上下游协同服务链路。',
+    highlights: [
+      '整合集团五大实业板块及行业精选优品，提供一站式多品类集成选型',
+      '联动官网、小程序、商城与公众号矩阵，持续开展品牌宣发与终端触达',
+      '服务区域经销商集中采购对接，并定期组织安装师傅技术交流与赋能活动',
+    ],
+    serviceFocus:
+      '面向终端用户、区域经销商、行业优品伙伴及安装师傅，提供选型集采、品牌传播与社群活动对接。',
+    platformTags: ['优品集成', '品牌宣发', '经销采购', '安装师傅活动'],
+  },
+];
+
+export const productFirms = companies.filter((c) => c.kind === 'company');
+
+export function businessNames(types: string[]) {
+  return types
+    .map((id) => categories.find((c) => c.id === id)?.role)
+    .join('、');
+}
+export function companiesFor(type: string) {
+  return productFirms.filter((company) => company.types.includes(type));
+}
+
+export const contact = {
+  // 企业微信二维码图片路径：填入后显示在右下角「咨询电话」面板与联系我们页中，供客户扫码联系业务人员
+  wechatQR: '',
+  phone: '',
+  email: '',
+  address: '',
+  hours: '',
+  wechat: '',
+  icp: '',
+};
+
+// 模板期间只作展示。正式联系方式填写在 contact，示例地址永远不会用于发送。
+export const sampleContact = {
+  phone: '400-XXX-6688',
+  email: 'service@zhonglian.example',
+  address: '示例市 · 智造产业园 8 号楼',
+  hours: '工作日 08:30–17:30（示例）',
+  wechat: '众联投资集团（示例）',
+};
+
+export type ContactFieldKey = 'phone' | 'email' | 'address' | 'hours' | 'wechat';
+
+export interface ResolvedContactField {
+  key: ContactFieldKey;
+  value: string;
+  isSample: boolean;
+  href?: string;
+}
+
+export function resolveContactField(
+  key: ContactFieldKey,
+): ResolvedContactField {
+  const raw = (contact[key] || '').trim();
+  if (raw) {
+    const href =
+      key === 'phone'
+        ? 'tel:' + raw
+        : key === 'email'
+          ? 'mailto:' + raw
+          : undefined;
+    return { key, value: raw, isSample: false, href };
+  }
+  return { key, value: sampleContact[key], isSample: true };
+}
+
+export function contactChannelStatus() {
+  const fields: Record<ContactFieldKey, ResolvedContactField> = {
+    phone: resolveContactField('phone'),
+    email: resolveContactField('email'),
+    address: resolveContactField('address'),
+    hours: resolveContactField('hours'),
+    wechat: resolveContactField('wechat'),
+  };
+  const values = Object.values(fields);
+  const hasReal =
+    values.some((f) => !f.isSample) || Boolean(contact.wechatQR.trim());
+  const allReal = values.every((f) => !f.isSample);
+  return {
+    fields,
+    hasReal,
+    allReal,
+    isSampleOnly: !hasReal,
+  };
+}
+export const pages = {
+  home: {
+    name: '首页',
+    en: 'ENERGY & WATER',
+    desc: '众联投资集团聚焦能源与水系统产业，统筹 5 家实业企业与热泵侠产业集成平台，提供热泵、水泵、水箱、电控、太阳能和光伏产品选型与项目配套服务。',
+  },
+  products: {
+    name: '产品中心',
+    en: 'PRODUCTS',
+    desc: '浏览热泵、水泵、水箱、电控、太阳能和光伏六大系列，按用途或企业查找产品。',
+  },
+  solutions: {
+    name: '解决方案',
+    en: 'SOLUTIONS',
+    desc: '从供暖、供水和用能需求出发，了解不同场景的设备组合。',
+  },
+  service: {
+    name: '服务支持',
+    en: 'SUPPORT',
+    desc: '获取选型建议，准备项目资料，了解设备使用与售后服务。',
+  },
+  about: {
+    name: '关于我们',
+    en: 'ABOUT US',
+    desc: '了解众联投资集团的产业布局，以及旗下 5 家实业企业与热泵侠产业集成平台的协同分工。',
+  },
+  contact: {
+    name: '联系我们',
+    en: 'CONTACT US',
+    desc: '产品选型、工程配套、渠道合作与售后服务，欢迎与我们沟通。',
+  },
+} as const;
+export type Page = keyof typeof pages;
+export const bannerMedia: Record<Page, string> = {
+  home: 'hero',
+  products: 'hero',
+  solutions: 'hotel',
+  service: 'factory',
+  about: 'group',
+  contact: 'home',
+};
+export const nav = (Object.keys(pages) as Page[]).map((key) => ({
+  key,
+  name: pages[key].name,
+  href: key === 'home' ? '/' : '/' + key + '/',
+}));
+
+export const categories = [
+  {
+    id: 'heat',
+    name: '热泵系列',
+    en: 'HEAT PUMPS',
+    image: 1,
+    role: '热泵',
+    usage: '住宅采暖 · 集中热水',
+    detail: '结合项目所在地的气候、供水温度和供热需求，匹配空气源热泵机组。',
+  },
+  {
+    id: 'pump',
+    name: '水泵系列',
+    en: 'WATER PUMPS',
+    image: 2,
+    role: '水泵',
+    usage: '循环输送 · 供水增压',
+    detail: '根据水路长度、高差和末端用水需求，匹配循环、输送及增压设备。',
+  },
+  {
+    id: 'tank',
+    name: '水箱系列',
+    en: 'WATER TANKS',
+    image: 3,
+    role: '水箱',
+    usage: '热水储存 · 系统缓冲',
+    detail: '结合用水高峰、安装空间与保温需求，规划储水容量和接口布局。',
+  },
+  {
+    id: 'control',
+    name: '电控系列',
+    en: 'CONTROLS',
+    image: 10,
+    photographic: true,
+    role: '电控',
+    usage: '设备联动 · 运行控制',
+    detail: '根据设备数量、控制策略和通信接口，匹配电控设备。',
+  },
+  {
+    id: 'solar',
+    name: '太阳能系列',
+    en: 'SOLAR THERMAL',
+    image: 11,
+    photographic: true,
+    role: '太阳能',
+    usage: '太阳能集热 · 热水供应',
+    detail: '结合日照、用水量与安装面积，评估集热及辅助加热需求。',
+  },
+  {
+    id: 'pv',
+    name: '光伏系列',
+    en: 'PHOTOVOLTAICS',
+    image: 12,
+    photographic: true,
+    role: '光伏',
+    usage: '屋顶发电 · 就地用电',
+    detail: '结合可用屋面、遮挡情况和用电曲线，评估光伏系统配置。',
+  },
+];
+// 系列经营范围由 companies.types 维护。仅在单品归属核实后填写 companyIds。
+export interface Product {
+  id: number;
+  type: string;
+  slug: string;
+  subcategory: string;
+  subtype: string;
+  name: string;
+  model: string;
+  description: string;
+  criteria: string;
+  specs: [string, string][];
+  companyIds?: string[];
+  documents?: { label: string; href: string }[];
+  status: 'sample' | 'published';
+}
+export const products: Product[] = [
+  {
+    id: 1,
+    slug: 'home-heat-pump',
+    subcategory: 'heating',
+    subtype: '采暖',
+    model: 'HP-08',
+    status: 'sample',
+    specs: [
+      ['制热量', '8 kW'],
+      ['电源', '220 V'],
+      ['安装方式', '室外落地'],
+    ],
+    type: 'heat',
+    name: '家用空气源热泵',
+    description: '为独立住宅提供采暖热源，可配合地暖或风机盘管使用。',
+    criteria: '住宅面积、当地冬季气温、末端类型及目标水温',
+  },
+  {
+    id: 4,
+    slug: 'cold-climate-heat-pump',
+    subcategory: 'heating',
+    subtype: '采暖',
+    model: 'HP-16L',
+    status: 'sample',
+    specs: [
+      ['制热量', '16 kW'],
+      ['电源', '380 V'],
+      ['安装方式', '室外落地'],
+    ],
+    type: 'heat',
+    name: '低温采暖热泵',
+    description: '面向冬季气温较低地区的住宅和小型公共建筑采暖项目。',
+    criteria: '冬季设计温度、建筑热负荷、供回水温度及备用热源',
+  },
+  {
+    id: 7,
+    slug: 'commercial-hot-water',
+    subcategory: 'hot-water',
+    subtype: '热水',
+    model: 'HW-36',
+    status: 'sample',
+    specs: [
+      ['制热量', '36 kW'],
+      ['电源', '380 V'],
+      ['应用方式', '集中供热水'],
+    ],
+    type: 'heat',
+    name: '商用热水机组',
+    description: '适用于酒店、宿舍等需要分时制热和集中供应热水的场所。',
+    criteria: '每日用水量、高峰时段、进出水温及机位面积',
+  },
+  {
+    id: 2,
+    slug: 'horizontal-centrifugal-pump',
+    subcategory: 'transfer',
+    subtype: '输送',
+    model: 'CP-25',
+    status: 'sample',
+    specs: [
+      ['流量', '25 m³/h'],
+      ['扬程', '32 m'],
+      ['结构', '卧式'],
+    ],
+    type: 'pump',
+    name: '卧式离心泵',
+    description: '用于机房水路输送和冷热水循环，便于在地面布置检修。',
+    criteria: '设计流量、扬程、介质温度及基础尺寸',
+  },
+  {
+    id: 5,
+    slug: 'vertical-multistage-pump',
+    subcategory: 'booster',
+    subtype: '增压',
+    model: 'VP-12',
+    status: 'sample',
+    specs: [
+      ['流量', '12 m³/h'],
+      ['扬程', '60 m'],
+      ['结构', '立式多级'],
+    ],
+    type: 'pump',
+    name: '立式多级泵',
+    description: '适用于安装面积有限、对供水压力有较高要求的增压系统。',
+    criteria: '入口压力、目标压力、峰值流量及机房净高',
+  },
+  {
+    id: 8,
+    slug: 'circulation-pump',
+    subcategory: 'circulation',
+    subtype: '循环',
+    model: 'RP-04',
+    status: 'sample',
+    specs: [
+      ['流量', '4 m³/h'],
+      ['扬程', '8 m'],
+      ['用途', '热水循环'],
+    ],
+    type: 'pump',
+    name: '热水循环泵',
+    description: '用于小型采暖回路或适配的热水回水管路，维持水流循环。',
+    criteria: '回路长度、管径、介质温度及连接方式',
+  },
+  {
+    id: 3,
+    slug: 'insulated-water-tank',
+    subcategory: 'storage',
+    subtype: '保温储水',
+    model: 'WT-2000',
+    status: 'sample',
+    specs: [
+      ['容积', '2,000 L'],
+      ['保温层', '50 mm'],
+      ['结构', '立式圆筒'],
+    ],
+    type: 'tank',
+    name: '不锈钢保温水箱',
+    description: '储存预先加热的生活热水，配合热泵应对集中用水高峰。',
+    criteria: '有效容积、工作压力、保温要求及进出水口位置',
+  },
+  {
+    id: 6,
+    slug: 'modular-water-tank',
+    subcategory: 'modular',
+    subtype: '组合式',
+    model: 'WT-10000',
+    status: 'sample',
+    specs: [
+      ['容积', '10 m³'],
+      ['材质', '不锈钢'],
+      ['结构', '模块拼装'],
+    ],
+    type: 'tank',
+    name: '组合式不锈钢水箱',
+    description: '由模块化板材拼装，适合酒店、园区等大容量储水项目。',
+    criteria: '储水用途、场地尺寸、基础承重及检修通道',
+  },
+  {
+    id: 9,
+    slug: 'buffer-tank',
+    subcategory: 'buffer',
+    subtype: '缓冲',
+    model: 'BT-200',
+    status: 'sample',
+    specs: [
+      ['容积', '200 L'],
+      ['保温层', '40 mm'],
+      ['用途', '冷热水缓冲'],
+    ],
+    type: 'tank',
+    name: '缓冲水箱',
+    description: '增加采暖或空调回路的水容量，缓和小负荷时的水温波动。',
+    criteria: '机组最小水容量、现有管路水量及系统压力',
+  },
+  {
+    id: 10,
+    slug: 'control-cabinet',
+    subcategory: 'cabinet',
+    subtype: '控制柜',
+    model: 'EC-04',
+    status: 'sample',
+    specs: [
+      ['控制回路', '4 路'],
+      ['通信接口', 'RS485'],
+      ['安装方式', '落地式'],
+    ],
+    type: 'control',
+    name: '系统控制柜',
+    description: '集中管理泵组与热源设备的启停、运行状态和故障提示。',
+    criteria: '受控设备清单、功率、联动逻辑及通信方式',
+  },
+  {
+    id: 13,
+    slug: 'pump-drive',
+    subcategory: 'drive',
+    subtype: '变频调速',
+    model: 'VF-055',
+    status: 'sample',
+    specs: [
+      ['功率', '5.5 kW'],
+      ['电源', '380 V'],
+      ['控制方式', '变频调速'],
+    ],
+    type: 'control',
+    name: '水泵变频器',
+    description: '根据压力或流量需求调节电机转速，适用于变流量水系统。',
+    criteria: '电机铭牌参数、调速范围和反馈信号',
+  },
+  {
+    id: 11,
+    slug: 'solar-water-heater',
+    subcategory: 'heater',
+    subtype: '热水器',
+    model: 'ST-200',
+    status: 'sample',
+    specs: [
+      ['容积', '200 L'],
+      ['集热管', '20 支'],
+      ['集热形式', '真空管'],
+    ],
+    type: 'solar',
+    name: '太阳能热水器',
+    description: '通过真空管集热并储存热水，适用于日照充足的住宅屋面。',
+    criteria: '日均用水量、屋面朝向、管路距离和辅助热源',
+  },
+  {
+    id: 14,
+    slug: 'flat-plate-collector',
+    subcategory: 'collector',
+    subtype: '集热器',
+    model: 'SC-20',
+    status: 'sample',
+    specs: [
+      ['集热面积', '2 m²'],
+      ['结构', '平板式'],
+      ['布置方式', '分组排列'],
+    ],
+    type: 'solar',
+    name: '平板集热器',
+    description: '用于集中热水系统，可根据屋面条件分组布置集热阵列。',
+    criteria: '集热面积、日照条件、循环方式和用水时段',
+  },
+  {
+    id: 12,
+    slug: 'pv-module',
+    subcategory: 'module',
+    subtype: '组件',
+    model: 'PV-550',
+    status: 'sample',
+    specs: [
+      ['峰值功率', '550 W'],
+      ['电池类型', '单晶硅'],
+      ['安装场景', '屋顶'],
+    ],
+    type: 'pv',
+    name: '光伏组件',
+    description: '将太阳光转化为直流电，可用于住宅及工商业屋顶发电。',
+    criteria: '可用面积、屋面条件、遮挡情况和用电需求',
+  },
+  {
+    id: 15,
+    slug: 'pv-inverter',
+    subcategory: 'inverter',
+    subtype: '逆变器',
+    model: 'INV-10',
+    status: 'sample',
+    specs: [
+      ['输出功率', '10 kW'],
+      ['输出电压', '380 V'],
+      ['输出类型', '三相交流'],
+    ],
+    type: 'pv',
+    name: '光伏逆变器',
+    description: '将光伏组件输出的直流电转换为交流电，配合现场用电系统。',
+    criteria: '组件参数、阵列配置、接入电压和安装环境',
+  },
+];
+
+export const scenes = [
+  {
+    id: 'home',
+    name: '住宅采暖',
+    en: 'RESIDENTIAL',
+    title: '让不同房间按需供暖',
+    intro:
+      '住宅的朝向、保温条件和使用时段各不相同。先按房间梳理热负荷，再确定热源和水路配置。',
+    steps: [
+      '以当地冬季气温和地暖、风机盘管的供水需求为依据选择热泵。',
+      '根据各分区的管路阻力匹配循环泵，核对部分房间关闭后的流量。',
+      '按系统水容量评估缓冲水箱的需求，并预留室外机通风和检修空间。',
+    ],
+    products: [1, 8, 9],
+    needs: '项目城市、采暖面积、房屋保温情况、末端类型',
+  },
+  {
+    id: 'hotel',
+    name: '酒店热水',
+    en: 'HOSPITALITY',
+    title: '应对早晚集中用水高峰',
+    intro:
+      '酒店的用水量随入住率和时段变化。将加热时间与储水容量一起规划，兼顾客房高峰和夜间低负荷。',
+    steps: [
+      '按客房数、入住率和洗浴时段估算高峰热水需求，区分客房与后勤用水。',
+      '结合机组可运行时间安排预热和补热，预留高峰时段的储水量。',
+      '结合建筑分区规划供回水管路，核对远端客房的等水时间。',
+    ],
+    products: [7, 2, 3],
+    needs: '客房数量、入住率、用水时段、现有机房及管路情况',
+  },
+  {
+    id: 'factory',
+    name: '工业园区',
+    en: 'INDUSTRIAL',
+    title: '分区规划园区供水与热水',
+    intro:
+      '生产配套、员工宿舍和后勤用水的压力与时段各不相同。分开梳理各区域的需求，便于分期建设和检修。',
+    steps: [
+      '按楼栋和班次记录用水量，分别核算各区域的水压与储水需求。',
+      '生活供水分区增压，结合机房空间选择水箱规格和进出水口位置。',
+      '宿舍淋浴区按交接班时间安排集中制热，规划分期投用和备用设备。',
+    ],
+    products: [7, 5, 6],
+    needs: '园区总图、各楼栋用途、班次人数、供水高差及扩建计划',
+  },
+  {
+    id: 'rooftop',
+    name: '屋顶能源',
+    en: 'SOLAR ENERGY',
+    title: '屋顶空间如何兼顾热水与发电',
+    intro:
+      '楼顶面积有限时，可根据热水需求和白天的用电量，比较太阳能集热、光伏发电与两者分区布置的可行性。',
+    steps: [
+      '梳理可用屋面、日照遮挡和设备检修空间，由专业团队复核建筑条件。',
+      '根据用水时段估算集热需求，结合现有热源和储水设备安排补热。',
+      '对照白天用电负荷评估光伏配置，明确电控设备的监测与联动需求。',
+    ],
+    products: [11, 12, 10],
+    needs: '屋面平面图、日均热水量、分时用电记录和现有设备清单',
+  },
+];
+export const faq = [
+  [
+    '产品选型',
+    '选热泵只需要看建筑面积吗？',
+    '还需要了解项目所在城市、建筑保温、层高和供暖末端。相同面积的住宅，使用地暖与使用暖气片时，所需的供水温度可能不同。',
+  ],
+  [
+    '产品选型',
+    '怎样确定水泵需要的流量和扬程？',
+    '先明确水泵用于闭式循环还是供水增压。准备设计流量、管径、管长、阀件与末端压力要求，供水项目还需说明入口压力和供水高差。',
+  ],
+  [
+    '产品选型',
+    '保温水箱和缓冲水箱有什么区别？',
+    '生活热水保温水箱主要用于储存热水，选型要看高峰用水量和补热能力。缓冲水箱主要用于采暖或制冷回路，选型要看系统水容量和运行条件。两者的材质、承压和适用介质需分别核对。',
+  ],
+  [
+    '项目配套',
+    '改造项目能否沿用原来的设备？',
+    '可先整理原设备铭牌、系统图、运行记录和现场照片，再逐项核对接口、压力、温度与控制方式，确定保留和更换范围。',
+  ],
+  [
+    '项目配套',
+    '询价前需要准备哪些资料？',
+    '请列出项目所在地、使用场景、计划数量和交付时间。已有选型清单或设计图纸时，可一并提供设备参数和安装限制。',
+  ],
+  [
+    '售后服务',
+    '设备出现故障，如何描述问题？',
+    '请记录型号、序列号、故障代码、发生时间和异常现象，保留显示屏照片及购买凭证。联系原销售或安装服务商时，说明设备所在区域和可联系时间。',
+  ],
+  [
+    '售后服务',
+    '如何确认保修范围和期限？',
+    '请查看随设备提供的保修凭证和采购合同。整机、配件与安装服务可能有不同的责任主体，建议按订单和设备编号向原销售方核实。',
+  ],
+  [
+    '产品选型',
+    '太阳能集热和光伏发电怎么选？',
+    '太阳能集热直接加热介质，适合有稳定热水需求的项目。光伏组件将太阳光转化成电能，选型前要了解屋面条件和用电时段。两类需求可以一起评估。',
+  ],
+  [
+    '项目配套',
+    '电控设备选型需要哪些资料？',
+    '请准备设备清单、运行时段、控制逻辑以及已有设备的通信接口资料，标明需要集中监测和联动的设备。',
+  ],
+  [
+    '产品选型',
+    '水泵业务可以联系哪家公司？',
+    '壹泵江湖和众联智水均有水泵业务。已有合作公司可在咨询时注明公司名称，新项目可先说明使用场景、流量和扬程需求。',
+  ],
+];
+export const topics = ['产品选型', '项目配套', '渠道合作', '售后服务'];
+
+export const topicGuides: Record<string, string[]> = {
+  产品选型: [
+    '使用场景、设备类型、参考型号或关键参数（如制热量、流量/扬程、容积）',
+    '项目所在城市、气候条件、供回水温度或末端形式',
+    '采购数量、期望交货时间及意向企业（如有）',
+  ],
+  项目配套: [
+    '项目城市、建筑用途、面积、客房/班次人数或负荷条件',
+    '改造项目可附原设备铭牌、系统图与现有机房/管路条件',
+    '分期投用计划、控制联动要求与整体交付节奏',
+  ],
+  渠道合作: [
+    '意向经营区域与目前服务的客户类型及网络覆盖',
+    '重点关注的产品系列、主营业务方向与合作意向',
+    '现有售前勘察、工程安装及售后维保承接能力',
+  ],
+  售后服务: [
+    '设备型号、机身序列号、铭牌照片及购买凭证',
+    '故障代码、发生时间、异常运行现象与显示屏状态',
+    '原销售或安装单位、设备所在区域及可联系时段',
+  ],
+};
+
+export const aliases: Record<number, string> = {
+  1: '空气能 家用热泵 供暖热泵 地暖',
+  4: '空气能 供暖热泵 采暖机',
+  7: '空气能 热泵机组 酒店热水 商用热泵',
+  2: '循环泵 离心泵',
+  5: '增压泵 加压泵 多级泵',
+  8: '回水泵 循环泵',
+  3: '不锈钢水箱 储水箱 热水箱',
+  6: '拼装水箱 储水箱',
+  9: '缓冲罐',
+  10: '电控柜 控制箱 配电柜',
+  13: '变频调速',
+  11: '光热 真空管',
+  14: '光热 太阳能板',
+  12: '太阳能板 发电板',
+  15: '并网逆变器',
+};
+export function productPath(id: number) {
+  const product = products.find((p) => p.id === id);
+  if (!product) throw new Error('未找到目录产品 ' + id);
+  return '/products/' + product.slug + '/';
+}
+export function productCompanies(p: Product) {
+  return companiesFor(p.type).filter(
+    (c) => !p.companyIds?.length || p.companyIds.includes(c.id),
+  );
+}
+export type Scene = (typeof scenes)[number];
+export function sceneProducts(scene: Scene): Product[] {
+  return scene.products
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is Product => Boolean(p));
+}
+export function sceneRequirement(scene: Scene) {
+  const names = sceneProducts(scene).map((p) => p.name);
+  return names.length
+    ? `${scene.name}配套方案（${names.join('、')}）`
+    : `${scene.name}配套方案`;
+}
+export function sceneNeeds(scene: Scene) {
+  return scene.needs
+    .split(/[、，]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+export type Category = (typeof categories)[number];
+
+export function companyCategories(company: Pick<Company, 'types'>): Category[] {
+  return company.types
+    .map((id) => categories.find((c) => c.id === id))
+    .filter((c): c is Category => Boolean(c));
+}
+
+export function companyProductCount(company: Pick<Company, 'types'>) {
+  return products.filter((p) => company.types.includes(p.type)).length;
+}
+
+export interface CooperationMode {
+  id: string;
+  title: string;
+  desc: string;
+  topic: string;
+  prep: string[];
+}
+
+export const cooperationModes: CooperationMode[] = [
+  {
+    id: 'equipment',
+    title: '设备采购',
+    desc: '按项目清单核对产品类型、设备参数、数量和交付安排。',
+    topic: '产品选型',
+    prep: [
+      '项目所在城市与计划交付周期',
+      '设备品类、参考型号或关键参数',
+      '采购数量及意向企业（如有）',
+    ],
+  },
+  {
+    id: 'project',
+    title: '工程配套',
+    desc: '围绕新建或改造项目，协调供热、供水、发电及电控设备的选型。',
+    topic: '项目配套',
+    prep: [
+      '建筑类型、规模与主要应用场景',
+      '供暖、热水、供水或用电负荷条件',
+      '现有机房空间、管路或改造约束',
+    ],
+  },
+  {
+    id: 'channel',
+    title: '渠道合作',
+    desc: '面向区域经销商与安装服务商，沟通经营区域、产品方向和服务需求。',
+    topic: '渠道合作',
+    prep: [
+      '意向经营区域与现有服务网络',
+      '重点关注的产品系列与合作方向',
+      '售前勘察及安装售后承接能力',
+    ],
+  },
+];
+
+export interface SynergyStep {
+  step: string;
+  title: string;
+  desc: string;
+}
+
+export const synergySteps: SynergyStep[] = [
+  {
+    step: '01',
+    title: '集团统筹协同',
+    desc: '众联投资集团统筹旗下 5 家实业企业与热泵侠产业集成平台，围绕能源与水系统梳理业务分工与跨企资源衔接。',
+  },
+  {
+    step: '02',
+    title: '五企实业专精',
+    desc: '众联智电、壹筒江湖、壹泵江湖、众联智水、梅森尼尔五家实业企业分别承接热泵、水泵、水箱、电控、太阳能与光伏六类业务，保持品类专注。',
+  },
+  {
+    step: '03',
+    title: '平台集成赋能',
+    desc: '热泵侠产业集成平台汇集集团自有全系与行业优品，在官网、小程序、商城与公众号承载品牌宣发、终端触达、经销集采与安装师傅活动。',
+  },
+  {
+    step: '04',
+    title: '项目联合选型',
+    desc: '面对多品类配套需求，按场景联动对应实业企业与集成平台核对参数、接口与交付节奏，简化对接链路。',
+  },
+];
+
+export interface SupportChannel {
+  id: string;
+  badge: string;
+  title: string;
+  desc: string;
+  prep: string[];
+  cta: string;
+  href: string;
+  topic?: string;
+  openModal?: boolean;
+}
+
+export const supportChannels: SupportChannel[] = [
+  {
+    id: 'selection',
+    badge: '售前选型',
+    title: '产品选型',
+    desc: '了解热泵、水泵、水箱、电控、太阳能和光伏六大系列的选型要点与参数范围。',
+    prep: [
+      '项目所在城市、气候条件或介质温度',
+      '建筑面积、用水量、流量扬程或负荷参数',
+      '末端形式、安装空间及意向企业（如有）',
+    ],
+    cta: '浏览产品',
+    href: '/products/',
+  },
+  {
+    id: 'solution',
+    badge: '系统配套',
+    title: '项目配套',
+    desc: '查看住宅采暖、酒店热水、工业园区与屋顶能源等场景下的系统配置和设备组合。',
+    prep: [
+      '建筑类型、使用场景及高峰运行规律',
+      '原设备铭牌、系统图或管路布置情况',
+      '分期投用计划、控制联动与交付节奏',
+    ],
+    cta: '查找方案',
+    href: '/solutions/',
+  },
+  {
+    id: 'aftersales',
+    badge: '售后支持',
+    title: '售后服务',
+    desc: '梳理设备型号、异常现象与购买凭证，整理服务需求并对接相应服务团队。',
+    prep: [
+      '设备型号、机身序列号及铭牌照片',
+      '故障代码、发生时间与异常运行现象',
+      '采购凭证、设备所在区域及可联系时段',
+    ],
+    cta: '售后咨询',
+    href: '/contact/?topic=售后服务',
+    topic: '售后服务',
+    openModal: true,
+  },
+];
+
+export const serviceBoundaries: string[] = [
+  '选型核对：目录展示参数为示例参考，正式选型需结合当地气候、系统负荷与现场安装条件逐项复核。',
+  '配套联调：涉及多品类组合或旧系统改造时，建议一并提供原设备铭牌与系统图，便于核对接口与控制方式。',
+  '凭证核验：整机、配件与安装服务的保修范围及期限以采购合同和随附保修凭证为准，请按订单与设备编号核实。',
+  '水泵对接：壹泵江湖与众联智水均负责水泵业务，已有合作公司可在咨询时注明，新项目可先提供使用场景、流量与扬程需求。',
+];
+
+export const searchItems = [
+  ...categories.map((c) => ({
+    name: c.name,
+    group: '产品系列',
+    href: '/products/#' + c.id,
+    keywords: c.usage + ' ' + c.en,
+  })),
+  ...products.map((p) => ({
+    name: p.name,
+    group: '产品',
+    href: productPath(p.id),
+    keywords: [
+      categories.find((c) => c.id === p.type)?.role,
+      aliases[p.id],
+      p.model,
+      p.subtype,
+      p.description,
+    ].join(' '),
+  })),
+  ...scenes.map((s) => ({
+    name: s.name,
+    group: '应用方案',
+    href: '/solutions/#' + s.id,
+    keywords: s.intro,
+  })),
+  ...topics.map((topic) => ({
+    name: topic,
+    group: '业务咨询',
+    href: '/contact/?topic=' + topic,
+    keywords: topic === '售后服务' ? '报修 维修' : '咨询',
+  })),
+  {
+    name: brand.name,
+    group: '集团',
+    href: '/about/',
+    keywords: [
+      brand.shortName,
+      brand.endorsement,
+      ...brand.channels,
+      '集团 总部 旗下企业 产业平台',
+    ].join(' '),
+  },
+  ...companies.map((c) => ({
+    name: c.name,
+    group: c.kind === 'platform' ? '产业平台' : '旗下企业',
+    href:
+      c.kind === 'platform'
+        ? '/about/#company-repengxia'
+        : '/products/#company-' + c.id,
+    keywords: [
+      c.shortScope,
+      businessNames(c.types),
+      c.badge,
+      ...(c.platformTags ?? []),
+    ]
+      .filter(Boolean)
+      .join(' '),
+  })),
+  ...nav.slice(1).map((n) => ({
+    name: n.name,
+    group: '页面',
+    href: n.href,
+    keywords: n.key === 'contact' ? '电话 邮箱 地址' : '',
+  })),
+  ...faq.map(([group, name], i) => ({
+    name,
+    group: '问答',
+    href: '/service/#q' + i,
+    keywords: group,
+  })),
+];

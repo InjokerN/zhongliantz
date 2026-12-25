@@ -1,0 +1,831 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import Title from '../components/Title.astro';
+import HomeInquiry from '../components/HomeInquiry.astro';
+import {
+  brand,
+  companies,
+  companyCategories,
+  companyProductCount,
+  cooperationModes,
+  synergySteps,
+  pages,
+  bannerMedia,
+} from '../data/site';
+import { stats } from '../data/home';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Check from 'lucide-astro/Check';
+---
+
+<BaseLayout page="about">
+  <PageBanner
+    en={pages.about.en}
+    title={pages.about.name}
+    desc={pages.about.desc}
+    media={bannerMedia.about}
+  />
+
+  <section id="brand" class="section">
+    <div class="wrap">
+      <div class="brand-hero">
+        <div class="brand-copy" data-enter>
+          <Title en="Our group" title={brand.name} />
+          <p>
+            {brand.name}是{brand.endorsement}，统筹旗下 5 家实业企业与热泵侠产业集成平台协同发展。通过{brand.channels.join('、')}等触点，为客户提供一致的选型、配套与对接体验。
+          </p>
+          <p>
+            集团五大实业板块覆盖热泵、水泵、水箱、电控、太阳能和光伏六类业务，并由热泵侠产业集成平台承接优品集成、品牌宣发、经销采购对接与安装师傅赋能活动，支持从单品选型到跨品类系统配套的全流程协作。
+          </p>
+          <div class="channels-block">
+            <span class="channels-label">统一对外触点</span>
+            <ul class="channel-list" aria-label="品牌对外渠道">
+              {brand.channels.map((ch) => (
+                <li>{ch}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div class="brand-media" data-enter>
+          <img
+            src="/factory.webp"
+            width="764"
+            height="508"
+            alt="工业园区场景示意"
+          />
+        </div>
+      </div>
+
+      <div class="metrics-band" data-enter>
+        <dl class="stats">
+          {stats.map(([value, unit, label]) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>
+                {value}
+                <small>{unit}</small>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div class="metrics-foot">
+          <p class="stats-note">
+            以上数量基于当前展示目录统计，示例型号与方案仅供参考。
+          </p>
+          <div class="metrics-links">
+            <a class="link" href="/products/">
+              浏览产品中心 <ArrowRight size={18} />
+            </a>
+            <a class="link" href="/solutions/">
+              了解应用方案 <ArrowRight size={18} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="companies" class="soft section">
+    <div class="wrap">
+      <Title en="Member Matrix" title={brand.name + '旗下企业与平台'} />
+      <p class="companies-hint">
+        以下成员企业与平台介绍含示例信息，供后期替换为正式工商与业务资料
+      </p>
+      <div class="company-grid">
+        {companies.map((company, i) => {
+          const isPlatform = company.kind === 'platform';
+          const cats = companyCategories(company);
+          const count = companyProductCount(company);
+          return (
+            <article
+              class="company-card"
+              id={'company-' + company.id}
+              data-enter
+            >
+              <div class="company-top">
+                <span class="company-idx" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {isPlatform ? (
+                  <span class="company-badge is-platform">{company.badge}</span>
+                ) : (
+                  <span class="company-count">{count} 款示例产品</span>
+                )}
+              </div>
+              <div class="company-logo">
+                <img
+                  src={company.logo}
+                  alt={company.name}
+                  loading="lazy"
+                />
+              </div>
+              <h3>{company.name}</h3>
+              <p class="company-tagline">{company.tagline}</p>
+              <p class="company-profile">{company.profile}</p>
+              <ul class="company-highlights">
+                {company.highlights.map((item) => (
+                  <li>
+                    <Check size={14} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="company-focus">{company.serviceFocus}</p>
+              <div
+                class="company-tags"
+                aria-label={
+                  isPlatform
+                    ? `${company.name}平台职能`
+                    : `${company.name}负责品类`
+                }
+              >
+                {isPlatform
+                  ? (company.platformTags || []).map((tag) => (
+                      <span class="platform-tag">{tag}</span>
+                    ))
+                  : cats.map((cat) => (
+                      <a
+                        class="cat-tag"
+                        href={`/products/?company=${company.id}&category=${cat.id}#catalog`}
+                      >
+                        {cat.role}
+                      </a>
+                    ))}
+              </div>
+              <div class="company-foot">
+                {isPlatform ? (
+                  <a
+                    class="link"
+                    href="/contact/?topic=渠道合作&item=热泵侠产业集成平台合作"
+                    data-open-contact
+                    data-topic="渠道合作"
+                    data-item="热泵侠产业集成平台合作"
+                  >
+                    咨询平台合作 <ArrowRight size={17} />
+                  </a>
+                ) : (
+                  <a class="link" href={`/products/#company-${company.id}`}>
+                    查看相关系列 <ArrowRight size={17} />
+                  </a>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section id="capability" class="capability section">
+    <div class="wrap">
+      <div class="eyebrow">Collaboration</div>
+      <div class="row capability-head">
+        <h2>总部—品牌—多企业协同机制</h2>
+        <small>品牌架构与业务协同流程说明</small>
+      </div>
+      <ol class="synergy-steps">
+        {synergySteps.map((item) => (
+          <li data-enter>
+            <span class="step-num" aria-hidden="true">{item.step}</span>
+            <h3>{item.title}</h3>
+            <p>{item.desc}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="capability-foot" data-enter>
+        <span class="capability-note">
+          以上为品牌协同与业务对接机制说明；了解车间制造流程与多品类方案配置，可前往对应页面。
+        </span>
+        <div class="capability-links">
+          <a class="dark-link" href="/#manufacturing">
+            查看制造与品质保障 <ArrowUpRight size={16} />
+          </a>
+          <a class="dark-link" href="/solutions/">
+            了解系统应用方案 <ArrowUpRight size={16} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cooperation" class="section">
+    <div class="wrap">
+      <Title en="Cooperation" title="合作方式" />
+      <div class="coop-grid">
+        {cooperationModes.map((mode, i) => (
+          <article class="coop-card" data-enter>
+            <div class="coop-top">
+              <span class="coop-idx" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span class="coop-badge">{mode.topic}</span>
+            </div>
+            <h3>{mode.title}</h3>
+            <p class="coop-desc">{mode.desc}</p>
+            <div class="coop-prep">
+              <div class="prep-label">沟通前可准备</div>
+              <ul class="prep-list">
+                {mode.prep.map((item) => (
+                  <li>
+                    <Check size={14} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="coop-foot">
+              <a
+                class="link"
+                href={`/contact/?topic=${encodeURIComponent(mode.topic)}`}
+                data-open-contact
+                data-topic={mode.topic}
+              >
+                咨询{mode.title} <ArrowRight size={17} />
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <HomeInquiry />
+</BaseLayout>
+
+<script>
+  // 不给元素设置初始隐藏状态，禁用脚本、降低动效或跳转到锚点时内容仍可读。
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (
+    !reduced.matches &&
+    'IntersectionObserver' in window &&
+    'animate' in Element.prototype
+  ) {
+    const enterObserver = new IntersectionObserver(
+      (entries) => {
+        let order = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          enterObserver.unobserve(entry.target);
+          if (reduced.matches || entry.boundingClientRect.top < 100) continue;
+          entry.target.animate(
+            [
+              { opacity: 0.35, transform: 'translateY(14px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 460,
+              delay: Math.min(order++, 3) * 45,
+              easing: 'cubic-bezier(.2,.7,.2,1)',
+              fill: 'backwards',
+            },
+          );
+        }
+      },
+      { rootMargin: '0px 0px 24px' },
+    );
+    document
+      .querySelectorAll('main [data-enter]')
+      .forEach((el) => enterObserver.observe(el));
+  }
+</script>
+
+<style>
+  :global(main) {
+    --pad: clamp(80px, 6vw, 112px);
+  }
+  :global(#inquiry) {
+    padding-top: var(--pad);
+  }
+
+  /* M2: 品牌架构与核心体量总览 */
+  .brand-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44%;
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+  }
+  .brand-copy :global(.section-title) {
+    margin-bottom: 20px;
+  }
+  .brand-copy p + p {
+    margin-top: 16px;
+  }
+  .channels-block {
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px 16px;
+    flex-wrap: wrap;
+  }
+  .channels-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .channel-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .channel-list li {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+    line-height: 1.4;
+  }
+  .brand-media {
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 1.65;
+    background: var(--line);
+  }
+  .brand-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .metrics-band {
+    margin-top: clamp(36px, 4.2vw, 64px);
+    padding-top: clamp(28px, 3vw, 44px);
+    border-top: 1px solid var(--line);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 32px);
+    margin: 0;
+  }
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 6px;
+  }
+  .stats dt {
+    font-size: 14px;
+    color: var(--gray);
+  }
+  .stats dd {
+    margin: 0;
+    font-weight: 600;
+    font-size: clamp(34px, 3vw, 52px);
+    color: var(--accent);
+    line-height: 1.15;
+  }
+  .stats small {
+    font-size: 14px;
+    font-weight: 500;
+    margin-left: 6px;
+  }
+  .metrics-foot {
+    margin-top: clamp(22px, 2.4vw, 32px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 28px;
+    flex-wrap: wrap;
+  }
+  .stats-note {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--gray);
+  }
+  .metrics-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  /* M3: 众联投资集团成员矩阵（3×2） */
+  #companies :global(.section-title) {
+    margin-bottom: 12px;
+  }
+  .companies-hint {
+    margin-bottom: clamp(22px, 2.4vw, 32px);
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--gray);
+  }
+  .company-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .company-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(22px, 2.4vw, 30px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    scroll-margin-top: calc(var(--header-height) + 24px);
+    box-shadow: 0 2px 12px rgba(17, 35, 54, 0.04);
+    transition:
+      transform 0.22s,
+      border-color 0.22s,
+      box-shadow 0.22s;
+  }
+  .company-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-border);
+    box-shadow: 0 12px 28px rgba(4, 113, 188, 0.09);
+  }
+  .company-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .company-idx {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+  .company-count,
+  .company-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .company-count {
+    color: var(--gray);
+    background: var(--soft);
+  }
+  .company-badge.is-platform {
+    color: var(--accent);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+  }
+  .company-logo {
+    height: 48px;
+    max-width: 184px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .company-logo img {
+    max-height: 100%;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  .company-card h3 {
+    font-size: clamp(20px, 1.5vw, 24px);
+    color: var(--ink);
+  }
+  .company-tagline {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--accent);
+  }
+  .company-profile {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--gray);
+  }
+  .company-highlights {
+    list-style: none;
+    padding: 14px 0 0;
+    margin: 14px 0 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 7px;
+  }
+  .company-highlights li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .company-highlights li :global(svg) {
+    color: var(--accent);
+    margin-top: 4px;
+  }
+  .company-focus {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--soft);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--gray);
+  }
+  .company-tags {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cat-tag,
+  .platform-tag {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 6px;
+    line-height: 1.4;
+  }
+  .cat-tag {
+    color: var(--gray);
+    background: var(--soft);
+  }
+  .cat-tag:hover {
+    background: rgba(4, 113, 188, 0.1);
+    color: var(--accent);
+  }
+  .platform-tag {
+    color: var(--accent);
+    background: var(--accent-tint);
+    border-radius: 999px;
+  }
+  .company-foot {
+    margin-top: auto;
+    padding-top: 20px;
+  }
+  .company-foot .link {
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .company-foot .link:hover {
+    color: var(--accent);
+  }
+  .company-foot .link:hover :global(svg) {
+    transform: translateX(3px);
+  }
+
+  /* M4: 总部—品牌—多企业协同机制（2B 深海蓝全宽压舱石） */
+  .capability {
+    background: #112336;
+    color: #ffffff;
+  }
+  .capability .eyebrow {
+    color: var(--accent-on-dark);
+  }
+  .capability-head {
+    align-items: baseline;
+  }
+  .capability-head small {
+    font-size: 14px;
+    color: #c9d5e2;
+  }
+  .synergy-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 32px;
+    list-style: none;
+    padding: 0;
+    margin: clamp(36px, 4vw, 68px) 0 0;
+  }
+  .synergy-steps .step-num {
+    font: 600 17px/1.2 Arial, sans-serif;
+    letter-spacing: 0.05em;
+    color: var(--accent-on-dark);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .synergy-steps li:not(:last-child) .step-num::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #ffffff4d;
+    margin-right: 18px;
+  }
+  .synergy-steps h3 {
+    margin: 16px 0 10px;
+    font-size: clamp(19px, 1.45vw, 25px);
+  }
+  .synergy-steps p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #dce5ef;
+    max-width: 19em;
+    padding-right: 10%;
+  }
+  .capability-foot {
+    margin-top: clamp(32px, 3.6vw, 52px);
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 28px;
+    flex-wrap: wrap;
+  }
+  .capability-note {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #c9d5e2;
+  }
+  .capability-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .dark-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #eef2f6;
+    white-space: nowrap;
+  }
+  .dark-link :global(svg) {
+    color: var(--accent-on-dark);
+    transition: transform 0.2s;
+  }
+  .dark-link:hover {
+    color: var(--accent-on-dark);
+  }
+  .dark-link:hover :global(svg) {
+    transform: translate(2px, -2px);
+  }
+
+  /* M5: 业务合作路径 */
+  .coop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .coop-card {
+    background: var(--soft);
+    border-radius: 12px;
+    padding: clamp(24px, 2.5vw, 34px);
+    display: flex;
+    flex-direction: column;
+    transition:
+      transform 0.22s,
+      box-shadow 0.22s;
+  }
+  .coop-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(17, 35, 54, 0.07);
+  }
+  .coop-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .coop-idx {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+  .coop-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(4, 113, 188, 0.1);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .coop-card h3 {
+    font-size: clamp(20px, 1.5vw, 26px);
+    color: var(--ink);
+  }
+  .coop-desc {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .coop-prep {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .prep-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+  }
+  .prep-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .prep-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.55;
+  }
+  .prep-list li :global(svg) {
+    color: var(--accent);
+    margin-top: 4px;
+  }
+  .coop-foot {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+  .coop-foot .link {
+    font-size: 15px;
+    color: var(--accent);
+  }
+
+  @media (max-width: 960px) {
+    :global(main) {
+      --pad: 64px;
+    }
+    .brand-hero {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .company-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .synergy-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+    .synergy-steps li:nth-child(even) .step-num::after {
+      display: none;
+    }
+    .synergy-steps p {
+      max-width: 100%;
+      padding-right: 0;
+    }
+    .coop-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 740px) {
+    :global(main) {
+      --pad: clamp(44px, 8vw, 60px);
+    }
+    .company-grid {
+      grid-template-columns: 1fr;
+    }
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 16px;
+    }
+    .metrics-foot,
+    .capability-head,
+    .capability-foot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .synergy-steps {
+      gap: 26px 16px;
+      margin-top: 28px;
+    }
+    .synergy-steps h3 {
+      font-size: 18px;
+      margin: 10px 0 6px;
+    }
+    .synergy-steps p {
+      font-size: 14px;
+    }
+    .synergy-steps .step-num {
+      font-size: 15px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .company-grid,
+    .synergy-steps {
+      grid-template-columns: 1fr;
+    }
+    .synergy-steps .step-num::after {
+      display: none;
+    }
+  }
+</style>
