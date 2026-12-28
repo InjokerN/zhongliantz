@@ -1,6 +1,6 @@
 ---
 import Title from './Title.astro';
-import { productPath, solutionPath, scenes, products } from '../data/site';
+import { productImage, productPath, solutionPath, scenes, products } from '../data/site';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 ---
@@ -40,18 +40,21 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
             <p>{s.intro}</p>
             <h4>推荐设备组合</h4>
             <div class="equipment">
-              {s.products.map((id) => (
-                <a href={productPath(id)}>
-                  <img
-                    src={'/p' + id + '.webp'}
-                    alt=""
-                    width="70"
-                    height="70"
-                    loading="lazy"
-                  />
-                  {products.find((p) => p.id === id)?.name}
-                </a>
-              ))}
+              {s.products.map((id) => {
+                const prod = products.find((p) => p.id === id)!;
+                return (
+                  <a href={productPath(id)}>
+                    <img
+                      src={productImage(prod)}
+                      alt=""
+                      width="70"
+                      height="70"
+                      loading="lazy"
+                    />
+                    {prod.name}
+                  </a>
+                );
+              })}
             </div>
             <div class="scene-actions">
               <a class="btn" href={solutionPath(s.id)}>

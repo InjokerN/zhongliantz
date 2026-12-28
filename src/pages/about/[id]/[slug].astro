@@ -1,0 +1,332 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import HomeInquiry from '../../../components/HomeInquiry.astro';
+import {
+  articles,
+  type CompanyArticle,
+} from '../../../data/articles';
+import {
+  brand,
+  companyDetailPath,
+  productFirms,
+  products,
+  type Product,
+} from '../../../data/site';
+import ArrowLeft from 'lucide-astro/ArrowLeft';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import ChevronRight from 'lucide-astro/ChevronRight';
+import Clock from 'lucide-astro/Clock';
+import Info from 'lucide-astro/Info';
+
+export function getStaticPaths() {
+  return articles.map((article) => {
+    const company = productFirms.find((c) => c.id === article.companyId);
+    if (!company) {
+      throw new Error(`未找到文章归属企业：${article.companyId}`);
+    }
+    return {
+      params: { id: company.id, slug: article.slug },
+      props: { article, companyName: company.name, companyPath: companyDetailPath(company) },
+    };
+  });
+}
+
+interface Props {
+  article: CompanyArticle;
+  companyName: string;
+  companyPath: string;
+}
+
+const { article, companyName, companyPath } = Astro.props;
+const relatedProducts = article.relatedProductIds
+  .map((id) => products.find((p) => p.id === id))
+  .filter((p): p is Product => Boolean(p));
+
+const contactItem = `${companyName}水箱选型咨询：${article.title}`;
+const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=${encodeURIComponent(contactItem)}`;
+---
+
+<BaseLayout
+  page="about"
+  title={`${article.title} | ${companyName} | ${brand.name}`}
+  description={article.summary}
+>
+  <section class="article-hero">
+    <div class="wrap narrow">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <ChevronRight size={14} aria-hidden="true" />
+        <a href="/about/">关于我们</a>
+        <ChevronRight size={14} aria-hidden="true" />
+        <a href={companyPath}>{companyName}</a>
+        <ChevronRight size={14} aria-hidden="true" />
+        <span aria-current="page">技术专栏</span>
+      </nav>
+
+      <div class="article-meta">
+        <span class="cat-pill">{article.category}</span>
+        <span class="meta-item">发布口径：{article.publishedAt}</span>
+        <span class="meta-item">
+          <Clock size={14} aria-hidden="true" />
+          阅读时长：{article.readingTime}
+        </span>
+      </div>
+
+      <h1>{article.title}</h1>
+      <p class="article-lead">{article.summary}</p>
+    </div>
+  </section>
+
+  <section class="section article-main">
+    <div class="wrap narrow">
+      <figure class="cover-frame">
+        <img
+          src={article.cover}
+          alt={article.title}
+          width="1200"
+          height="800"
+        />
+      </figure>
+
+      <div class="prose">
+        {article.sections.map((section) => (
+          <section class="prose-section">
+            <h2>{section.heading}</h2>
+            {section.paragraphs.map((para) => (
+              <p>{para}</p>
+            ))}
+            {section.bullets && section.bullets.length > 0 && (
+              <ul>
+                {section.bullets.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+
+      <aside class="notice-card" role="note">
+        <Info size={18} aria-hidden="true" />
+        <div>
+          <strong>说明提示</strong>
+          <p>{article.notice}</p>
+        </div>
+      </aside>
+
+      <div class="article-actions">
+        <a class="btn outline" href={`${companyPath}#articles`}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          返回{companyName}
+        </a>
+        <a
+          class="btn"
+          href={contactHref}
+          data-open-contact
+          data-topic="产品选型"
+          data-item={contactItem}
+        >
+          预约水箱选型 <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {relatedProducts.length > 0 && (
+    <section class="soft section">
+      <div class="wrap">
+        <div class="related-head">
+          <h2>关联水箱产品推荐</h2>
+          <p>结合本文技术要点，快速了解{companyName}对应储水与缓冲容器产品。</p>
+        </div>
+        <div class="product-grid">
+          {relatedProducts.map((product) => (
+            <ProductCard product={product} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <HomeInquiry />
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 900px;
+  }
+  .article-hero {
+    background: linear-gradient(135deg, #f3f8fc 0%, #eaf3fa 100%);
+    border-bottom: 1px solid var(--line);
+    padding: clamp(28px, 3vw, 44px) 0 clamp(30px, 3.4vw, 48px);
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--gray);
+    margin-bottom: 20px;
+  }
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+  .crumbs span {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    margin-bottom: 14px;
+  }
+  .cat-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+  }
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13.5px;
+    color: var(--gray);
+  }
+  .article-hero h1 {
+    font-size: clamp(28px, 3vw, 42px);
+    line-height: 1.24;
+    color: var(--ink);
+  }
+  .article-lead {
+    margin-top: 14px;
+    font-size: clamp(15px, 1.15vw, 17px);
+    line-height: 1.8;
+    color: #3f4a57;
+  }
+  .article-main {
+    padding-top: clamp(32px, 3.5vw, 52px);
+  }
+  .cover-frame {
+    margin: 0 0 clamp(28px, 3vw, 42px);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--soft);
+  }
+  .cover-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  .prose {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(24px, 2.8vw, 36px);
+  }
+  .prose-section h2 {
+    font-size: clamp(20px, 1.8vw, 25px);
+    line-height: 1.35;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .prose-section p {
+    font-size: 15.5px;
+    line-height: 1.9;
+    color: #2f3944;
+    margin-bottom: 12px;
+  }
+  .prose-section p:last-child {
+    margin-bottom: 0;
+  }
+  .prose-section ul {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 10px;
+  }
+  .prose-section li {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #2f3944;
+  }
+  .notice-card {
+    margin-top: clamp(28px, 3vw, 40px);
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: var(--soft);
+    border: 1px solid var(--accent-border);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .notice-card :global(svg) {
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .notice-card strong {
+    display: block;
+    font-size: 14px;
+    color: var(--accent-dark);
+    margin-bottom: 4px;
+  }
+  .notice-card p {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #3f4a57;
+  }
+  .article-actions {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .related-head {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .related-head h2 {
+    font-size: clamp(22px, 2vw, 30px);
+    color: var(--ink);
+  }
+  .related-head p {
+    font-size: 14.5px;
+    color: var(--gray);
+  }
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  @media (max-width: 1080px) {
+    .product-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .product-grid {
+      grid-template-columns: 1fr;
+    }
+    .article-actions .btn {
+      width: 100%;
+    }
+  }
+</style>

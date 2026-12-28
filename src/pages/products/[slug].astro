@@ -7,6 +7,7 @@ import {
   categoryPath,
   products,
   productCompanies,
+  productImage,
   scenes,
   type Product,
 } from '../../data/site';
@@ -34,7 +35,11 @@ const applications = scenes.filter((s) => s.products.includes(p.id));
 const related = products
   .filter((other) => other.type === p.type && other.id !== p.id)
   .slice(0, 3);
-const image = '/p' + p.id + '.webp';
+const image = productImage(p);
+const hasGallery = Boolean(p.gallery && p.gallery.length > 1);
+const initialSlide = hasGallery ? p.gallery![0] : { src: image, caption: p.name + '示意图' };
+const isCustomPhoto = (src: string) => src.startsWith('/yitong/');
+const isCutaway = (src: string) => src.includes('modular-cutaway');
 const item = p.name + '（' + p.model + '）';
 const categoryURL = categoryPath(p.type);
 const queryURL = '/contact/?topic=产品选型&item=' + encodeURIComponent(item);
@@ -65,16 +70,69 @@ const info = [
       <span aria-current="page">{p.name}</span>
     </nav>
     <section class="overview">
-      <div class:list={['display', { photographic: series.photographic }]}>
-        <img
-          src={image}
-          width="418"
-          height="418"
-          alt={p.name + '示意图'}
-          fetchpriority="high"
-        />
-        {p.status === 'sample' && <small>示例产品</small>}
-      </div>
+      {hasGallery ? (
+        <div class="gallery-wrap">
+          <figure
+            class:list={[
+              'display',
+              'gallery-stage',
+              {
+                photographic: series.photographic,
+                'real-photo': isCustomPhoto(initialSlide.src),
+                cutaway: isCutaway(initialSlide.src),
+              },
+            ]}
+          >
+            <img
+              id="product-gallery-main"
+              src={initialSlide.src}
+              width="764"
+              height="508"
+              alt={initialSlide.caption}
+              fetchpriority="high"
+            />
+            {p.status === 'sample' && <small>示例产品</small>}
+            <figcaption id="product-gallery-caption">{initialSlide.caption}</figcaption>
+          </figure>
+          <div class="gallery-thumbs" role="group" aria-label="产品多图切换">
+            {p.gallery!.map((slide, idx) => (
+              <button
+                type="button"
+                class:list={['gallery-thumb', { cutaway: isCutaway(slide.src) }]}
+                data-product-thumb
+                data-src={slide.src}
+                data-caption={slide.caption}
+                data-real={isCustomPhoto(slide.src) ? '1' : '0'}
+                data-cutaway={isCutaway(slide.src) ? '1' : '0'}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                aria-label={'查看：' + slide.caption}
+              >
+                <img src={slide.src} width="120" height="80" alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div
+          class:list={[
+            'display',
+            {
+              photographic: series.photographic,
+              'real-photo': isCustomPhoto(image),
+              cutaway: isCutaway(image),
+            },
+          ]}
+        >
+          <img
+            src={image}
+            width="418"
+            height="418"
+            alt={p.name + '示意图'}
+            fetchpriority="high"
+          />
+          {p.status === 'sample' && <small>示例产品</small>}
+        </div>
+      )}
       <div class="summary">
         <h1>{p.name}</h1>
         <div class="model">
@@ -124,6 +182,52 @@ const info = [
         </div>
       </div>
     </section>
+    {p.variants && p.variants.length > 0 && (
+      <section class="variants" id="variants">
+        <div class="row variants-head">
+          <h2>可选规格</h2>
+          <p class="variants-tip">支持按工况与现场尺寸定制，点击按钮即可携带对应型号发起咨询。</p>
+        </div>
+        <div class="variants-list">
+          {p.variants.map((v) => {
+            const vItem = `${p.name}（${v.model} ${v.name}）`;
+            return (
+              <article class="variant-card">
+                <div class="variant-main">
+                  <div class="variant-top">
+                    <span class="variant-model">{v.model}</span>
+                    <h3>{v.name}</h3>
+                  </div>
+                  <dl class="variant-meta">
+                    <div>
+                      <dt>参考容积</dt>
+                      <dd>{v.capacity}</dd>
+                    </div>
+                    <div>
+                      <dt>核心配置</dt>
+                      <dd>{v.spec}</dd>
+                    </div>
+                    <div>
+                      <dt>适用场景</dt>
+                      <dd>{v.scene}</dd>
+                    </div>
+                  </dl>
+                </div>
+                <a
+                  class="btn outline variant-cta"
+                  href={'/contact/?topic=产品选型&item=' + encodeURIComponent(vItem)}
+                  data-open-contact
+                  data-topic="产品选型"
+                  data-item={vItem}
+                >
+                  选型咨询 <ArrowUpRight size={15} />
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    )}
     <section class="specifications" id="specs">
       <div>
         <h2>产品参数</h2>
@@ -228,6 +332,28 @@ const info = [
     'header [data-open-contact],.overview [data-open-contact],.specifications [data-open-contact]',
   ))
     setInquiry(link, product);
+  const mainImg = detail.querySelector<HTMLImageElement>('#product-gallery-main');
+  const mainCap = detail.querySelector<HTMLElement>('#product-gallery-caption');
+  const mainStage = detail.querySelector<HTMLElement>('.gallery-stage');
+  const thumbs = Array.from(
+    detail.querySelectorAll<HTMLButtonElement>('[data-product-thumb]'),
+  );
+  if (mainImg && mainCap && mainStage && thumbs.length > 0) {
+    for (const btn of thumbs) {
+      btn.addEventListener('click', () => {
+        const src = btn.dataset.src || '';
+        const caption = btn.dataset.caption || '';
+        mainImg.src = src;
+        mainImg.alt = caption;
+        mainCap.textContent = caption;
+        mainStage.classList.toggle('real-photo', btn.dataset.real === '1');
+        mainStage.classList.toggle('cutaway', btn.dataset.cutaway === '1');
+        for (const other of thumbs) {
+          other.setAttribute('aria-pressed', String(other === btn));
+        }
+      });
+    }
+  }
   const backLink = detail.querySelector<HTMLAnchorElement>('.back');
   if (backLink) {
     const returnParams = new URLSearchParams(context);
@@ -296,6 +422,167 @@ const info = [
   .photographic img {
     width: min(72%, 418px);
     border-radius: 10px;
+  }
+  .display.real-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: normal;
+  }
+  .display.cutaway {
+    background: #ffffff;
+    border: 1px solid var(--line);
+  }
+  .display.cutaway img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: normal;
+    padding: 12px 12px 44px;
+  }
+  .gallery-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .gallery-stage {
+    overflow: hidden;
+    margin: 0;
+    min-height: 0;
+    aspect-ratio: 3 / 2;
+  }
+  .gallery-stage figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 10px 16px;
+    background: linear-gradient(transparent, rgba(16, 28, 42, 0.72));
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .gallery-stage.cutaway figcaption {
+    background: rgba(244, 247, 250, 0.94);
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+  }
+  .gallery-thumbs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .gallery-thumb {
+    flex: 0 0 88px;
+    height: 62px;
+    padding: 0;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f5f7f9;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .gallery-thumb:hover {
+    border-color: var(--accent-border);
+  }
+  .gallery-thumb[aria-pressed='true'] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(24, 90, 188, 0.14);
+  }
+  .gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .gallery-thumb.cutaway img {
+    object-fit: contain;
+    background: #fff;
+  }
+  .variants {
+    border-top: 1px solid var(--line);
+    padding: var(--pad) 0;
+  }
+  .variants-head {
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .variants-head h2 {
+    font-size: clamp(24px, 2.2vw, 32px);
+  }
+  .variants-tip {
+    color: var(--gray);
+    font-size: 14px;
+  }
+  .variants-list {
+    display: grid;
+    gap: 14px;
+  }
+  .variant-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 24px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .variant-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 8px 24px rgba(24, 42, 66, 0.06);
+  }
+  .variant-main {
+    min-width: 0;
+    flex: 1;
+  }
+  .variant-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .variant-model {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(24, 90, 188, 0.08);
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+  .variant-top h3 {
+    font-size: 17px;
+    margin: 0;
+  }
+  .variant-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 24px;
+    margin: 0;
+  }
+  .variant-meta dt {
+    font-size: 12px;
+    color: var(--gray);
+  }
+  .variant-meta dd {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-top: 3px;
+  }
+  .variant-cta {
+    flex-shrink: 0;
+    white-space: nowrap;
+    height: 42px;
+    padding: 0 18px;
+    font-size: 14px;
   }
   .display small {
     position: absolute;
@@ -502,6 +789,19 @@ const info = [
       max-height: clamp(152px, 46vw, 240px);
       width: auto;
       object-fit: contain;
+    }
+    .variant-card {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 18px;
+    }
+    .variant-meta {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .variant-cta {
+      width: 100%;
+      justify-content: center;
     }
     .display small {
       top: 12px;

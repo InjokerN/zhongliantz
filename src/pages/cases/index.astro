@@ -4,6 +4,7 @@ import Title from '../../components/Title.astro';
 import HomeInquiry from '../../components/HomeInquiry.astro';
 import { categories } from '../../data/site';
 import {
+  caseImage,
   caseIndustries,
   cases,
   featuredCases,
@@ -21,7 +22,7 @@ import Search from 'lucide-astro/Search';
 import X from 'lucide-astro/X';
 
 const heroStats = [
-  { value: '7', unit: '个', label: '公开标杆案例' },
+  { value: String(cases.length), unit: '个', label: '公开标杆案例' },
   { value: '4', unit: '大', label: '典型应用场景' },
   { value: '5', unit: '企', label: '源头设备协同' },
   { value: '10+', unit: '', label: '重点服务区域' },
@@ -102,7 +103,7 @@ const usedCategories = categories.filter((cat) =>
         <article class="hero-case" data-enter>
           <div class="hero-media">
             <img
-              src={'/' + heroCase.image + '.webp'}
+              src={caseImage(heroCase)}
               width="764"
               height="508"
               alt={heroCase.name}
@@ -167,7 +168,7 @@ const usedCategories = categories.filter((cat) =>
           <article class="featured-card" data-enter>
             <div class="featured-media">
               <img
-                src={'/' + c.image + '.webp'}
+                src={caseImage(c)}
                 width="764"
                 height="508"
                 alt={c.name}
@@ -341,7 +342,7 @@ const usedCategories = categories.filter((cat) =>
               <a class="case-card-link" href={c.href} data-case-link>
                 <div class="card-media">
                   <img
-                    src={'/' + c.image + '.webp'}
+                    src={caseImage(c)}
                     width="764"
                     height="508"
                     alt={c.name}

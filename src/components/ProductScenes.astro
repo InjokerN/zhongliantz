@@ -1,5 +1,5 @@
 ---
-import { scenes, products, productPath, solutionPath } from '../data/site';
+import { scenes, products, productImage, productPath, solutionPath } from '../data/site';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import Title from './Title.astro';
 ---
@@ -54,7 +54,7 @@ import Title from './Title.astro';
                   data-scene-product={p.id}
                 >
                   <img
-                    src={'/p' + p.id + '.webp'}
+                    src={productImage(p)}
                     width="70"
                     height="70"
                     loading="lazy"

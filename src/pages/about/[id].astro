@@ -16,6 +16,7 @@ import {
   type Company,
 } from '../../data/site';
 import { casesForCompany, industryName } from '../../data/cases';
+import { articlesForCompany } from '../../data/articles';
 import ArrowLeft from 'lucide-astro/ArrowLeft';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
@@ -59,6 +60,7 @@ const peerRoleNames = [
 ].join('、');
 
 const relatedCases = casesForCompany(company, 3);
+const companyArticles = articlesForCompany(company.id);
 const contactItem = `${company.name}业务咨询`;
 const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=${encodeURIComponent(contactItem)}`;
 ---
@@ -132,7 +134,11 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
           </div>
           <div class="meta-row">
             <span class="meta-label">目录展示</span>
-            <strong class="meta-value">{items.length} 款示例产品</strong>
+            <strong class="meta-value">
+              {company.hideSampleNotice
+                ? `${items.length} 款主力产品`
+                : `${items.length} 款示例产品`}
+            </strong>
           </div>
           <div class="meta-row meta-focus">
             <span class="meta-label">对接与选型重点</span>
@@ -304,11 +310,155 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
         </div>
       )}
 
-      <p class="catalog-note">
-        以上产品、型号与参数均为示例展示，正式选型与供货配置请以项目核算及正式资料为准。
-      </p>
+      {!company.hideSampleNotice && (
+        <p class="catalog-note">
+          以上产品、型号与参数均为示例展示，正式选型与供货配置请以项目核算及正式资料为准。
+        </p>
+      )}
     </div>
   </section>
+
+  {company.workshopGallery && company.workshopGallery.length > 0 && (
+    <section class="section" id="workshop">
+      <div class="wrap">
+        <div class="plain-section-head">
+          <h2>制造车间与工艺实景</h2>
+          <p class="plain-section-desc">
+            从 SUS304 不锈钢板材加工、罐体成型吊装到现场全焊接拼装，严格把控关键制造工序。
+          </p>
+        </div>
+        <div class="workshop-grid">
+          {company.workshopGallery.map((shot) => (
+            <article class="workshop-card" data-enter>
+              <div class="workshop-media">
+                <img
+                  src={shot.src}
+                  alt={shot.title}
+                  width="960"
+                  height="640"
+                  loading="lazy"
+                />
+              </div>
+              <div class="workshop-body">
+                <h3>{shot.title}</h3>
+                <p>{shot.caption}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {company.deliveredCases && company.deliveredCases.length > 0 && (
+    <section class="soft section" id="delivered-cases">
+      <div class="wrap">
+        <div class="plain-section-head has-link">
+          <div>
+            <h2>真实交付工程实景</h2>
+            <p class="plain-section-desc">
+              覆盖商业综合体、院校宿舍与酒店民宿等代表性供水与集中热水储水交付现场。
+            </p>
+          </div>
+          <a class="link" href="/cases/">
+            查看集团全部案例 <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+
+        <article class="delivered-feature" data-enter>
+          <div class="delivered-feature-media">
+            <img
+              src={company.deliveredCases[0].image}
+              alt={company.deliveredCases[0].title}
+              width="1200"
+              height="800"
+              loading="lazy"
+            />
+          </div>
+          <div class="delivered-feature-body">
+            <div class="delivered-pills">
+              <span class="delivered-pill">{company.deliveredCases[0].region}</span>
+              <span class="delivered-pill is-soft">{company.deliveredCases[0].scene}</span>
+            </div>
+            <h3>{company.deliveredCases[0].title}</h3>
+            <p class="delivered-scope">{company.deliveredCases[0].scope}</p>
+            {company.deliveredCases[0].note && (
+              <p class="delivered-note">{company.deliveredCases[0].note}</p>
+            )}
+          </div>
+        </article>
+
+        {company.deliveredCases.length > 1 && (
+          <div class="delivered-grid">
+            {company.deliveredCases.slice(1).map((dc) => (
+              <article class="delivered-card" data-enter>
+                <div class="delivered-media">
+                  <img
+                    src={dc.image}
+                    alt={dc.title}
+                    width="800"
+                    height="560"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="delivered-body">
+                  <div class="delivered-pills">
+                    <span class="delivered-pill">{dc.region}</span>
+                    <span class="delivered-pill is-soft">{dc.scene}</span>
+                  </div>
+                  <h3>{dc.title}</h3>
+                  <p class="delivered-scope">{dc.scope}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {companyArticles.length > 0 && (
+    <section class="section" id="articles">
+      <div class="wrap">
+        <div class="plain-section-head">
+          <h2>技术专栏 · 选型与维保指南</h2>
+          <p class="plain-section-desc">
+            汇总不锈钢水箱材质解析、工程选购要点与日常清洗保养规范，供设计、采购与运维参考。
+          </p>
+        </div>
+        <div class="article-grid">
+          {companyArticles.map((article) => (
+            <a
+              class="article-card"
+              href={`/about/${company.id}/${article.slug}/`}
+              data-enter
+            >
+              <div class="article-media">
+                <img
+                  src={article.cover}
+                  alt={article.title}
+                  width="800"
+                  height="500"
+                  loading="lazy"
+                />
+                <span class="article-cat">{article.category}</span>
+              </div>
+              <div class="article-body">
+                <h3>{article.title}</h3>
+                <p class="article-summary">{article.summary}</p>
+                <div class="article-foot">
+                  <span class="article-time">{article.readingTime}</span>
+                  <span class="article-cta">
+                    阅读全文 <ArrowRight size={15} aria-hidden="true" />
+                  </span>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   <!-- M4: 跨企协同、双水泵平权提示与关联工程案例区 -->
   <section class="section" id="cases">
@@ -1029,9 +1179,305 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
     color: var(--accent);
   }
 
+  /* 新增条件渲染板块：无英文 eyebrow、无编号 */
+  .plain-section-head {
+    margin-bottom: clamp(22px, 2.5vw, 34px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .plain-section-head.has-link {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+  .plain-section-head h2 {
+    font-size: clamp(24px, 2.3vw, 34px);
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .plain-section-desc {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--gray);
+    max-width: 58ch;
+  }
+
+  /* 制造车间与工艺实景 */
+  .workshop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .workshop-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition:
+      border-color 0.24s,
+      box-shadow 0.24s;
+  }
+  .workshop-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 12px 28px rgba(17, 35, 54, 0.08);
+  }
+  .workshop-media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .workshop-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+  }
+  .workshop-card:hover .workshop-media img {
+    transform: scale(1.045);
+  }
+  .workshop-body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .workshop-body h3 {
+    font-size: 17px;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .workshop-body p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--gray);
+  }
+
+  /* 真实交付工程实景 */
+  .delivered-feature {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+    margin-bottom: var(--gap);
+  }
+  .delivered-feature-media {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .delivered-feature-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+  }
+  .delivered-feature:hover .delivered-feature-media img {
+    transform: scale(1.03);
+  }
+  .delivered-feature-body {
+    padding: clamp(22px, 2.8vw, 38px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .delivered-feature-body h3 {
+    font-size: clamp(21px, 1.9vw, 28px);
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .delivered-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .delivered-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+  }
+  .delivered-pill.is-soft {
+    color: #3f4a57;
+    background: var(--soft);
+    border-color: var(--line);
+  }
+  .delivered-scope {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: #3f4a57;
+  }
+  .delivered-note {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--gray);
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .delivered-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .delivered-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition:
+      border-color 0.24s,
+      box-shadow 0.24s;
+  }
+  .delivered-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 10px 24px rgba(17, 35, 54, 0.06);
+  }
+  .delivered-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .delivered-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .delivered-card:hover .delivered-media img {
+    transform: scale(1.04);
+  }
+  .delivered-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .delivered-body h3 {
+    font-size: 16px;
+    color: var(--ink);
+    line-height: 1.38;
+  }
+  .delivered-body .delivered-scope {
+    font-size: 13.5px;
+    color: var(--gray);
+  }
+
+  /* 技术专栏 */
+  .article-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .article-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition:
+      border-color 0.24s,
+      box-shadow 0.24s;
+  }
+  .article-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 12px 26px rgba(17, 35, 54, 0.08);
+  }
+  .article-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .article-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .article-card:hover .article-media img {
+    transform: scale(1.04);
+  }
+  .article-cat {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(17, 35, 54, 0.82);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .article-body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .article-body h3 {
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .article-summary {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--gray);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .article-foot {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .article-time {
+    font-size: 12.5px;
+    color: var(--gray);
+  }
+  .article-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
   @media (max-width: 1080px) {
     .sector-grid,
-    .product-grid {
+    .product-grid,
+    .delivered-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .workshop-grid,
+    .article-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
@@ -1039,14 +1485,18 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
     .head-grid,
     .profile-split,
     .overview-card,
-    .related-grid {
+    .related-grid,
+    .delivered-feature {
       grid-template-columns: 1fr;
     }
   }
   @media (max-width: 640px) {
     .sector-grid,
     .product-grid,
-    .companion-links {
+    .companion-links,
+    .workshop-grid,
+    .delivered-grid,
+    .article-grid {
       grid-template-columns: 1fr;
     }
     .hero-actions .btn {

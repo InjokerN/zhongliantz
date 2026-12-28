@@ -269,7 +269,110 @@ export const cases: CaseStudy[] = [
     ],
     status: 'sample',
   },
+  {
+    slug: 'hunan-aviation-college-hot-water',
+    name: '航空学院屋顶集中热水系统',
+    href: '/cases/detail/',
+    featured: false,
+    industry: 'school',
+    scene: 'factory',
+    tag: '屋顶集中热水 · 真实交付',
+    image: '/yitong/case-aviation.webp',
+    region: '华中 · 湖南',
+    year: 2025,
+    scale: '院校宿舍楼屋顶 · 集中热水储水阵列',
+    scope: '屋顶组合式保温水箱阵列与集中热水配套',
+    equipment: '组合式不锈钢水箱、商用热水机组、卧式离心泵',
+    productIds: [6, 7, 2],
+    categoryIds: ['tank', 'heat', 'pump'],
+    challenge:
+      '院校学生宿舍晚间集中洗浴峰值高，屋顶安装空间紧凑且需兼顾冬季保温与长期耐腐蚀运行。',
+    detail:
+      '采用 SUS304 食品级组合式不锈钢水箱现场全焊接拼装，配合 40–50mm 保温层与商用热泵机组实现分时段蓄热与稳定供水。',
+    highlights: [
+      '现场模块化全焊接拼装，灵活适配教学宿舍屋顶结构尺寸',
+      '标配厚层保温结构，降低夜间蓄热损耗保障高峰洗浴水温',
+      '水箱与热泵、循环泵组管路协同布置，便于校园后勤统一维保',
+    ],
+    result: '顺利交付投入使用，满足院校宿舍日常集中热水供应需求。',
+    metrics: [
+      ['项目地区', '湖南 · 长沙'],
+      ['核心容器', '组合式保温水箱'],
+      ['交付状态', '已交付运行'],
+    ],
+    status: 'published',
+  },
+  {
+    slug: 'xiangtan-tech-college-tank-piping',
+    name: '湘潭技术学院水箱与泵组管路项目',
+    href: '/cases/detail/',
+    featured: false,
+    industry: 'school',
+    scene: 'factory',
+    tag: '院校水箱管路 · 真实交付',
+    image: '/yitong/case-xiangtan.webp',
+    region: '华中 · 湖南',
+    year: 2025,
+    scale: '学生宿舍集中热水 · 水箱与泵组管路联动',
+    scope: '组合式不锈钢水箱、泵组及标准管路配套交付',
+    equipment: '组合式不锈钢水箱、卧式离心泵、商用热水机组',
+    productIds: [6, 2, 7],
+    categoryIds: ['tank', 'pump', 'heat'],
+    challenge:
+      '多栋宿舍楼用水距离不一，需要统筹水箱储水容积、泵组循环动力与屋面管路保温防冻布局。',
+    detail:
+      '围绕宿舍高峰用水特征配置组合式不锈钢水箱及规范化泵组管路系统，统一接口标准并预留日常检修通道。',
+    highlights: [
+      '水箱与循环泵组紧凑成套布置，有效利用有限屋面设备区域',
+      '规范化不锈钢管路与保温防护，提升长期运行稳定性与耐久性',
+      '结合热源补热节奏优化液位与循环联动，保障远端用水响应',
+    ],
+    result: '完成整套水箱与泵组管路安装验收，系统运行稳定。',
+    metrics: [
+      ['项目地区', '湖南 · 湘潭'],
+      ['交付内容', '水箱 + 泵组管路'],
+      ['交付状态', '已交付运行'],
+    ],
+    status: 'published',
+  },
+  {
+    slug: 'changsha-boutique-hotel-cylindrical-tanks',
+    name: '长沙高档民宿酒店双圆水箱项目',
+    href: '/cases/detail/',
+    featured: false,
+    industry: 'hotel',
+    scene: 'hotel',
+    tag: '双圆保温水箱 · 真实交付',
+    image: '/yitong/case-changsha-hotel.webp',
+    region: '华中 · 湖南',
+    year: 2025,
+    scale: '精品民宿酒店 · 双台立式圆形不锈钢水箱',
+    scope: '双台立式圆形法兰保温水箱集中热水储水配套',
+    equipment: '圆形法兰不锈钢水箱、不锈钢保温水箱',
+    productIds: [18, 3],
+    categoryIds: ['tank'],
+    challenge:
+      '精品民宿酒店对热水连续性与水质卫生要求较高，且设备区占地受限，需兼顾整洁美观与便捷检修。',
+    detail:
+      '选用双台立式圆形法兰不锈钢水箱并联运行，采用 SUS304 食品级板材与规范保温护层，兼顾卫生品质与高峰蓄热冗余。',
+    highlights: [
+      '双圆水箱并联互为缓冲，提升旺季入住高峰期供水可靠性',
+      '标准法兰接口密封严密，检修清洗方便快捷',
+      '外观整洁利落，与高档民宿酒店设备环境协调匹配',
+    ],
+    result: '顺利交付并稳定运行，满足客房全天候品质热水需求。',
+    metrics: [
+      ['项目地区', '湖南 · 长沙'],
+      ['容器配置', '双台圆形法兰水箱'],
+      ['交付状态', '已交付运行'],
+    ],
+    status: 'published',
+  },
 ];
+
+export function caseImage(c: CaseStudy): string {
+  return c.image.startsWith('/') ? c.image : '/' + c.image + '.webp';
+}
 
 export function featuredCases(): CaseStudy[] {
   return cases.filter((c) => c.featured);

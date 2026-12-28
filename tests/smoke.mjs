@@ -337,7 +337,7 @@ try {
       ['水泵系列', '卧式离心泵', '立式多级泵', '热水循环泵'],
     );
     await select('#search input').fill('不锈钢水箱');
-    assert.equal(await select('.results a[data-name]:visible').count(), 2);
+    assert.equal(await select('.results a[data-name]:visible').count(), 5);
     await select('#search input').fill('xyz123');
     await select('.results p').waitFor();
     await select('#search button').click();
@@ -387,7 +387,7 @@ try {
     assert.equal(await select('#p3').isVisible(), true);
     assert.match(
       (await select('.result-count').textContent()) || '',
-      /共 3 款/,
+      /共 6 款/,
     );
     await page.goBack();
     await page.waitForURL('**/products/series/pump/');
@@ -1071,10 +1071,10 @@ try {
         .count(),
       3,
     );
-    assert.equal(await select('#case-directory .case-card:visible').count(), 4);
+    assert.equal(await select('#case-directory .case-card:visible').count(), 7);
     await select('button[data-industry="hotel"]').click();
     assert.equal(await select('#featured-cases').isVisible(), false);
-    assert.equal(await select('#case-directory .case-card:visible').count(), 1);
+    assert.equal(await select('#case-directory .case-card:visible').count(), 2);
     assert.match(
       (await select('#case-directory .case-card:visible').first().innerText()) ||
         '',
@@ -1082,14 +1082,14 @@ try {
     );
     await select('#case-directory .reset').click();
     assert.equal(await select('#featured-cases').isVisible(), true);
-    assert.equal(await select('#case-directory .case-card:visible').count(), 4);
+    assert.equal(await select('#case-directory .case-card:visible').count(), 7);
     await select('#case-search input').fill('光伏');
     await select('#case-search button[type=submit]').click();
     assert.equal(await select('#featured-cases').isVisible(), false);
     assert.equal(await select('#case-directory .case-card:visible').count(), 1);
     await select('#case-directory .reset').click();
     assert.equal(await select('#featured-cases').isVisible(), true);
-    assert.equal(await select('#case-directory .case-card:visible').count(), 4);
+    assert.equal(await select('#case-directory .case-card:visible').count(), 7);
     await select('#case-directory .case-card:visible .case-card-link')
       .first()
       .click();
@@ -1107,6 +1107,31 @@ try {
     );
     await page.keyboard.press('Escape');
     assert.equal(await select('#contact-modal[open]').count(), 0);
+    await page.goto('/about/yitong/');
+    assert.equal(await select('#workshop img').count(), 3);
+    assert.equal(await select('#delivered-cases img').count(), 5);
+    assert.equal(await select('#articles a').count(), 3);
+    assert.doesNotMatch(await select('main').innerText(), /示例资料/);
+    await select('#articles a').first().click();
+    await page.waitForURL('**/about/yitong/stainless-tank-advantages-types/');
+    assert.equal(await select('h1').count(), 1);
+    const articleCoverLoaded = await select('article img, main img').first().evaluate(
+      (img) => img.complete && img.naturalWidth > 0,
+    );
+    assert.equal(articleCoverLoaded, true);
+    await page.goto('/products/modular-water-tank/');
+    const productThumbCount = await select('[data-product-thumb]').count();
+    assert.ok(productThumbCount >= 4, `expected >= 4 product thumbs, got ${productThumbCount}`);
+    const beforeProdSrc = await select('#product-gallery-main').getAttribute('src');
+    await select('[data-product-thumb]').nth(1).click();
+    const afterProdSrc = await select('#product-gallery-main').getAttribute('src');
+    assert.notEqual(afterProdSrc, beforeProdSrc);
+    assert.equal(await select('#variants').count(), 1);
+    await page.goto('/products/horizontal-water-tank/');
+    const horizontalImgLoaded = await select('.display img').first().evaluate(
+      (img) => img.complete && img.naturalWidth > 0,
+    );
+    assert.equal(horizontalImgLoaded, true);
     console.log('flows checked', width);
   }
   const fallback = await browser.newPage({
@@ -1132,6 +1157,8 @@ try {
   await fallback.goto('/products/');
   assert.equal(await fallback.locator('[data-series-section]:visible').count(), 6);
   assert.equal(await fallback.locator('.item:visible').count(), 15);
+  await fallback.goto('/products/series/tank/');
+  assert.equal(await fallback.locator('.item:visible').count(), 6);
   await fallback.goto('/products/series/pump/');
   assert.equal(await fallback.locator('.item:visible').count(), 3);
   assert.equal(await fallback.locator('.toolbar').isVisible(), false);
@@ -1159,7 +1186,7 @@ try {
   );
   assert.equal(
     await fallback.locator('#case-directory .case-card:visible').count(),
-    7,
+    10,
   );
   await fallback.goto('/cases/detail/');
   assert.equal(await fallback.locator('#gallery-main').isVisible(), true);

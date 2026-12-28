@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import HomeInquiry from '../../components/HomeInquiry.astro';
 import { categories, products, scenes, solutionPath } from '../../data/site';
-import { cases, industryName } from '../../data/cases';
+import { caseImage, cases, industryName } from '../../data/cases';
 import ArrowLeft from 'lucide-astro/ArrowLeft';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
@@ -59,7 +59,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
   page="cases"
   title="工程案例详情模板 | 行业案例 | 众联投资集团"
   description={c.detail}
-  shareImage={'/' + c.image + '.webp'}
+  shareImage={caseImage(c)}
 >
   <section class="detail-top">
     <div class="wrap">
@@ -265,7 +265,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
           <a class="related-card" href={item.href}>
             <div class="related-media">
               <img
-                src={'/' + item.image + '.webp'}
+                src={caseImage(item)}
                 width="764"
                 height="508"
                 alt={item.name}

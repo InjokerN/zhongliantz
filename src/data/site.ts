@@ -23,6 +23,16 @@ export interface Company {
   highlights: string[];
   serviceFocus: string;
   platformTags?: string[];
+  hideSampleNotice?: boolean;
+  workshopGallery?: { src: string; title: string; caption: string }[];
+  deliveredCases?: {
+    title: string;
+    region: string;
+    scene: string;
+    scope: string;
+    image: string;
+    note?: string;
+  }[];
 }
 
 export const companies: Company[] = [
@@ -53,16 +63,72 @@ export const companies: Company[] = [
     types: ['tank'],
     badge: '水箱制造',
     shortScope: '水箱',
-    tagline: '专注不锈钢保温储水、组合式水箱与系统缓冲容器',
+    tagline: 'SUS304 食品级不锈钢全系储水与缓冲容器制造',
     profile:
-      '壹筒江湖深耕储水与缓冲容器制造领域，产品涵盖立式圆筒不锈钢保温水箱、模块拼装组合式水箱及冷热水系统缓冲水箱，兼顾保温性能、承压结构与现场拼装便利性，适配住宅、酒店与园区项目（示例资料）。',
+      '壹筒江湖专注不锈钢水箱与系统缓冲容器研发制造，严格选用 SUS304 食品级不锈钢板材，具备 0.125m³–5000m³ 组合式方形水箱现场全焊接拼装能力，标准配置 40–50mm 聚氨酯或橡塑保温层。产品覆盖组合式方形水箱、立式圆形保温与法兰水箱、卧式水箱、消防水箱及采暖空调缓冲水箱，服务商业综合体、院校宿舍、酒店民宿与工业园区项目。',
     highlights: [
-      '立式保温水箱适配热泵热水系统，应对酒店及宿舍集中用水高峰',
-      '模块化组合式不锈钢水箱支持现场拼装，灵活适配大容量储水机房',
-      '采暖及空调回路专用缓冲水箱，有效稳定水温并保护主机启停',
+      '选用 SUS304 食品级不锈钢板材，内壁光滑耐腐蚀，保障生活用水与热水储存卫生',
+      '支持 0.125m³–5000m³ 模块化组合式现场全焊接拼装，灵活适配屋顶与复杂机房空间',
+      '标配 40–50mm 聚氨酯发泡或橡塑保温层，兼顾立式圆筒、卧式、消防与缓冲全线容器制造',
     ],
     serviceFocus:
-      '结合用水高峰、安装场地尺寸与基础承重条件，协助规划储水容积与接口布局。',
+      '结合项目用水高峰、安装场地尺寸、基础承重与保温工况，协助规划水箱容积、板厚配置与管路接口布局。',
+    hideSampleNotice: true,
+    workshopGallery: [
+      {
+        src: '/yitong/workshop-tank.webp',
+        title: '大型不锈钢罐体成型与吊装',
+        caption: '标准立式圆筒及大容积罐体在车间完成卷圆成型与安全吊装转运。',
+      },
+      {
+        src: '/yitong/workshop-sheet.webp',
+        title: 'SUS304 不锈钢板材加工工序',
+        caption: '食品级不锈钢板材经过模压冲孔与折边预处理，确保拼装精度与结构强度。',
+      },
+      {
+        src: '/yitong/workshop-welding.webp',
+        title: '大型水箱全焊接制造现场',
+        caption: '模块化水箱采用规范氩弧焊接工艺与内部拉筋加固，保障长期承压密封。',
+      },
+    ],
+    deliveredCases: [
+      {
+        title: '国金中心屋顶水箱供水配套',
+        region: '湖南 · 长沙',
+        scene: '商业综合体',
+        scope: '屋顶大容积不锈钢组合式水箱供水配套工程',
+        image: '/yitong/case-ifs.webp',
+        note: '屋顶不锈钢组合式水箱供水配套（水箱制造交付）',
+      },
+      {
+        title: '航空学院屋顶集中热水系统',
+        region: '湖南 · 长沙',
+        scene: '院校宿舍',
+        scope: '屋顶集中热水储水系统与保温水箱阵列交付',
+        image: '/yitong/case-aviation.webp',
+      },
+      {
+        title: '湘潭技术学院水箱与泵组管路配套',
+        region: '湖南 · 湘潭',
+        scene: '院校宿舍',
+        scope: '学生宿舍热水储水箱及泵组管路联动配套',
+        image: '/yitong/case-xiangtan.webp',
+      },
+      {
+        title: '长沙高档民宿酒店双圆水箱项目',
+        region: '湖南 · 长沙',
+        scene: '酒店民宿',
+        scope: '双台立式圆形不锈钢保温水箱集中供热配套',
+        image: '/yitong/case-changsha-hotel.webp',
+      },
+      {
+        title: '郴州民宿热泵与水箱供水项目',
+        region: '湖南 · 郴州',
+        scene: '酒店民宿',
+        scope: '空气源热泵耦合不锈钢保温水箱热水供水配套',
+        image: '/yitong/case-chenzhou.webp',
+      },
+    ],
   },
   {
     id: 'yibeng',
@@ -357,6 +423,18 @@ export interface Product {
   documents?: { label: string; href: string }[];
   featured?: boolean;
   status: 'sample' | 'published';
+  image?: string;
+  gallery?: { src: string; caption: string }[];
+  variants?: {
+    model: string;
+    name: string;
+    capacity: string;
+    spec: string;
+    scene: string;
+  }[];
+}
+export function productImage(p: Product): string {
+  return p.image ?? '/p' + p.id + '.webp';
 }
 export const products: Product[] = [
   {
@@ -467,7 +545,8 @@ export const products: Product[] = [
     subcategory: 'storage',
     subtype: '保温储水',
     model: 'WT-2000',
-    status: 'sample',
+    status: 'published',
+    image: '/p3.webp',
     specs: [
       ['容积', '2,000 L'],
       ['保温层', '50 mm'],
@@ -475,8 +554,38 @@ export const products: Product[] = [
     ],
     type: 'tank',
     name: '不锈钢保温水箱',
-    description: '储存预先加热的生活热水，配合热泵应对集中用水高峰。',
+    description: '采用 SUS304 食品级不锈钢内胆与 40–50mm 聚氨酯发泡或橡塑保温层，储存预先加热的生活热水，配合热泵应对集中用水高峰。',
     criteria: '有效容积、工作压力、保温要求及进出水口位置',
+    companyIds: ['yitong'],
+    gallery: [
+      { src: '/p3.webp', caption: '立式圆筒保温水箱标准结构图' },
+      { src: '/yitong/cylindrical-flange.webp', caption: '带法兰接口立式圆筒水箱实拍' },
+      { src: '/yitong/cylindrical-manhole.webp', caption: '顶部密封人孔与排气接口细节' },
+      { src: '/yitong/cylindrical-body.webp', caption: 'SUS304 不锈钢罐体焊接与外观细节' },
+    ],
+    variants: [
+      {
+        model: 'WT-2000P',
+        name: '立式聚氨酯发泡保温型',
+        capacity: '2 m³',
+        spec: '50mm 聚氨酯发泡 + 彩钢外护',
+        scene: '酒店与民宿集中热水',
+      },
+      {
+        model: 'WT-5000F',
+        name: '带法兰商用立式圆筒型',
+        capacity: '5 m³',
+        spec: 'SUS304 + 标准法兰接口',
+        scene: '学校与医院热泵储热',
+      },
+      {
+        model: 'WT-10000R',
+        name: '工程大容量橡塑保温型',
+        capacity: '10 m³',
+        spec: '40–50mm 橡塑海绵 + 铝箔外护',
+        scene: '园区与大型集中供热',
+      },
+    ],
   },
   {
     id: 6,
@@ -484,16 +593,190 @@ export const products: Product[] = [
     subcategory: 'modular',
     subtype: '组合式',
     model: 'WT-10000',
-    status: 'sample',
+    status: 'published',
+    image: '/p6.webp',
     specs: [
-      ['容积', '10 m³'],
-      ['材质', '不锈钢'],
-      ['结构', '模块拼装'],
+      ['容积', '0.125–5000 m³'],
+      ['材质', 'SUS304 不锈钢'],
+      ['结构', '模块全焊接拼装'],
     ],
     type: 'tank',
     name: '组合式不锈钢水箱',
-    description: '由模块化板材拼装，适合酒店、园区等大容量储水项目。',
+    description: '由 SUS304 食品级模压板材现场全焊接拼装，支持 0.125–5000 m³ 灵活定制，适合酒店、院校、园区及消防等大容量储水项目。',
     criteria: '储水用途、场地尺寸、基础承重及检修通道',
+    companyIds: ['yitong'],
+    gallery: [
+      { src: '/yitong/modular-cutaway.webp', caption: '组合式不锈钢水箱内部拉筋与结构解剖图' },
+      { src: '/yitong/modular-rooftop.webp', caption: '建筑屋顶大型组合式水箱交付实景' },
+      { src: '/yitong/modular-skeleton.webp', caption: '内部槽钢底座与不锈钢支撑骨架细节' },
+      { src: '/yitong/modular-workshop.webp', caption: '工厂车间模块化板材焊接成型现场' },
+      { src: '/yitong/modular-long.webp', caption: '狭长机房定制型组合式水箱安装实景' },
+      { src: '/p6.webp', caption: '组合式不锈钢水箱标准外观示意' },
+    ],
+    variants: [
+      {
+        model: 'WT-10000L',
+        name: '组合式生活饮用水箱',
+        capacity: '0.125–5000 m³ 定制',
+        spec: 'SUS304 食品级全焊接拼装',
+        scene: '住宅小区、学校与写字楼',
+      },
+      {
+        model: 'WT-20000B',
+        name: '组合式商用保温水箱',
+        capacity: '10–500 m³ 定制',
+        spec: '40–50mm 聚氨酯或橡塑全保温',
+        scene: '酒店、医院与热泵热水站',
+      },
+      {
+        model: 'WT-30000F',
+        name: '组合式专用消防水箱',
+        capacity: '18–1000 m³ 定制',
+        spec: '环氧防腐槽钢底座 + 溢流透气滤网',
+        scene: '建筑屋顶与地下消防储水',
+      },
+    ],
+  },
+  {
+    id: 16,
+    slug: 'horizontal-water-tank',
+    subcategory: 'horizontal',
+    subtype: '卧式储水',
+    model: 'WH-3000',
+    status: 'published',
+    image: '/yitong/horizontal-tank.webp',
+    specs: [
+      ['容积', '2–10 m³'],
+      ['材质', 'SUS304 不锈钢'],
+      ['结构', '卧式加强支架'],
+    ],
+    type: 'tank',
+    name: '卧式不锈钢水箱',
+    description: '卧式筒体搭配加强不锈钢支架，重心低、受压均匀，适合层高受限的机房、车库或室外集中储水与转运场景。',
+    criteria: '有效容积、安装地面承重、接口高度及保温需求',
+    companyIds: ['yitong'],
+    gallery: [
+      { src: '/yitong/horizontal-tank.webp', caption: '卧式不锈钢储水罐与加强支架实拍' },
+      { src: '/yitong/cylindrical-body.webp', caption: 'SUS304 不锈钢罐体表面工艺细节' },
+      { src: '/yitong/cylindrical-manhole.webp', caption: '标准检修人孔与密封结构细节' },
+    ],
+    variants: [
+      {
+        model: 'WH-2000',
+        name: '标准卧式不锈钢储水箱',
+        capacity: '2 m³',
+        spec: 'SUS304 筒体 + 加强不锈钢支架',
+        scene: '小型机房与农饮储水',
+      },
+      {
+        model: 'WH-5000',
+        name: '商用卧式不锈钢储水箱',
+        capacity: '5 m³',
+        spec: 'SUS304 加厚板材 + 多路法兰接口',
+        scene: '宾馆、工厂与清洗储水',
+      },
+      {
+        model: 'WH-10000',
+        name: '工程卧式不锈钢储水罐',
+        capacity: '10 m³',
+        spec: '加强不锈钢支架卧式储水罐',
+        scene: '低层高机房与园区大容量储水',
+      },
+    ],
+  },
+  {
+    id: 17,
+    slug: 'fire-water-tank',
+    subcategory: 'fire',
+    subtype: '消防储水',
+    model: 'WF-36000',
+    status: 'published',
+    image: '/yitong/modular-rooftop.webp',
+    specs: [
+      ['容积', '18–100 m³+'],
+      ['材质', 'SUS304 不锈钢'],
+      ['用途', '高位/地下消防储水'],
+    ],
+    type: 'tank',
+    name: '不锈钢消防水箱',
+    description: '针对建筑屋顶高位消防与地下消防水池工况设计，标配环氧防腐槽钢底座、内部拉筋加固及防虫透气溢流组件。',
+    criteria: '消防储水容积、屋顶荷载、进出水管径及防腐要求',
+    companyIds: ['yitong'],
+    gallery: [
+      { src: '/yitong/modular-rooftop.webp', caption: '屋顶高位不锈钢消防水箱安装实景' },
+      { src: '/yitong/modular-cutaway.webp', caption: '内部拉筋加固与结构解剖图' },
+      { src: '/yitong/modular-skeleton.webp', caption: '环氧防腐槽钢底座与支撑骨架' },
+    ],
+    variants: [
+      {
+        model: 'WF-18000',
+        name: '屋顶高位消防水箱',
+        capacity: '18 m³',
+        spec: 'SUS304 模块拼装 + 溢流透气滤网',
+        scene: '多层商业楼与办公建筑',
+      },
+      {
+        model: 'WF-36000',
+        name: '商建专用消防水箱',
+        capacity: '36 m³',
+        spec: '加厚拉筋结构 + 环氧防腐槽钢底座',
+        scene: '综合体、医院与高层住宅',
+      },
+      {
+        model: 'WF-100000',
+        name: '园区大容量消防水池',
+        capacity: '100 m³+',
+        spec: '现场全焊接拼装 + 定制消防管口',
+        scene: '工业园区与大型物流基地',
+      },
+    ],
+  },
+  {
+    id: 18,
+    slug: 'cylindrical-water-tank',
+    subcategory: 'cylindrical',
+    subtype: '圆形法兰',
+    model: 'WC-5000',
+    status: 'published',
+    image: '/yitong/cylindrical-flange.webp',
+    specs: [
+      ['容积', '2–15 m³'],
+      ['接口', '标准法兰'],
+      ['结构', '立式圆形'],
+    ],
+    type: 'tank',
+    name: '圆形法兰不锈钢水箱',
+    description: '立式圆形筒体配合标准法兰接口，受力均匀、安装便捷、密封可靠，广泛用于生活储水与热泵工程集中配套。',
+    criteria: '有效容积、法兰口径规格、承压条件及摆放空间',
+    companyIds: ['yitong'],
+    gallery: [
+      { src: '/yitong/cylindrical-flange.webp', caption: '立式圆形法兰不锈钢水箱实拍' },
+      { src: '/yitong/cylindrical-manhole.webp', caption: '顶部人孔与排气口细节' },
+      { src: '/yitong/cylindrical-body.webp', caption: 'SUS304 罐体焊缝与表面工艺' },
+    ],
+    variants: [
+      {
+        model: 'WC-2000',
+        name: '生活储水圆形水箱',
+        capacity: '2 m³',
+        spec: 'SUS304 立式圆筒 + 标准接口',
+        scene: '民宿、别墅与小型商用',
+      },
+      {
+        model: 'WC-5000F',
+        name: '带法兰工程圆箱',
+        capacity: '5 m³',
+        spec: 'SUS304 加厚板材 + 标准法兰接口',
+        scene: '酒店、学校与热泵机房',
+      },
+      {
+        model: 'WC-15000F',
+        name: '批量定制大容量圆箱',
+        capacity: '15 m³',
+        spec: '工程定制法兰布局 + 加强底座',
+        scene: '厂房与集中热水站配套',
+      },
+    ],
   },
   {
     id: 9,
@@ -889,9 +1172,12 @@ export const aliases: Record<number, string> = {
   2: '循环泵 离心泵',
   5: '增压泵 加压泵 多级泵',
   8: '回水泵 循环泵',
-  3: '不锈钢水箱 储水箱 热水箱',
-  6: '拼装水箱 储水箱',
+  3: '不锈钢水箱 储水箱 热水箱 壹筒江湖',
+  6: '拼装水箱 储水箱 组合水箱 方形水箱 壹筒江湖',
   9: '缓冲罐',
+  16: '卧式水箱 储水罐 不锈钢水箱 壹筒江湖',
+  17: '消防水箱 高位水箱 消防水池 不锈钢水箱 壹筒江湖',
+  18: '圆形水箱 法兰水箱 圆筒水箱 不锈钢水箱 壹筒江湖',
   10: '电控柜 控制箱 配电柜',
   13: '变频调速',
   11: '光热 真空管',
