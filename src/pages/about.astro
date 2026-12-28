@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageBanner from '../components/PageBanner.astro';
 import Title from '../components/Title.astro';
 import HomeInquiry from '../components/HomeInquiry.astro';
 import {
@@ -9,39 +8,38 @@ import {
   companies,
   companyCategories,
   companyDetailPath,
-  companyProductCount,
   cooperationModes,
   productFirms,
   synergySteps,
-  pages,
-  bannerMedia,
 } from '../data/site';
-import { stats } from '../data/home';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import Check from 'lucide-astro/Check';
 
 const platformCompany = companies.find((c) => c.kind === 'platform');
+const aboutStats: [string, string, string][] = [
+  ['6', '家', '旗下企业与产业平台'],
+  ['6', '大类', '核心能源与水系统产品'],
+  ['30,000+', '㎡', '集团研发与制造基地面积'],
+  ['10+', '个', '重点服务与覆盖地区'],
+];
 ---
 
 <BaseLayout page="about">
-  <PageBanner
-    en={pages.about.en}
-    title={pages.about.name}
-    desc={pages.about.desc}
-    media={bannerMedia.about}
-  />
-
-  <section id="brand" class="section">
+  <section id="brand" class="about-hero">
     <div class="wrap">
       <div class="brand-hero">
         <div class="brand-copy" data-enter>
-          <Title en="Our group" title={brand.name} />
+          <div class="eyebrow">ABOUT US · 众联投资集团</div>
+          <div class="hero-heading">
+            <h1>{brand.name}</h1>
+            <span class="hero-endorsement">{brand.endorsement}</span>
+          </div>
           <p>
-            {brand.name}是{brand.endorsement}，统筹旗下 5 家实业企业与热泵侠产业集成平台协同发展。通过{brand.channels.join('、')}等触点，为客户提供一致的选型、配套与对接体验。
+            {brand.name}统筹旗下 5 家实业企业与热泵侠产业集成平台协同发展，通过{brand.channels.join('、')}等统一对外触点，为工程项目、区域渠道与终端客户提供一致的选型、配套与交付对接体验。
           </p>
           <p>
-            集团五大实业板块覆盖热泵、水泵、水箱、电控、太阳能和光伏六类业务，并由热泵侠产业集成平台承接优品集成、品牌宣发、经销采购对接与安装师傅赋能活动，支持从单品选型到跨品类系统配套的全流程协作。
+            集团五大实业板块覆盖热泵、水泵、水箱、电控、太阳能和光伏六类核心业务，并由热泵侠产业集成平台承接优品集成、品牌宣发、经销集采对接与安装师傅赋能，支持从单品选型到跨品类系统配套的全流程协作。
           </p>
           <div class="channels-block">
             <span class="channels-label">统一对外触点</span>
@@ -64,7 +62,7 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
 
       <div class="metrics-band" data-enter>
         <dl class="stats">
-          {stats.map(([value, unit, label]) => (
+          {aboutStats.map(([value, unit, label]) => (
             <div>
               <dt>{label}</dt>
               <dd>
@@ -76,7 +74,7 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
         </dl>
         <div class="metrics-foot">
           <p class="stats-note">
-            以上数量基于当前展示目录统计，示例型号与方案仅供参考。
+            以上数据反映集团成员企业布局、核心产品体系、产业基地规模与重点服务覆盖概况。
           </p>
           <div class="metrics-links">
             <a class="link" href="/products/">
@@ -97,58 +95,6 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
       <p class="companies-hint">
         以下成员企业与平台介绍含示例信息，供后期替换为正式工商与业务资料
       </p>
-      <div class="matrix-group-head">
-        <span class="matrix-kicker">实业制造矩阵</span>
-        <span class="matrix-sub">{brand.shortName}旗下 5 家实业企业</span>
-      </div>
-      <div class="company-grid">
-        {productFirms.map((company, i) => {
-          const cats = companyCategories(company);
-          const count = companyProductCount(company);
-          return (
-            <article
-              class="company-card"
-              id={'company-' + company.id}
-              data-enter
-            >
-              <div class="company-top">
-                <span class="company-idx" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span class="company-count">{count} 款示例产品</span>
-              </div>
-              <div class="company-logo">
-                <img
-                  src={company.logo}
-                  alt={company.name}
-                  loading="lazy"
-                />
-              </div>
-              <h3>{company.name}</h3>
-              <p class="company-tagline">{company.tagline}</p>
-              <p class="company-focus">{company.serviceFocus}</p>
-              <div
-                class="company-tags"
-                aria-label={`${company.name}负责品类`}
-              >
-                {cats.map((cat) => (
-                  <a
-                    class="cat-tag"
-                    href={`${categoryPath(cat.id)}?company=${company.id}`}
-                  >
-                    {cat.role}
-                  </a>
-                ))}
-              </div>
-              <div class="company-foot">
-                <a class="link" href={companyDetailPath(company)}>
-                  查看详细信息 <ArrowRight size={17} />
-                </a>
-              </div>
-            </article>
-          );
-        })}
-      </div>
       {platformCompany && (
         <div class="platform-wrap">
           <div class="matrix-group-head">
@@ -197,6 +143,53 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
           </article>
         </div>
       )}
+      <div class="firms-wrap">
+        <div class="matrix-group-head">
+          <span class="matrix-kicker">实业制造矩阵</span>
+          <span class="matrix-sub">{brand.shortName}旗下 5 家实业企业</span>
+        </div>
+        <div class="company-grid">
+          {productFirms.map((company) => {
+            const cats = companyCategories(company);
+            return (
+              <article
+                class="company-card"
+                id={'company-' + company.id}
+                data-enter
+              >
+                <div class="company-logo">
+                  <img
+                    src={company.logo}
+                    alt={company.name}
+                    loading="lazy"
+                  />
+                </div>
+                <h3>{company.name}</h3>
+                <p class="company-tagline">{company.tagline}</p>
+                <p class="company-focus">{company.serviceFocus}</p>
+                <div
+                  class="company-tags"
+                  aria-label={`${company.name}负责品类`}
+                >
+                  {cats.map((cat) => (
+                    <a
+                      class="cat-tag"
+                      href={`${categoryPath(cat.id)}?company=${company.id}`}
+                    >
+                      {cat.role}
+                    </a>
+                  ))}
+                </div>
+                <div class="company-foot">
+                  <a class="company-detail-btn" href={companyDetailPath(company)}>
+                    查看详细信息 <ArrowRight size={17} />
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
     </div>
   </section>
 
@@ -242,7 +235,7 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
               <span class="coop-idx" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
               </span>
-              <span class="coop-badge">{mode.topic}</span>
+              <span class="coop-badge">{mode.badge || mode.topic}</span>
             </div>
             <h3>{mode.title}</h3>
             <p class="coop-desc">{mode.desc}</p>
@@ -260,11 +253,12 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
             <div class="coop-foot">
               <a
                 class="link"
-                href={`/contact/?topic=${encodeURIComponent(mode.topic)}`}
+                href={`/contact/?topic=${encodeURIComponent(mode.topic)}${mode.item ? '&item=' + encodeURIComponent(mode.item) : ''}`}
                 data-open-contact
                 data-topic={mode.topic}
+                data-item={mode.item}
               >
-                咨询{mode.title} <ArrowRight size={17} />
+                {mode.ctaLabel || `咨询${mode.title}`} <ArrowRight size={17} />
               </a>
             </div>
           </article>
@@ -321,15 +315,46 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
     padding-top: var(--pad);
   }
 
-  /* M2: 品牌架构与核心体量总览 */
+  /* M1-M2: 融合 Grand Hero（品牌架构与核心体量总览） */
+  .about-hero {
+    background: linear-gradient(135deg, #f3f8fc 0%, #eaf3fa 52%, #ffffff 100%);
+    border-bottom: 1px solid var(--line);
+    padding-block: clamp(44px, 5vw, 76px) clamp(38px, 4.2vw, 64px);
+  }
+  .about-hero .eyebrow {
+    margin-bottom: 12px;
+  }
+  .hero-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 20px;
+  }
+  .about-hero h1 {
+    font-size: clamp(34px, 3.6vw, 56px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .hero-endorsement {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    background: #ffffff;
+    border: 1px solid var(--accent-border);
+    padding: 5px 12px;
+    border-radius: 999px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
   .brand-hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 44%;
     gap: clamp(28px, 5vw, 72px);
     align-items: center;
-  }
-  .brand-copy :global(.section-title) {
-    margin-bottom: 20px;
   }
   .brand-copy p + p {
     margin-top: 16px;
@@ -360,16 +385,19 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
     font-size: 13px;
     font-weight: 600;
     color: var(--ink);
-    background: var(--soft);
+    background: #ffffff;
+    border: 1px solid var(--accent-border);
     padding: 5px 12px;
     border-radius: 999px;
     line-height: 1.4;
   }
   .brand-media {
-    border-radius: 12px;
+    border-radius: 14px;
     overflow: hidden;
     aspect-ratio: 1.65;
     background: var(--line);
+    box-shadow: 0 14px 36px rgba(17, 35, 54, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.8);
   }
   .brand-media img {
     width: 100%;
@@ -380,7 +408,7 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
   .metrics-band {
     margin-top: clamp(36px, 4.2vw, 64px);
     padding-top: clamp(28px, 3vw, 44px);
-    border-top: 1px solid var(--line);
+    border-top: 1px solid rgba(4, 113, 188, 0.15);
   }
   .stats {
     display: grid;
@@ -429,7 +457,7 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
     flex-wrap: wrap;
   }
 
-  /* M3: 众联投资集团成员矩阵（5企 2+3 均衡网格 + 热泵侠独立全宽横幅卡） */
+  /* M3: 众联投资集团成员矩阵（热泵侠独立全宽横幅卡前置 + 5企 2+3 均衡网格） */
   #companies :global(.section-title) {
     margin-bottom: 12px;
   }
@@ -485,31 +513,12 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
     border-color: var(--accent-border);
     box-shadow: 0 12px 28px rgba(4, 113, 188, 0.09);
   }
-  .company-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .company-idx {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--accent);
-    letter-spacing: 0.06em;
-  }
-  .company-count,
   .company-badge {
     font-size: 12px;
     font-weight: 600;
     padding: 4px 10px;
     border-radius: 999px;
     white-space: nowrap;
-  }
-  .company-count {
-    color: var(--gray);
-    background: var(--soft);
   }
   .company-badge.is-platform {
     color: var(--accent);
@@ -582,18 +591,57 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
     margin-top: auto;
     padding-top: 20px;
   }
-  .company-foot .link {
-    font-size: 15px;
-    color: var(--ink);
+  .company-detail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--accent-dark);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    transition:
+      background-color 0.22s,
+      border-color 0.22s,
+      color 0.22s,
+      box-shadow 0.22s,
+      transform 0.22s;
   }
-  .company-foot .link:hover {
+  .company-detail-btn :global(svg) {
     color: var(--accent);
+    flex-shrink: 0;
+    transition:
+      transform 0.22s,
+      color 0.22s;
   }
-  .company-foot .link:hover :global(svg) {
+  .company-card:hover .company-detail-btn:not(:hover) {
+    border-color: var(--accent);
+    background: #dff0fc;
+  }
+  .company-card:hover .company-detail-btn:hover,
+  .company-detail-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(4, 113, 188, 0.2);
+    transform: translateY(-1px);
+  }
+  .company-card:hover .company-detail-btn:hover :global(svg),
+  .company-detail-btn:hover :global(svg) {
+    color: #ffffff;
     transform: translateX(3px);
   }
 
   .platform-wrap {
+    margin-top: 0;
+  }
+  .firms-wrap {
     margin-top: clamp(28px, 3vw, 40px);
   }
   .platform-banner {
@@ -737,7 +785,7 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
   /* M5: 业务合作路径 */
   .coop-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--gap);
   }
   .coop-card {
@@ -866,16 +914,14 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
       max-width: 100%;
       padding-right: 0;
     }
-    .coop-grid {
-      grid-template-columns: 1fr;
-    }
   }
 
   @media (max-width: 740px) {
     :global(main) {
       --pad: clamp(44px, 8vw, 60px);
     }
-    .company-grid {
+    .company-grid,
+    .coop-grid {
       grid-template-columns: 1fr;
     }
     .company-card:last-child {
@@ -912,6 +958,9 @@ const platformCompany = companies.find((c) => c.kind === 'platform');
     .company-grid,
     .synergy-steps {
       grid-template-columns: 1fr;
+    }
+    .company-detail-btn {
+      width: 100%;
     }
     .synergy-steps .step-num::after {
       display: none;

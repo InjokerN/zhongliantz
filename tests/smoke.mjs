@@ -61,7 +61,6 @@ try {
     assert.equal(
       await page.locator('.banner').count(),
       [
-        '/about/',
         '/cases/',
         '/contact/',
         '/products/',
@@ -76,6 +75,11 @@ try {
       await page.locator('.platform-hero').count(),
       route === '/platform/' ? 1 : 0,
       route + ' platform-hero',
+    );
+    assert.equal(
+      await page.locator('.about-hero').count(),
+      route === '/about/' ? 1 : 0,
+      route + ' missing .about-hero',
     );
     assert.equal(await page.locator('h1').count(), 1, route + ' h1');
     assert.match(await page.title(), /众联投资集团/);
@@ -626,9 +630,28 @@ try {
         '/about/meisennier/',
       ],
     );
+    assert.equal(await select('#ecosystem .bento-card').count(), 7);
+    assert.equal(await select('#trust .trust-card').count(), 2);
+    assert.equal(await select('#dispatch .order-card').count(), 3);
     assert.equal(await select('#roles .role-card').count(), 3);
     assert.equal(await select('#channels .channel-card').count(), 4);
-    await select('#role-dealer [data-open-contact]').click();
+    await select('[data-screen-tab="mall"]').click();
+    assert.equal(
+      await select('[data-screen-panel="mall"]').isVisible(),
+      true,
+    );
+    await select('[data-role-focus="role-sales"]').click();
+    assert.equal(
+      await select('#role-sales').evaluate((el) =>
+        el.classList.contains('is-featured'),
+      ),
+      true,
+    );
+    const qrLoaded = await select('#miniprogram .qr-pedestal-inner img').evaluate(
+      (img) => img.complete && img.naturalWidth > 0,
+    );
+    assert.equal(qrLoaded, true);
+    await select('#role-partner [data-open-contact]').click();
     await select('#contact-modal[open]').waitFor();
     assert.equal(
       await select('#modal-request select').inputValue(),
@@ -636,7 +659,7 @@ try {
     );
     await page.keyboard.press('Escape');
     assert.equal(await select('#contact-modal[open]').count(), 0);
-    await select('#community [data-open-contact]').click();
+    await select('#dispatch [data-open-contact]').click();
     await select('#contact-modal[open]').waitFor();
     assert.equal(
       await select('#modal-request select').inputValue(),
@@ -738,6 +761,10 @@ try {
     await page.goto('/products/?scene=hotel#scene-picker');
     assert.equal(await select('[data-scene-panel="hotel"]').isVisible(), true);
     await page.goto('/about/');
+    assert.equal(await select('#brand.about-hero .stats div').count(), 4);
+    const aboutStatsText = (await select('#brand.about-hero .stats').innerText()) || '';
+    assert.match(aboutStatsText, /30,000\+/);
+    assert.match(aboutStatsText, /10\+/);
     assert.equal(await select('#companies .company-card').count(), 5);
     assert.deepEqual(
       await select('#companies .company-card .company-foot a').evaluateAll(
@@ -768,11 +795,72 @@ try {
       await select('#company-repengxia .platform-foot a').getAttribute('href'),
       '/platform/',
     );
+    const isPlatformBeforeFirstFirmInDom = await page.evaluate(() => {
+      const platform = document.querySelector('#company-repengxia');
+      const firstFirm = document.querySelector('#companies .company-card');
+      return Boolean(
+        platform &&
+          firstFirm &&
+          platform.compareDocumentPosition(firstFirm) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+    assert.equal(isPlatformBeforeFirstFirmInDom, true);
+    const platformBox = await select('#company-repengxia').boundingBox();
+    const firstFirmBox = await select('#companies .company-card')
+      .first()
+      .boundingBox();
+    assert.ok(platformBox && firstFirmBox && platformBox.y < firstFirmBox.y);
+    assert.equal(await select('#companies .company-idx').count(), 0);
+    assert.equal(await select('#companies .company-count').count(), 0);
+    const firstDetailBtn = select(
+      '#companies .company-card .company-detail-btn',
+    ).first();
+    await firstDetailBtn.hover();
+    await page.waitForFunction(() => {
+      const btn = document.querySelector(
+        '#companies .company-card .company-detail-btn',
+      );
+      if (!btn) return false;
+      const style = getComputedStyle(btn);
+      return (
+        style.backgroundColor === 'rgb(4, 113, 188)' &&
+        style.color === 'rgb(255, 255, 255)'
+      );
+    });
+    const detailBtnHoverStyle = await firstDetailBtn.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        backgroundColor: style.backgroundColor,
+        color: style.color,
+      };
+    });
+    assert.equal(detailBtnHoverStyle.backgroundColor, 'rgb(4, 113, 188)');
+    assert.equal(detailBtnHoverStyle.color, 'rgb(255, 255, 255)');
+    assert.equal(await select('#cooperation .coop-card').count(), 4);
+    assert.deepEqual(
+      await select('#cooperation .coop-card h3').evaluateAll((els) =>
+        els.map((el) => el.textContent?.trim()),
+      ),
+      ['设备采购', '渠道合作', '兼职销售', '师傅入驻'],
+    );
     await select('#cooperation [data-open-contact]').first().click();
     await select('#contact-modal[open]').waitFor();
     assert.equal(
       await select('#modal-request select').inputValue(),
       '产品选型',
+    );
+    await page.keyboard.press('Escape');
+    assert.equal(await select('#contact-modal[open]').count(), 0);
+    await select('#cooperation [data-open-contact]').nth(3).click();
+    await select('#contact-modal[open]').waitFor();
+    assert.equal(
+      await select('#modal-request select').inputValue(),
+      '渠道合作',
+    );
+    assert.match(
+      await select('#modal-request textarea[name=message]').inputValue(),
+      /师傅入驻/,
     );
     await page.keyboard.press('Escape');
     assert.equal(await select('#contact-modal[open]').count(), 0);

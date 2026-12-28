@@ -13,7 +13,7 @@ import Handshake from 'lucide-astro/Handshake';
       <section class:list={['consultation', card.kind]} data-enter>
         <img src={'/' + card.image + '.webp'} loading="lazy" alt="" />
         <div class="heading">
-          <Icon size={32} aria-hidden="true" />
+          <Icon size={26} aria-hidden="true" />
           <h2>{card.title}</h2>
         </div>
         <p>
@@ -42,14 +42,14 @@ import Handshake from 'lucide-astro/Handshake';
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--gap);
-    padding-bottom: var(--pad);
+    padding-bottom: clamp(24px, 2.4vw, 40px);
   }
   .consultation {
     position: relative;
     overflow: hidden;
     isolation: isolate;
     border-radius: 12px;
-    padding: clamp(30px, 3.2vw, 60px);
+    padding: clamp(22px, 2.2vw, 32px) clamp(24px, 2.6vw, 40px);
     background: #182c40;
     color: white;
     display: flex;
@@ -99,18 +99,18 @@ import Handshake from 'lucide-astro/Handshake';
     align-items: center;
   }
   .heading {
-    gap: 14px;
+    gap: 11px;
   }
   h2 {
-    font-size: clamp(23px, 2vw, 34px);
+    font-size: clamp(20px, 1.7vw, 28px);
   }
   p {
     color: white;
-    font-size: clamp(14px, 1.04vw, 17px);
-    line-height: 1.7;
-    margin: 14px 0 clamp(26px, 2.4vw, 42px);
+    font-size: clamp(13.5px, 0.98vw, 15.5px);
+    line-height: 1.55;
+    margin: 8px 0 clamp(16px, 1.5vw, 24px);
     text-wrap: balance;
-    max-width: 80%;
+    max-width: 84%;
   }
   p span {
     display: inline-block;
@@ -120,18 +120,18 @@ import Handshake from 'lucide-astro/Handshake';
     margin-top: auto;
   }
   .choices a {
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 600;
     gap: 9px;
-    min-height: 46px;
+    min-height: 40px;
     white-space: nowrap;
   }
   .choices a:first-child {
     background: white;
     color: var(--accent);
-    padding: 0 20px;
+    padding: 0 18px;
     border-radius: 6px;
-    gap: 16px;
+    gap: 12px;
   }
   .project .choices a:first-child {
     color: var(--ink);
@@ -155,11 +155,11 @@ import Handshake from 'lucide-astro/Handshake';
   }
   @media (max-width: 960px) {
     .consultation {
-      padding: 26px;
+      padding: 20px 22px;
     }
     .choices a {
       font-size: 14px;
-      min-height: 44px;
+      min-height: 42px;
     }
     .choices a:first-child {
       padding: 0 14px;
@@ -190,13 +190,14 @@ import Handshake from 'lucide-astro/Handshake';
     .inquiry {
       grid-template-columns: 1fr;
       gap: 16px;
+      padding-bottom: 24px;
     }
     .consultation {
-      padding: clamp(22px, 6.5vw, 35px);
+      padding: 18px 20px;
     }
     p {
-      margin: 10px 0 22px;
-      max-width: 84%;
+      margin: 6px 0 16px;
+      max-width: 88%;
     }
     .product > img {
       width: 74%;
@@ -206,7 +207,7 @@ import Handshake from 'lucide-astro/Handshake';
       gap: 9px;
     }
     h2 {
-      font-size: clamp(20px, 5.6vw, 24px);
+      font-size: clamp(18px, 5vw, 22px);
     }
   }
 </style>
