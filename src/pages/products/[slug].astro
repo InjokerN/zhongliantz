@@ -76,7 +76,6 @@ const info = [
         {p.status === 'sample' && <small>示例产品</small>}
       </div>
       <div class="summary">
-        <div class="eyebrow">{series.en}</div>
         <h1>{p.name}</h1>
         <div class="model">
           {p.model}
@@ -127,7 +126,6 @@ const info = [
     </section>
     <section class="specifications" id="specs">
       <div>
-        <div class="eyebrow">Specifications</div>
         <h2>产品参数</h2>
         <dl class="table">
           {info.map(([key, value]) => (

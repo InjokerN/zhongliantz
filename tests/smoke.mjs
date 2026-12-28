@@ -680,6 +680,14 @@ try {
     assert.equal(await select('#channels .channel-card').count(), 4);
     const vp = page.viewportSize();
     if (vp && vp.width >= 1280) {
+      assert.equal(
+        await select('.platform-side-nav').evaluate((el) =>
+          el.classList.contains('is-shown'),
+        ),
+        false,
+      );
+      await select('#supply').scrollIntoViewIfNeeded();
+      await select('.platform-side-nav.is-shown').waitFor();
       assert.equal(await select('.platform-side-nav').isVisible(), true);
       const navBox = await select('.platform-side-nav').boundingBox();
       const wrapBox = await select('#supply .wrap').boundingBox();

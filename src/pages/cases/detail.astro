@@ -171,7 +171,6 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
 
   <section class="soft section" id="background">
     <div class="wrap">
-      <div class="eyebrow">01 / Background &amp; Solution</div>
       <h2>项目背景与工况难点</h2>
       <div class="archive-split">
         <article class="archive-card">
@@ -198,7 +197,6 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
     <div class="wrap">
       <div class="row section-head">
         <div>
-          <div class="eyebrow">02 / Core Equipment</div>
           <h2>核心设备配置清单</h2>
         </div>
         <a class="link" href="/products/">
@@ -224,7 +222,6 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
 
   <section class="soft section" id="delivery-outcome">
     <div class="wrap">
-      <div class="eyebrow">03 / Highlights &amp; Outcome</div>
       <h2>实施亮点与交付成效</h2>
       <div class="outcome-grid">
         {c.metrics.map(([label, value]) => (
@@ -257,7 +254,6 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
     <div class="wrap">
       <div class="row section-head">
         <div>
-          <div class="eyebrow">More Cases</div>
           <h2>同体系其他代表案例</h2>
         </div>
         <a class="link" href={solutionPath(c.scene)}>
@@ -392,7 +388,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
     display: grid;
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
     gap: clamp(28px, 4vw, 56px);
-    align-items: start;
+    align-items: stretch;
   }
   .gallery-col {
     display: grid;
@@ -460,9 +456,10 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
   }
 
   .summary-col {
+    height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
   }
   .badges {
     display: flex;
@@ -522,7 +519,8 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 6px;
+    margin-top: auto;
+    padding-top: 8px;
   }
 
   /* 三段工程档案 */
@@ -738,6 +736,11 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
     }
     .assurance-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 960px) {
+    .overview-actions {
+      margin-top: 0;
     }
   }
   @media (max-width: 900px) {

@@ -30,7 +30,6 @@ const aboutStats: [string, string, string][] = [
     <div class="wrap">
       <div class="brand-hero">
         <div class="brand-copy" data-enter>
-          <div class="eyebrow">ABOUT US · 众联投资集团</div>
           <div class="hero-heading">
             <h1>{brand.name}</h1>
             <span class="hero-endorsement">{brand.endorsement}</span>
@@ -122,8 +121,9 @@ const aboutStats: [string, string, string][] = [
                 </span>
               </div>
               <h3>{platformCompany.name}</h3>
-              <p class="company-tagline">{platformCompany.tagline}</p>
-              <p class="platform-profile">{platformCompany.profile}</p>
+              <p class="company-tagline">
+                集自产直供、同行囤货、换新保修与同城师傅接单于一体的微信小程序平台。
+              </p>
               <div
                 class="company-tags"
                 aria-label={`${platformCompany.name}平台职能`}
@@ -138,14 +138,19 @@ const aboutStats: [string, string, string][] = [
                 class="platform-highlights"
                 aria-label={`${platformCompany.name}核心亮点`}
               >
-                {(platformCompany.highlights || []).map((item) => (
-                  <li>
-                    <Check size={15} aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
+                <li>
+                  <Check size={15} aria-hidden="true" />
+                  <span>自有 5 企 + 同行优品集中囤货直发</span>
+                </li>
+                <li>
+                  <Check size={15} aria-hidden="true" />
+                  <span>以旧换新、官方保修与同城师傅接单</span>
+                </li>
+                <li>
+                  <Check size={15} aria-hidden="true" />
+                  <span>合伙人批采、兼职推广与师傅三路共赢</span>
+                </li>
               </ul>
-              <p class="platform-focus">{platformCompany.serviceFocus}</p>
               <div class="platform-foot">
                 <a class="btn" href={companyDetailPath(platformCompany)}>
                   进入热泵侠平台 <ArrowRight size={17} />
@@ -207,7 +212,6 @@ const aboutStats: [string, string, string][] = [
 
   <section id="capability" class="capability section">
     <div class="wrap">
-      <div class="eyebrow">Collaboration</div>
       <div class="row capability-head">
         <h2>总部—品牌—多企业协同机制</h2>
         <small>品牌架构与业务协同流程说明</small>
