@@ -1074,6 +1074,7 @@ export interface SupportChannel {
   badge: string;
   title: string;
   desc: string;
+  image: string;
   prep: string[];
   cta: string;
   href: string;
@@ -1086,11 +1087,12 @@ export const supportChannels: SupportChannel[] = [
     id: 'selection',
     badge: '售前选型',
     title: '产品选型',
-    desc: '了解热泵、水泵、水箱、电控、太阳能和光伏六大系列的选型要点与参数范围。',
+    desc: '按工况与负荷快速匹配热泵、水泵、水箱、电控及光热光伏六大系列型号。',
+    image: '/service/selection.webp',
     prep: [
-      '项目所在城市、气候条件或介质温度',
-      '建筑面积、用水量、流量扬程或负荷参数',
-      '末端形式、安装空间及意向企业（如有）',
+      '项目城市、气候条件与介质温度',
+      '建筑面积、用水量或扬程负荷参数',
+      '末端形式及安装空间条件',
     ],
     cta: '浏览产品',
     href: '/products/',
@@ -1099,11 +1101,12 @@ export const supportChannels: SupportChannel[] = [
     id: 'solution',
     badge: '系统配套',
     title: '项目配套',
-    desc: '查看住宅采暖、酒店热水、工业园区与屋顶能源等场景下的系统配置和设备组合。',
+    desc: '面向住宅、酒店、园区与屋顶能源项目，提供多品类协同配置与改造评估。',
+    image: '/service/solution.webp',
     prep: [
-      '建筑类型、使用场景及高峰运行规律',
-      '原设备铭牌、系统图或管路布置情况',
-      '分期投用计划、控制联动与交付节奏',
+      '建筑类型、规模与高峰用能规律',
+      '现有机房空间或改造接口约束',
+      '分期投用及联动控制需求',
     ],
     cta: '查找方案',
     href: '/solutions/',
@@ -1112,11 +1115,12 @@ export const supportChannels: SupportChannel[] = [
     id: 'aftersales',
     badge: '售后支持',
     title: '售后服务',
-    desc: '梳理设备型号、异常现象与购买凭证，整理服务需求并对接相应服务团队。',
+    desc: '核对设备编号与运行异常，快速衔接原厂技术排查、备件调拨与同城响应。',
+    image: '/service/aftersales.webp',
     prep: [
-      '设备型号、机身序列号及铭牌照片',
-      '故障代码、发生时间与异常运行现象',
-      '采购凭证、设备所在区域及可联系时段',
+      '设备型号、机身编号及铭牌照片',
+      '故障代码或异常运行现象说明',
+      '采购凭证、所在区域与联系时段',
     ],
     cta: '售后咨询',
     href: '/contact/?topic=售后服务',

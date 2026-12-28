@@ -123,6 +123,7 @@ const aboutStats: [string, string, string][] = [
               </div>
               <h3>{platformCompany.name}</h3>
               <p class="company-tagline">{platformCompany.tagline}</p>
+              <p class="platform-profile">{platformCompany.profile}</p>
               <div
                 class="company-tags"
                 aria-label={`${platformCompany.name}平台职能`}
@@ -133,6 +134,17 @@ const aboutStats: [string, string, string][] = [
               </div>
             </div>
             <div class="platform-banner-side">
+              <ul
+                class="platform-highlights"
+                aria-label={`${platformCompany.name}核心亮点`}
+              >
+                {(platformCompany.highlights || []).map((item) => (
+                  <li>
+                    <Check size={15} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
               <p class="platform-focus">{platformCompany.serviceFocus}</p>
               <div class="platform-foot">
                 <a class="btn" href={companyDetailPath(platformCompany)}>
@@ -320,6 +332,16 @@ const aboutStats: [string, string, string][] = [
     background: linear-gradient(135deg, #f3f8fc 0%, #eaf3fa 52%, #ffffff 100%);
     border-bottom: 1px solid var(--line);
     padding-block: clamp(44px, 5vw, 76px) clamp(38px, 4.2vw, 64px);
+  }
+  @media (min-width: 961px) {
+    .about-hero {
+      min-height: calc(100svh - var(--header-height));
+      display: flex;
+      align-items: center;
+    }
+    .about-hero > .wrap {
+      width: 100%;
+    }
   }
   .about-hero .eyebrow {
     margin-bottom: 12px;
@@ -521,9 +543,9 @@ const aboutStats: [string, string, string][] = [
     white-space: nowrap;
   }
   .company-badge.is-platform {
-    color: var(--accent);
-    background: #ffffff;
-    border: 1px solid var(--accent-border);
+    color: #b84a08;
+    background: #fff6ee;
+    border: 1px solid #f3cfb2;
   }
   .company-logo {
     height: 46px;
@@ -582,10 +604,21 @@ const aboutStats: [string, string, string][] = [
     color: var(--accent);
   }
   .platform-tag {
-    color: var(--accent);
-    background: #ffffff;
-    border: 1px solid var(--accent-border);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink);
+    background: #f8f6f4;
+    border: 1px solid #e5ddd6;
     border-radius: 999px;
+  }
+  .platform-tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f25c05;
+    flex-shrink: 0;
   }
   .company-foot {
     margin-top: auto;
@@ -645,16 +678,28 @@ const aboutStats: [string, string, string][] = [
     margin-top: clamp(28px, 3vw, 40px);
   }
   .platform-banner {
-    background: linear-gradient(135deg, #f3f8fc, #eaf3fa);
-    border: 1px solid var(--accent-border);
-    border-radius: 14px;
-    padding: clamp(24px, 2.8vw, 36px);
+    background: linear-gradient(135deg, #ffffff 0%, #fffcf9 64%, #fff5ec 100%);
+    border: 1px solid #ecdcd0;
+    border-left: 4px solid #f25c05;
+    border-radius: 16px;
+    padding: clamp(32px, 3.6vw, 48px) clamp(28px, 3.4vw, 46px);
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: clamp(24px, 3.6vw, 48px);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(28px, 3.8vw, 52px);
     align-items: center;
     scroll-margin-top: calc(var(--header-height) + 24px);
-    box-shadow: 0 4px 18px rgba(4, 113, 188, 0.07);
+    box-shadow: 0 10px 30px rgba(17, 35, 54, 0.06);
+  }
+  .platform-banner .company-tagline {
+    color: #2b3948;
+    font-size: 15.5px;
+    margin-top: 8px;
+  }
+  .platform-profile {
+    margin-top: 14px;
+    font-size: 14.5px;
+    line-height: 1.78;
+    color: var(--gray);
   }
   .platform-banner-main,
   .platform-banner-side {
@@ -666,30 +711,64 @@ const aboutStats: [string, string, string][] = [
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
   }
   .platform-logo {
+    height: 52px;
     margin-bottom: 0;
   }
   .platform-banner h3 {
-    font-size: clamp(22px, 1.7vw, 26px);
+    font-size: clamp(26px, 2vw, 32px);
     color: var(--ink);
   }
   .platform-banner-side {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding-left: clamp(20px, 2.6vw, 36px);
-    border-left: 1px solid var(--accent-border);
+    gap: 18px;
+    padding-left: clamp(22px, 2.8vw, 40px);
+    border-left: 1px solid #ecdcd0;
+  }
+  .platform-highlights {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .platform-highlights li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 9px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+  .platform-highlights li :global(svg) {
+    color: #ea5b0c;
+    margin-top: 4px;
+    flex-shrink: 0;
   }
   .platform-focus {
-    font-size: 14.5px;
-    line-height: 1.75;
-    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.72;
+    color: var(--gray);
   }
   .platform-foot {
     display: flex;
     align-items: center;
+    padding-top: 4px;
+  }
+  .platform-foot .btn {
+    background: #ea5b0c;
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(234, 91, 12, 0.22);
+  }
+  .platform-foot .btn:hover {
+    background: #cf4b04;
+    color: #ffffff;
+    box-shadow: 0 12px 26px rgba(207, 75, 4, 0.3);
   }
 
   /* M4: 总部—品牌—多企业协同机制（2B 深海蓝全宽压舱石） */
@@ -901,7 +980,7 @@ const aboutStats: [string, string, string][] = [
       padding-left: 0;
       padding-top: 20px;
       border-left: 0;
-      border-top: 1px solid var(--accent-border);
+      border-top: 1px solid #ecdcd0;
     }
     .synergy-steps {
       grid-template-columns: repeat(2, minmax(0, 1fr));

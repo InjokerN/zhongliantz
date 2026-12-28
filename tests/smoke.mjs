@@ -472,8 +472,12 @@ try {
     assert.equal(await select('#solution-overview table').count(), 0);
     assert.equal(await select('#solution-overview [data-overview-stat]').count(), 4);
     assert.equal(await select('#solution-overview [data-overview-pillar]').count(), 3);
-    assert.equal(await select('#solution-overview [data-overview-scene]').count(), 4);
+    assert.equal(await select('#solution-overview [data-overview-scene]').count(), 0);
     assert.equal(await select('[data-scene-card]').count(), 4);
+    assert.equal(await select('#scene-directory .case-count-link').count(), 0);
+    assert.equal(await select('#scene-directory .role-pills').count(), 0);
+    assert.equal(await select('.scene-rail .rail-idx').count(), 0);
+    assert.equal(await select('.scene-rail small').count(), 0);
     await select('#solution-overview [data-open-contact]').click();
     await select('#contact-modal[open]').waitFor();
     assert.equal(
@@ -489,6 +493,8 @@ try {
     if (width >= 961) {
       assert.equal(await select('.scene-rail').isVisible(), true);
       assert.equal(await select('.scene-rail a').count(), 4);
+      const railBox = await select('.scene-rail').boundingBox();
+      assert.ok(railBox && railBox.width <= 130);
       assert.equal(await select('.mobile-scene-rail').isVisible(), false);
       await select('.scene-rail a[href="#rooftop"]').click();
     } else {
@@ -506,7 +512,7 @@ try {
         ),
         false,
       );
-      await select('#solution-overview [data-overview-scene="rooftop"] .overview-scene-jump').click();
+      await select('#rooftop').scrollIntoViewIfNeeded();
     }
     await page.waitForTimeout(150);
     const rooftopScrollY = await page.evaluate(() => window.scrollY);
@@ -558,10 +564,6 @@ try {
     );
     await page.keyboard.press('Escape');
     assert.equal(await select('#contact-modal[open]').count(), 0);
-    assert.equal(
-      await select('#hotel .case-count-link').getAttribute('href'),
-      '/cases/?scene=hotel',
-    );
     await select('#hotel .scene-card-actions a[href="/solutions/hotel/"]').click();
     await page.waitForURL('**/solutions/hotel/');
     assert.equal(await select('#approach .white-card').count(), 2);
@@ -586,6 +588,11 @@ try {
     await select('#search input').press('Enter');
     await page.waitForURL('**/service/#q5');
     await select('#q5[open]').waitFor();
+    assert.equal(await select('#channels .channel-media img').count(), 3);
+    const serviceImgsLoaded = await select('#channels .channel-media img').evaluateAll(
+      (imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0),
+    );
+    assert.equal(serviceImgsLoaded, true);
     await select('#channels [data-open-contact]').click();
     await select('#contact-modal[open]').waitFor();
     assert.equal(
@@ -601,8 +608,29 @@ try {
     await select('#faq-reset').click();
     assert.equal(await select('.faq-item:visible').count(), 10);
     await page.goto('/');
+    assert.equal(await select('[data-hero-slide]').count(), 3);
+    await select('[data-hero-dot="1"]').click();
+    assert.equal(
+      await select('[data-hero-slide="1"]').evaluate((el) =>
+        el.classList.contains('is-active'),
+      ),
+      true,
+    );
+    assert.equal(
+      await select('[data-hero-slide="1"] .hero-actions a').first().getAttribute('href'),
+      '/platform/',
+    );
+    await select('[data-hero-dot="2"]').click();
+    assert.equal(
+      await select('[data-hero-slide="2"]').evaluate((el) =>
+        el.classList.contains('is-active'),
+      ),
+      true,
+    );
+    await select('[data-hero-dot="0"]').click();
     assert.equal(await select('#products .category').count(), 6);
     assert.equal(await select('#group .company').count(), 6);
+    assert.equal(await select('#group .company.is-platform').count(), 1);
     assert.deepEqual(
       await select('#group .company').evaluateAll((els) =>
         els.map((el) => el.getAttribute('href')),
@@ -630,43 +658,92 @@ try {
         '/about/meisennier/',
       ],
     );
-    assert.equal(await select('#ecosystem .bento-card').count(), 7);
     assert.equal(await select('#trust .trust-card').count(), 2);
+    assert.equal(await select('.hero-main .hero-pillars .hero-pillar').count(), 4);
+    assert.equal(await select('.hero-bottom-cta').count(), 1);
     assert.equal(await select('#dispatch .order-card').count(), 3);
-    assert.equal(await select('#roles .role-card').count(), 3);
+    assert.equal(await select('[data-winwin-section]').count(), 3);
+    assert.deepEqual(
+      await select('[data-winwin-section]').evaluateAll((els) =>
+        els.map((el) => el.id),
+      ),
+      ['role-partner', 'role-sales', 'dispatch'],
+    );
+    const winwinTops = await select('[data-winwin-section]').evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect().top),
+    );
+    assert.ok(
+      winwinTops.length === 3 &&
+        winwinTops[0] < winwinTops[1] &&
+        winwinTops[1] < winwinTops[2],
+    );
     assert.equal(await select('#channels .channel-card').count(), 4);
+    const vp = page.viewportSize();
+    if (vp && vp.width >= 1280) {
+      assert.equal(await select('.platform-side-nav').isVisible(), true);
+      const navBox = await select('.platform-side-nav').boundingBox();
+      const wrapBox = await select('#supply .wrap').boundingBox();
+      assert.ok(navBox && wrapBox && navBox.x + navBox.width <= wrapBox.x);
+      assert.equal(await select('.hero-main .hero-qr-card').count(), 1);
+      const bezelBox = await select('.phone-bezel').boundingBox();
+      assert.ok(bezelBox && bezelBox.width >= 260);
+    }
+    await select('.hero-qr-card').click();
+    await select('#qr-modal[open]').waitFor();
+    const modalQrLoaded = await select('#qr-modal img').evaluate(
+      (img) => img.complete && img.naturalWidth > 0,
+    );
+    assert.equal(modalQrLoaded, true);
+    const modalFrameBox = await select('#qr-modal .qr-modal-frame').boundingBox();
+    assert.ok(
+      modalFrameBox &&
+        modalFrameBox.width >= (vp && vp.width >= 1280 ? 280 : 240),
+    );
+    await page.keyboard.press('Escape');
+    assert.equal(await select('#qr-modal[open]').count(), 0);
+    await select('#supply [data-qr-open]').click();
+    await select('#qr-modal[open]').waitFor();
+    assert.match(
+      (await select('#qr-modal-title').textContent()) || '',
+      /商城/,
+    );
+    await page.keyboard.press('Escape');
+    assert.equal(await select('#qr-modal[open]').count(), 0);
+    const supplyImgLoaded = await select(
+      'img[src="/platform/supply-warehouse.webp"]',
+    ).evaluate((img) => img.complete && img.naturalWidth > 0);
+    assert.equal(supplyImgLoaded, true);
+    const salesVisualLoaded = await select(
+      'img[src="/platform/sales-center-visual.webp"]',
+    ).evaluate((img) => img.complete && img.naturalWidth > 0);
+    assert.equal(salesVisualLoaded, true);
+    const dispatchImgLoaded = await select(
+      'img[src="/platform/dispatch-network.webp"]',
+    ).evaluate((img) => img.complete && img.naturalWidth > 0);
+    assert.equal(dispatchImgLoaded, true);
     await select('[data-screen-tab="mall"]').click();
     assert.equal(
       await select('[data-screen-panel="mall"]').isVisible(),
       true,
     );
-    await select('[data-role-focus="role-sales"]').click();
-    assert.equal(
-      await select('#role-sales').evaluate((el) =>
-        el.classList.contains('is-featured'),
-      ),
-      true,
+    assert.match(
+      (await select('.hero-main [data-screen-title]').textContent()) || '',
+      /自有 5 企/,
     );
     const qrLoaded = await select('#miniprogram .qr-pedestal-inner img').evaluate(
       (img) => img.complete && img.naturalWidth > 0,
     );
     assert.equal(qrLoaded, true);
-    await select('#role-partner [data-open-contact]').click();
-    await select('#contact-modal[open]').waitFor();
-    assert.equal(
-      await select('#modal-request select').inputValue(),
-      '渠道合作',
-    );
-    await page.keyboard.press('Escape');
-    assert.equal(await select('#contact-modal[open]').count(), 0);
-    await select('#dispatch [data-open-contact]').click();
-    await select('#contact-modal[open]').waitFor();
-    assert.equal(
-      await select('#modal-request select').inputValue(),
-      '渠道合作',
-    );
-    await page.keyboard.press('Escape');
-    assert.equal(await select('#contact-modal[open]').count(), 0);
+    for (const winwinId of ['role-partner', 'role-sales', 'dispatch']) {
+      await select(`#${winwinId} [data-open-contact]`).click();
+      await select('#contact-modal[open]').waitFor();
+      assert.equal(
+        await select('#modal-request select').inputValue(),
+        '渠道合作',
+      );
+      await page.keyboard.press('Escape');
+      assert.equal(await select('#contact-modal[open]').count(), 0);
+    }
     await page.goto('/');
     await select('[aria-controls="scene-rooftop"]').click();
     assert.equal(await select('#scene-rooftop .equipment a').count(), 3);
@@ -968,7 +1045,7 @@ try {
   assert.equal(await fallback.locator('#scene-matrix').count(), 0);
   assert.equal(await fallback.locator('#solution-overview [data-overview-stat]').count(), 4);
   assert.equal(await fallback.locator('#solution-overview [data-overview-pillar]').count(), 3);
-  assert.equal(await fallback.locator('#solution-overview [data-overview-scene]').count(), 4);
+  assert.equal(await fallback.locator('#solution-overview [data-overview-scene]').count(), 0);
   assert.equal(await fallback.locator('[data-scene-card]:visible').count(), 4);
   await fallback.locator('#hotel a[href="/solutions/hotel/"]').click();
   await fallback.waitForURL('**/solutions/hotel/');

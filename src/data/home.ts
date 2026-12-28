@@ -1,6 +1,82 @@
 import { companies, categories, scenes, products } from './site';
 import { featuredCases } from './cases';
 
+export interface HeroSlide {
+  id: string;
+  label: string;
+  eyebrow: string;
+  titleLine1: string;
+  titleLine2Prefix: string;
+  titleAccent: string;
+  descLine1: string;
+  descLine2: string;
+  theme: 'blue' | 'orange';
+  wideImage: string;
+  squareImage?: string;
+  tallImage?: string;
+  imageWidth: number;
+  imageHeight: number;
+  alt: string;
+  primaryCta: { label: string; href: string };
+  secondaryCta: { label: string; href: string; icon: 'down' | 'right' };
+}
+
+export const heroSlides: HeroSlide[] = [
+  {
+    id: 'system',
+    label: '系统配套',
+    eyebrow: 'Energy & Water',
+    titleLine1: '能源与水系统',
+    titleLine2Prefix: '从单品选型到',
+    titleAccent: '系统配套',
+    descLine1: '热泵、水泵、水箱、电控、太阳能与光伏，',
+    descLine2: '为住宅、商业建筑和工业园区提供配套方案。',
+    theme: 'blue',
+    wideImage: '/screen-wide.webp',
+    squareImage: '/screen-square.webp',
+    tallImage: '/screen-tall.webp',
+    imageWidth: 1536,
+    imageHeight: 1024,
+    alt: '空气源热泵、不锈钢保温水箱和离心泵组合示意',
+    primaryCta: { label: '查看产品系列', href: '#products' },
+    secondaryCta: { label: '按场景选方案', href: '#solutions', icon: 'down' },
+  },
+  {
+    id: 'repengxia',
+    label: '热泵侠平台',
+    eyebrow: 'Repengxia Platform · 热泵侠',
+    titleLine1: '热泵侠产业平台',
+    titleLine2Prefix: '买卖换修与',
+    titleAccent: '同城师傅接单',
+    descLine1: '自产直供 + 同行优品囤货，集成以旧换新与官方保修，',
+    descLine2: '开放兼职销售、认证师傅抢单与合伙人批采入驻。',
+    theme: 'orange',
+    wideImage: '/hero-repengxia.webp',
+    imageWidth: 1344,
+    imageHeight: 756,
+    alt: '热泵侠能源与水系统产业互联网平台与同城服务网络示意',
+    primaryCta: { label: '进入热泵侠平台', href: '/platform/' },
+    secondaryCta: { label: '查看旗下矩阵', href: '#group', icon: 'down' },
+  },
+  {
+    id: 'campus',
+    label: '智慧制造',
+    eyebrow: 'Smart Manufacturing · 众联智造',
+    titleLine1: '五大实业协同',
+    titleLine2Prefix: '30,000+㎡ ',
+    titleAccent: '智慧制造基地',
+    descLine1: '统筹热泵、水泵、水箱、电控与光热光伏多品类制造，',
+    descLine2: '服务全国 10+ 重点地区商业与园区工程交付。',
+    theme: 'blue',
+    wideImage: '/hero-campus.webp',
+    imageWidth: 1344,
+    imageHeight: 756,
+    alt: '众联投资集团清洁能源与水系统智慧制造产业基地示意',
+    primaryCta: { label: '了解众联投资集团', href: '/about/' },
+    secondaryCta: { label: '浏览工程案例', href: '/cases/', icon: 'right' },
+  },
+];
+
 export const stats = [
   [String(companies.length), '家', '企业与平台'],
   [String(categories.length), '类', '产品系列'],

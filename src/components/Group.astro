@@ -53,7 +53,7 @@ const orderedCompanies = [
     <div class="firms">
       {orderedCompanies.map((company) => (
         <a
-          class="company"
+          class:list={['company', company.kind === 'platform' && 'is-platform']}
           href={companyDetailPath(company)}
           data-enter
         >
@@ -238,6 +238,28 @@ const orderedCompanies = [
   }
   .company:hover :global(svg) {
     transform: translate(2px, -2px);
+  }
+  .company.is-platform {
+    background: linear-gradient(135deg, #fff3e8 0%, #ffe6d0 100%);
+    border-color: #ffb782;
+    box-shadow: 0 4px 16px rgba(242, 92, 5, 0.08);
+  }
+  .company.is-platform .platform-badge {
+    background: #f25c05;
+    color: #ffffff;
+    border-color: #f25c05;
+  }
+  .company.is-platform :global(svg) {
+    color: #f25c05;
+  }
+  .company.is-platform span {
+    color: #6b482e;
+  }
+  .company.is-platform:hover {
+    background: linear-gradient(135deg, #ffefe0 0%, #ffdec2 100%);
+    border-color: #f25c05;
+    box-shadow: 0 12px 26px rgba(242, 92, 5, 0.16);
+    color: #d44800;
   }
   #manufacturing {
     position: relative;

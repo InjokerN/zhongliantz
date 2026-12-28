@@ -41,52 +41,65 @@ const faqCounts = faqCategories.map((cat) => ({
     media={bannerMedia.service}
   />
 
-  <section id="channels" class="section">
+  <section id="channels" class="section channels-section">
     <div class="wrap">
-      <Title en="Support Paths" title="服务支持通道" />
+      <div class="channels-header">
+        <Title en="Support Paths" title="服务支持通道" />
+        <p class="channels-sub">
+          按售前选型、系统配套与售后服务分流对接，图文速览准备要点，沟通更高效。
+        </p>
+      </div>
       <div class="channel-grid">
-        {supportChannels.map((channel, i) => {
+        {supportChannels.map((channel) => {
           const Icon =
             channelIcons[channel.id as keyof typeof channelIcons] ??
             ClipboardList;
           return (
             <article class="channel-card" data-enter>
-              <div class="channel-top">
-                <span class="channel-idx" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span class="pill-badge">{channel.badge}</span>
+              <div class="channel-media">
+                <img
+                  src={channel.image}
+                  alt={`${channel.title}服务示意`}
+                  width="960"
+                  height="540"
+                  loading="lazy"
+                />
+                <span class="pill-badge media-badge">{channel.badge}</span>
               </div>
-              <div class="channel-head">
-                <Icon size={24} aria-hidden="true" />
-                <h3>{channel.title}</h3>
-              </div>
-              <p class="channel-desc">{channel.desc}</p>
-              <div class="channel-prep">
-                <div class="prep-label">
-                  {channel.id === 'aftersales'
-                    ? '报修前可准备'
-                    : '沟通前可准备'}
+              <div class="channel-body">
+                <div class="channel-head">
+                  <span class="channel-icon" aria-hidden="true">
+                    <Icon size={20} />
+                  </span>
+                  <h3>{channel.title}</h3>
                 </div>
-                <ul class="prep-list">
-                  {channel.prep.map((item) => (
-                    <li>
-                      <Check size={14} aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div class="channel-foot">
-                <a
-                  class="link"
-                  href={channel.href}
-                  data-open-contact={channel.openModal ? '' : undefined}
-                  data-topic={channel.topic}
-                >
-                  {channel.cta}
-                  <ArrowRight size={17} />
-                </a>
+                <p class="channel-desc">{channel.desc}</p>
+                <div class="channel-prep">
+                  <div class="prep-label">
+                    {channel.id === 'aftersales'
+                      ? '报修前可准备'
+                      : '沟通前可准备'}
+                  </div>
+                  <ul class="prep-list">
+                    {channel.prep.map((item) => (
+                      <li>
+                        <Check size={14} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="channel-foot">
+                  <a
+                    class="channel-action-btn"
+                    href={channel.href}
+                    data-open-contact={channel.openModal ? '' : undefined}
+                    data-topic={channel.topic}
+                  >
+                    {channel.cta}
+                    <ArrowRight size={16} />
+                  </a>
+                </div>
               </div>
             </article>
           );
@@ -352,106 +365,172 @@ const faqCounts = faqCategories.map((cat) => ({
     flex-shrink: 0;
   }
 
-  /* M2: 服务支持通道 */
+  /* M2: 服务支持通道（图文扩容 · 充裕留白与层次感） */
+  .channels-section {
+    padding-block: clamp(72px, 6.4vw, 118px);
+  }
+  .channels-header :global(.section-title) {
+    margin-bottom: 12px;
+  }
+  .channels-sub {
+    margin-bottom: clamp(28px, 3.2vw, 44px);
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--gray);
+    max-width: 44em;
+  }
   .channel-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--gap);
+    gap: clamp(22px, 2.4vw, 34px);
   }
   .channel-card {
-    background: var(--soft);
-    border-radius: 12px;
-    padding: clamp(24px, 2.5vw, 34px);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 6px 24px rgba(17, 35, 54, 0.05);
     transition:
-      transform 0.22s,
-      box-shadow 0.22s;
+      transform 0.24s,
+      border-color 0.24s,
+      box-shadow 0.24s;
   }
   .channel-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(17, 35, 54, 0.07);
+    transform: translateY(-4px);
+    border-color: var(--accent-border);
+    box-shadow: 0 16px 36px rgba(4, 113, 188, 0.11);
   }
-  .channel-top {
+  .channel-media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f4f9fe 0%, #ffffff 100%);
+    border-bottom: 1px solid var(--line);
+  }
+  .channel-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .channel-card:hover .channel-media img {
+    transform: scale(1.05);
+  }
+  .media-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--accent-border);
+    box-shadow: 0 4px 12px rgba(17, 35, 54, 0.08);
+  }
+  .channel-body {
+    padding: clamp(24px, 2.4vw, 32px);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-  .channel-idx {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--accent);
-    letter-spacing: 0.06em;
+    flex-direction: column;
+    flex: 1;
   }
   .channel-head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     color: var(--ink);
   }
-  .channel-head :global(svg) {
+  .channel-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
     color: var(--accent);
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
   }
   .channel-card h3 {
-    font-size: clamp(20px, 1.5vw, 26px);
+    font-size: clamp(20px, 1.5vw, 24px);
     color: var(--ink);
   }
   .channel-desc {
-    margin-top: 10px;
-    font-size: 15px;
+    margin-top: 12px;
+    font-size: 14.5px;
     line-height: 1.75;
+    color: var(--gray);
   }
   .channel-prep {
-    margin-top: 20px;
-    padding-top: 18px;
+    margin-top: 22px;
+    padding-top: 20px;
     border-top: 1px solid var(--line);
   }
   .prep-label {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--ink);
-    margin-bottom: 10px;
-    letter-spacing: 0.02em;
+    margin-bottom: 12px;
+    letter-spacing: 0.03em;
   }
   .prep-list {
     list-style: none;
     padding: 0;
     margin: 0;
     display: grid;
-    gap: 8px;
+    gap: 10px;
   }
   .prep-list li {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    gap: 8px;
-    font-size: 14px;
+    gap: 9px;
+    font-size: 13.5px;
     color: var(--gray);
     line-height: 1.55;
   }
   .prep-list li :global(svg) {
     color: var(--accent);
-    margin-top: 4px;
+    margin-top: 3px;
   }
   .channel-foot {
     margin-top: auto;
-    padding-top: 24px;
+    padding-top: 26px;
   }
-  .channel-foot .link {
-    font-size: 15px;
-    color: var(--accent);
+  .channel-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    transition:
+      background-color 0.22s,
+      border-color 0.22s,
+      color 0.22s,
+      transform 0.22s;
+  }
+  .channel-action-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+  .channel-action-btn:hover :global(svg) {
+    transform: translateX(3px);
   }
 
   /* M3: 轻量浅色对接边界提示带（1B） */
   .boundary-band {
-    margin-top: clamp(24px, 2.8vw, 40px);
+    margin-top: clamp(32px, 3.6vw, 52px);
     background: var(--soft);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: clamp(20px, 2.2vw, 28px);
+    border-radius: 14px;
+    padding: clamp(22px, 2.4vw, 30px);
   }
   .boundary-head {
     display: flex;

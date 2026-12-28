@@ -12,16 +12,11 @@ import {
   pages,
   bannerMedia,
 } from '../data/site';
-import { cases } from '../data/cases';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowDown from 'lucide-astro/ArrowDown';
 
 const categoryMap = new Map(categories.map((c) => [c.id, c]));
-
-const sceneCaseCounts = new Map(
-  scenes.map((s) => [s.id, cases.filter((c) => c.scene === s.id).length]),
-);
 
 const deliverySteps = [
   [
@@ -185,36 +180,6 @@ const architecturePillars = [
           ))}
         </div>
       </div>
-
-      <div class="overview-block">
-        <div class="overview-subhead">
-          <span class="subhead-kicker">QUICK LOCATOR</span>
-          <h3>四大典型应用场景快速定位</h3>
-        </div>
-        <div class="overview-scenes">
-          {scenes.map((s, i) => (
-            <article
-              class="overview-scene-card"
-              data-overview-scene={s.id}
-              data-enter
-            >
-              <div class="overview-scene-top">
-                <span class="overview-scene-idx" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <a class="overview-scene-detail" href={solutionPath(s.id)}>
-                  完整方案 <ArrowUpRight size={13} aria-hidden="true" />
-                </a>
-              </div>
-              <h4>{s.name}</h4>
-              <p class="overview-scene-title">{s.title}</p>
-              <a class="overview-scene-jump" href={'#' + s.id}>
-                定位下方导览 <ArrowDown size={14} aria-hidden="true" />
-              </a>
-            </article>
-          ))}
-        </div>
-      </div>
     </div>
   </section>
 
@@ -230,12 +195,8 @@ const architecturePillars = [
                 data-scene-nav={s.id}
                 aria-current={i === 0 ? 'true' : undefined}
               >
-                <span class="rail-idx" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
                 <span class="rail-text">
                   <strong>{s.name}</strong>
-                  <small>{s.en}</small>
                 </span>
               </a>
             ))}
@@ -245,7 +206,6 @@ const architecturePillars = [
         <div class="scene-cards">
           {scenes.map((s, i) => {
             const req = sceneRequirement(s);
-            const caseCount = sceneCaseCounts.get(s.id) ?? 0;
             const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=${encodeURIComponent(req)}`;
 
             return (
@@ -278,33 +238,6 @@ const architecturePillars = [
                         </div>
                       ))}
                     </dl>
-
-                    <div class="scene-meta-row">
-                      <div class="role-pills" aria-label="关联系统品类">
-                        {s.systemRoles.map((r) => {
-                          const cat = categoryMap.get(r.categoryId);
-                          return (
-                            <a
-                              class="role-pill"
-                              href={categoryPath(r.categoryId)}
-                              title={r.role}
-                            >
-                              {cat?.name ?? r.categoryId}
-                            </a>
-                          );
-                        })}
-                      </div>
-
-                      {caseCount > 0 && (
-                        <a
-                          class="case-count-link"
-                          href={`/cases/?scene=${s.id}`}
-                        >
-                          关联案例 {caseCount} 项
-                          <ArrowUpRight size={14} aria-hidden="true" />
-                        </a>
-                      )}
-                    </div>
 
                     <div class="scene-card-actions">
                       <a class="btn" href={solutionPath(s.id)}>
@@ -735,112 +668,34 @@ const architecturePillars = [
     color: #ffffff;
   }
 
-  .overview-scenes {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(14px, 1.6vw, 20px);
-  }
-  .overview-scene-card {
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 18px 20px;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    transition:
-      transform 0.2s,
-      border-color 0.2s,
-      box-shadow 0.2s;
-  }
-  .overview-scene-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent-border);
-    box-shadow: 0 8px 22px rgba(4, 113, 188, 0.08);
-  }
-  .overview-scene-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .overview-scene-idx {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--accent);
-    background: var(--accent-tint);
-    padding: 3px 8px;
-    border-radius: 6px;
-  }
-  .overview-scene-detail {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--gray);
-    white-space: nowrap;
-  }
-  .overview-scene-detail:hover {
-    color: var(--accent);
-  }
-  .overview-scene-card h4 {
-    margin: 0;
-    font-size: 17px;
-    color: var(--ink);
-    line-height: 1.35;
-  }
-  .overview-scene-title {
-    margin: 6px 0 0;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: var(--gray);
-  }
-  .overview-scene-jump {
-    margin-top: auto;
-    padding-top: 14px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-    white-space: nowrap;
-  }
-  .overview-scene-jump:hover {
-    color: var(--accent-dark);
-  }
-
-  /* 2. 中部双栏场景导览区（浅灰全宽通栏） */
+  /* 2. 中部双栏场景导览区（浅灰全宽通栏 · 窄导航 + 宽大舒展案例卡） */
   .scene-directory {
     background: var(--soft);
   }
   .solutions-shell {
     display: grid;
-    grid-template-columns: 188px minmax(0, 1fr);
-    gap: clamp(28px, 3vw, 48px);
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: clamp(20px, 2.2vw, 32px);
     align-items: start;
   }
 
-  /* 左侧桌面竖向导航（S2=B 纯场景导航） */
+  /* 左侧桌面紧凑纯中文竖向导航（去序号、去英文、收窄宽度） */
   .scene-rail {
     position: sticky;
     top: calc(var(--header-height) + 28px);
     background: #ffffff;
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 16px 0;
+    border-radius: 12px;
+    padding: 12px 0;
   }
   .rail-label {
-    padding: 0 18px 10px;
-    font-size: 12px;
+    padding: 0 14px 9px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: var(--gray);
     border-bottom: 1px solid var(--line);
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .rail-nav {
     display: flex;
@@ -849,9 +704,8 @@ const architecturePillars = [
   }
   .rail-nav a {
     display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px 18px 12px 15px;
+    align-items: center;
+    padding: 11px 14px 11px 12px;
     border-left: 3px solid transparent;
     color: var(--gray);
     transition:
@@ -868,92 +722,86 @@ const architecturePillars = [
     color: var(--accent);
     background: var(--accent-tint);
   }
-  .rail-idx {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    font-weight: 700;
-    opacity: 0.78;
-    margin-top: 2px;
-    flex-shrink: 0;
-  }
   .rail-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    display: block;
     min-width: 0;
   }
   .rail-text strong {
-    font-size: 15px;
+    font-size: 14.5px;
     line-height: 1.3;
     color: inherit;
-  }
-  .rail-text small {
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    opacity: 0.72;
+    white-space: nowrap;
   }
 
-  /* 右侧精炼场景导览卡（S3=A 极致导览卡） */
+  /* 右侧宽幅大气场景导览卡（加大宽高 + 更高图片占比 + 悬停放大） */
   .scene-cards {
     display: grid;
-    gap: clamp(20px, 2.2vw, 28px);
+    gap: clamp(24px, 2.6vw, 34px);
     min-width: 0;
   }
   .scene-card {
     background: #ffffff;
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: clamp(20px, 2.2vw, 28px);
+    border-radius: 16px;
+    padding: clamp(24px, 2.6vw, 36px);
     scroll-margin-top: calc(var(--header-height) + 28px);
     min-width: 0;
+    box-shadow: 0 4px 18px rgba(17, 35, 54, 0.04);
   }
   .scene-card-inner {
     display: grid;
-    grid-template-columns: 38% minmax(0, 1fr);
-    gap: clamp(20px, 2.4vw, 32px);
-    align-items: center;
+    grid-template-columns: 48% minmax(0, 1fr);
+    gap: clamp(24px, 2.8vw, 40px);
+    align-items: stretch;
     min-width: 0;
   }
   .scene-media {
     width: 100%;
+    height: 100%;
+    min-height: clamp(300px, 25vw, 400px);
     min-width: 0;
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
-    aspect-ratio: 3 / 2;
     background: var(--line);
   }
   .scene-media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .scene-media:hover img {
+    transform: scale(1.07);
   }
   .scene-body {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    justify-content: center;
+    gap: 20px;
     min-width: 0;
+    padding-block: 6px;
   }
   .scene-head h3 {
-    margin: 6px 0 8px;
-    font-size: clamp(20px, 1.55vw, 26px);
+    margin: 6px 0 10px;
+    font-size: clamp(21px, 1.7vw, 28px);
     color: var(--ink);
   }
   .scene-intro {
     font-size: 15px;
-    line-height: 1.75;
+    line-height: 1.8;
     color: var(--gray);
   }
   .scene-metrics {
     margin: 0;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 10px;
+    gap: 12px;
   }
   .metric-item {
     background: var(--soft);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 12px 14px;
     min-width: 0;
   }
   .metric-item dt {
@@ -963,37 +811,17 @@ const architecturePillars = [
   }
   .metric-item dd {
     margin: 0;
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 600;
     color: var(--ink);
-    line-height: 1.4;
-  }
-  .scene-meta-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 16px;
-    flex-wrap: wrap;
-    padding-top: 2px;
-  }
-  .case-count-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-    white-space: nowrap;
-  }
-  .case-count-link:hover {
-    color: var(--accent-dark);
+    line-height: 1.45;
   }
   .scene-card-actions {
     display: flex;
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
-    padding-top: 4px;
+    padding-top: 6px;
   }
   .scene-card-actions .btn {
     height: 44px;
@@ -1080,9 +908,6 @@ const architecturePillars = [
     .pillar-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .overview-scenes {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 
     /* 双栏转为单栏，隐藏桌面竖向导航 */
     .solutions-shell {
@@ -1166,6 +991,10 @@ const architecturePillars = [
       grid-template-columns: minmax(0, 1fr);
       gap: 18px;
     }
+    .scene-media {
+      min-height: 0;
+      aspect-ratio: 3 / 2;
+    }
     .scene-metrics {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1198,9 +1027,6 @@ const architecturePillars = [
     .stat-card {
       padding: 14px 12px;
     }
-    .overview-scenes {
-      grid-template-columns: minmax(0, 1fr);
-    }
     .overview-actions .btn {
       width: 100%;
       justify-content: center;
@@ -1210,7 +1036,7 @@ const architecturePillars = [
   @media (prefers-reduced-motion: reduce) {
     .mobile-scene-rail,
     .pillar-card,
-    .overview-scene-card {
+    .scene-media img {
       transition: none;
       transform: none;
     }

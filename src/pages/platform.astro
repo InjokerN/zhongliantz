@@ -9,43 +9,30 @@ import {
   companyDetailPath,
 } from '../data/site';
 import {
+  platformSideNav,
   miniProgramAssets,
   platformOverview,
-  ecosystemBento,
   peerSourcing,
   tradeInData,
   warrantyData,
+  partnerProgram,
+  salesProgram,
   dispatchNetwork,
-  platformRoles,
   channelMatrix,
 } from '../data/platform';
+import ArrowDown from 'lucide-astro/ArrowDown';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import Check from 'lucide-astro/Check';
-import Factory from 'lucide-astro/Factory';
-import Package from 'lucide-astro/Package';
 import RefreshCw from 'lucide-astro/RefreshCw';
 import ShieldCheck from 'lucide-astro/ShieldCheck';
-import Radar from 'lucide-astro/Radar';
-import Users from 'lucide-astro/Users';
-import Sparkles from 'lucide-astro/Sparkles';
 import Smartphone from 'lucide-astro/Smartphone';
 import Globe from 'lucide-astro/Globe';
 import ShoppingBag from 'lucide-astro/ShoppingBag';
 import MessageSquare from 'lucide-astro/MessageSquare';
-import QrCode from 'lucide-astro/QrCode';
 import MapPin from 'lucide-astro/MapPin';
 import Wrench from 'lucide-astro/Wrench';
-
-const bentoIcons = {
-  factory: Factory,
-  warehouse: Package,
-  refresh: RefreshCw,
-  shield: ShieldCheck,
-  radar: Radar,
-  users: Users,
-  sparkles: Sparkles,
-};
+import X from 'lucide-astro/X';
 
 const channelIcons = {
   miniprogram: Smartphone,
@@ -59,15 +46,29 @@ const initialScreen = miniProgramAssets.screens[0];
 
 <BaseLayout page="platform">
   <div class="platform-page">
-    <!-- M1: 深曜石旗舰巨幕 Hero（暗夜工业蓝黑 × 热泵侠烈焰橙 + 真实小程序交互展台） -->
-    <section class="platform-hero">
+    <!-- 宽屏左侧零遮挡悬浮侧边导航栏（替代原冗余导览板块） -->
+    <nav class="platform-side-nav" aria-label="产业平台章节导览">
+      {platformSideNav.map((item, idx) => (
+        <a
+          class:list={['side-nav-item', idx === 0 && 'is-active']}
+          href={item.href}
+          data-side-link={item.id}
+        >
+          <span class="side-dot" aria-hidden="true"></span>
+          <span>{item.label}</span>
+        </a>
+      ))}
+    </nav>
+
+    <!-- M1: 浅色高能旗舰 Hero（去重精简 + 真实小程序展台 + 点击二维码居中弹窗） -->
+    <section id="hero" class="platform-hero">
       <div class="hero-backdrop" aria-hidden="true">
         <div class="hero-grid-lines"></div>
         <div class="hero-glow-orange"></div>
         <div class="hero-glow-blue"></div>
       </div>
 
-      <div class="wrap hero-inner">
+      <div class="wrap hero-inner" data-screen-switcher>
         <div class="hero-main" data-enter>
           <div class="brand-lockup">
             <div class="logo-plaque">
@@ -92,33 +93,57 @@ const initialScreen = miniProgramAssets.screens[0];
 
           <p class="hero-lead">{platformOverview.lead}</p>
 
-          <div class="hero-ctas">
-            <a class="btn-rpx-primary" href="#miniprogram">
-              <QrCode size={18} aria-hidden="true" />
-              微信扫码体验小程序
-              <ArrowRight size={17} aria-hidden="true" />
-            </a>
-            <a class="btn-rpx-ghost" href="#ecosystem">
-              探索七大生态能力
-              <ArrowRight size={16} aria-hidden="true" />
-            </a>
+          <div class="hero-left-cards">
+            <div class="screen-meta-card">
+              <span class="meta-badge" data-screen-badge>
+                {initialScreen.badge}
+              </span>
+              <h2 class="meta-title" data-screen-title>
+                {initialScreen.title}
+              </h2>
+              <p class="meta-caption" data-screen-caption>
+                {initialScreen.caption}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              class="hero-qr-card"
+              data-qr-open
+              data-qr-title="微信扫码打开「热泵侠」小程序"
+              aria-label="点击放大热泵侠微信小程序太阳码"
+            >
+              <div class="hero-qr-frame">
+                <img
+                  src={miniProgramAssets.qrImage}
+                  alt="热泵侠微信小程序太阳码"
+                  width={miniProgramAssets.qrWidth}
+                  height={miniProgramAssets.qrHeight}
+                />
+              </div>
+              <div class="hero-qr-copy">
+                <strong>微信扫一扫</strong>
+                <span>点击放大居中扫码</span>
+                <em>买卖 · 换新 · 保修 · 接单</em>
+              </div>
+            </button>
           </div>
 
-          <nav class="role-anchors" aria-label="快速直达核心业务">
-            {platformOverview.anchors.map((anchor) => (
-              <a class="anchor-card" href={anchor.href}>
+          <nav class="hero-pillars" aria-label="平台四大核心业务直达">
+            {platformOverview.highlights.map((item) => (
+              <a class="hero-pillar" href={item.href}>
                 <div>
-                  <b>{anchor.label}</b>
-                  <small>{anchor.hint}</small>
+                  <span class="pillar-label">{item.label}</span>
+                  <strong class="pillar-value">{item.value}</strong>
                 </div>
-                <ArrowRight size={15} aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </a>
             ))}
           </nav>
         </div>
 
         <div class="hero-stage" data-enter>
-          <div class="phone-showcase" data-screen-switcher>
+          <div class="phone-showcase">
             <div class="phone-column">
               <div class="phone-bezel">
                 <div class="phone-top-bar" aria-hidden="true">
@@ -156,119 +181,29 @@ const initialScreen = miniProgramAssets.screens[0];
                 ))}
               </div>
             </div>
-
-            <div class="stage-side">
-              <div class="screen-meta-card">
-                <span class="meta-badge" data-screen-badge>
-                  {initialScreen.badge}
-                </span>
-                <h2 class="meta-title" data-screen-title>
-                  {initialScreen.title}
-                </h2>
-                <p class="meta-caption" data-screen-caption>
-                  {initialScreen.caption}
-                </p>
-              </div>
-
-              <a class="hero-qr-card" href="#miniprogram" aria-label="查看热泵侠微信小程序大图太阳码">
-                <div class="hero-qr-frame">
-                  <img
-                    src={miniProgramAssets.qrImage}
-                    alt="热泵侠微信小程序太阳码"
-                    width={miniProgramAssets.qrWidth}
-                    height={miniProgramAssets.qrHeight}
-                  />
-                </div>
-                <div class="hero-qr-copy">
-                  <strong>微信扫一扫</strong>
-                  <span>立即打开热泵侠小程序</span>
-                  <em>买卖 · 换新 · 保修 · 接单</em>
-                </div>
-              </a>
-            </div>
           </div>
         </div>
       </div>
 
-      <div class="wrap">
-        <dl class="hero-pillars" aria-label="平台四大核心格局">
-          {platformOverview.highlights.map((item) => (
-            <div class="hero-pillar">
-              <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
-            </div>
-          ))}
-        </dl>
+      <div class="wrap hero-bottom-cta">
+        <a class="btn-rpx-outline-hero" href="#supply">
+          探索核心业务
+          <ArrowDown size={16} aria-hidden="true" />
+        </a>
       </div>
     </section>
 
-    <!-- M2: 七大能力全景生态图（建筑感 12 列不对称 Bento Grid） -->
-    <section id="ecosystem" class="section ecosystem-section">
-      <div class="wrap">
-        <div class="rpx-section-head">
-          <div class="rpx-eyebrow">ECOSYSTEM ARCHITECTURE</div>
-          <div class="row section-head-row">
-            <h2>一个橙色小程序，打通产、囤、销、换、保、装、推全链路</h2>
-            <a class="rpx-inline-link" href="#miniprogram">
-              直达小程序太阳码 <ArrowRight size={16} aria-hidden="true" />
-            </a>
-          </div>
-          <p class="section-sub">
-            热泵侠不是单一展示页，而是围绕暖通与水系统真实交易、本地服务履约与多角色共赢打造的产业互联网中枢。
-          </p>
-        </div>
-
-        <div class="bento-grid">
-          {ecosystemBento.map((tile) => {
-            const Icon = bentoIcons[tile.icon];
-            const isHeroTile = tile.span === 'wide';
-            return (
-              <a
-                class:list={[
-                  'bento-card',
-                  `is-${tile.tone}`,
-                  isHeroTile && 'is-wide',
-                ]}
-                href={tile.href}
-                data-enter
-              >
-                <div class="bento-top">
-                  <span class="bento-icon" aria-hidden="true">
-                    <Icon size={21} />
-                  </span>
-                  <span class="bento-kicker">{tile.kicker}</span>
-                  <ArrowUpRight
-                    size={17}
-                    class="bento-arrow"
-                    aria-hidden="true"
-                  />
-                </div>
-                <h3>{tile.title}</h3>
-                <p>{tile.desc}</p>
-                <div class="bento-tags">
-                  {tile.tags.map((tag) => (
-                    <span>{tag}</span>
-                  ))}
-                </div>
-              </a>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-
-    <!-- M3: 双引擎超级货盘（集团蓝硬制造 × 热泵侠橙同行囤货仓） -->
+    <!-- M2: 双引擎超级货盘（集团蓝硬制造 × 热泵侠橙同行囤货仓 + 定制仓储插画） -->
     <section id="supply" class="section warm-soft">
       <div class="wrap">
         <Title
           en="Dual-Engine Supply"
           title="双源超级货盘：集团硬制造 × 同行囤货仓"
           link="/products/"
-          label="进入集团完整产品中心"
+          label="进入集团产品中心"
         />
 
         <div class="supply-grid">
-          <!-- 左翼：集团自有 5 企制造底座（蓝调锚定） -->
           <div class="supply-panel own-panel" data-enter>
             <div class="panel-head">
               <div>
@@ -278,7 +213,7 @@ const initialScreen = miniProgramAssets.screens[0];
               <span class="rpx-pill is-blue">源头工厂直发</span>
             </div>
             <p class="panel-intro">
-              由{brand.name}旗下 5 家实业制造企业直接供货，全面覆盖热泵、水泵、水箱、电控、太阳能与光伏六大核心设备系列，所有主力机型同步直通热泵侠小程序商城。
+              {brand.name}旗下 5 家实业企业直供热泵、水泵、水箱、电控、太阳能与光伏六大系列，主力机型直通小程序商城。
             </p>
             <div class="firm-index">
               {productFirms.map((firm) => {
@@ -313,7 +248,6 @@ const initialScreen = miniProgramAssets.screens[0];
             </div>
           </div>
 
-          <!-- 右翼：同行优秀产品集中囤货仓（烈焰橙锚定） -->
           <div class="supply-panel peer-panel" data-enter>
             <div class="panel-head">
               <div>
@@ -324,35 +258,54 @@ const initialScreen = miniProgramAssets.screens[0];
             </div>
             <p class="panel-intro">{peerSourcing.intro}</p>
 
+            <div class="visual-banner">
+              <img
+                src={peerSourcing.image}
+                alt="热泵侠同行优品集中囤货仓"
+                width="1200"
+                height="675"
+              />
+            </div>
+
             <div class="peer-pillars">
               {peerSourcing.pillars.map((pillar) => (
                 <div class="peer-pillar-item">
-                  <div class="peer-pillar-head">
-                    <strong>{pillar.title}</strong>
-                    <span>{pillar.scope}</span>
-                  </div>
+                  <strong>{pillar.title}</strong>
                   <p>{pillar.detail}</p>
                 </div>
               ))}
             </div>
 
-            <div class="peer-criteria">
-              <div class="sub-label">平台选品与囤货原则</div>
-              <ul class="rpx-check-list is-orange">
-                {peerSourcing.criteria.map((item) => (
-                  <li>
-                    <Check size={15} aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+            <div class="peer-chips">
+              {peerSourcing.chips.map((chip) => (
+                <span>
+                  <Check size={13} aria-hidden="true" />
+                  {chip}
+                </span>
+              ))}
             </div>
 
             <div class="panel-foot-dual">
-              <a class="btn-rpx-primary is-compact" href="#miniprogram">
-                {peerSourcing.ctaLabel}
-                <ArrowRight size={16} aria-hidden="true" />
-              </a>
+              <span class="qr-popover-wrap">
+                <a
+                  class="btn-rpx-primary is-compact is-full"
+                  href="#miniprogram"
+                  data-qr-open
+                  data-qr-title={peerSourcing.qrTitle}
+                >
+                  {peerSourcing.ctaLabel}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+                <span class="qr-hover-popover" aria-hidden="true">
+                  <img
+                    src={miniProgramAssets.qrImage}
+                    alt=""
+                    width="178"
+                    height="178"
+                  />
+                  <em>微信扫一扫 · 点击放大</em>
+                </span>
+              </span>
               <a
                 class="btn-rpx-outline-orange"
                 href={`/contact/?topic=${encodeURIComponent(peerSourcing.ctaTopic)}&item=${encodeURIComponent(peerSourcing.ctaItem)}`}
@@ -369,23 +322,19 @@ const initialScreen = miniProgramAssets.screens[0];
       </div>
     </section>
 
-    <!-- M4: 交易信任双护城河（以旧换新 × 官方产品保修） -->
+    <!-- M3: 交易信任双护城河（精简文字 · 以旧换新 × 官方产品保修） -->
     <section id="trust" class="section trust-section">
       <div class="wrap">
         <div class="rpx-section-head">
           <div class="rpx-eyebrow">TRADE-IN &amp; OFFICIAL WARRANTY</div>
-          <h2>买得更省心，用得更安心：以旧换新 × 官方保修</h2>
-          <p class="section-sub">
-            将设备采购与本地师傅履约网络深度打通，解决“旧机处理难、拆装两头找、售后响应慢”三大行业痛点。
-          </p>
+          <h2>买得省心，用得安心：以旧换新 × 官方保修</h2>
         </div>
 
         <div class="trust-grid">
-          <!-- 左盾：以旧换新（暖橙主调） -->
           <article class="trust-card is-tradein" data-enter>
             <div class="trust-card-head">
               <span class="trust-icon is-orange" aria-hidden="true">
-                <RefreshCw size={22} />
+                <RefreshCw size={20} />
               </span>
               <span class="rpx-pill is-orange">{tradeInData.badge}</span>
             </div>
@@ -406,18 +355,33 @@ const initialScreen = miniProgramAssets.screens[0];
 
             <p class="trust-note">{tradeInData.note}</p>
             <div class="trust-foot">
-              <a class="btn-rpx-primary is-compact" href="#miniprogram">
-                扫码进入「以旧换新」
-                <ArrowRight size={16} aria-hidden="true" />
-              </a>
+              <span class="qr-popover-wrap">
+                <a
+                  class="btn-rpx-primary is-compact"
+                  href="#miniprogram"
+                  data-qr-open
+                  data-qr-title={tradeInData.qrTitle}
+                >
+                  扫码进入「以旧换新」
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+                <span class="qr-hover-popover" aria-hidden="true">
+                  <img
+                    src={miniProgramAssets.qrImage}
+                    alt=""
+                    width="178"
+                    height="178"
+                  />
+                  <em>微信扫一扫 · 点击放大</em>
+                </span>
+              </span>
             </div>
           </article>
 
-          <!-- 右盾：官方产品保修（蓝橙交融） -->
           <article class="trust-card is-warranty" data-enter>
             <div class="trust-card-head">
               <span class="trust-icon is-blue" aria-hidden="true">
-                <ShieldCheck size={22} />
+                <ShieldCheck size={20} />
               </span>
               <span class="rpx-pill is-blue">{warrantyData.badge}</span>
             </div>
@@ -427,9 +391,7 @@ const initialScreen = miniProgramAssets.screens[0];
             <div class="warranty-grid">
               {warrantyData.guarantees.map((item, idx) => (
                 <div class="warranty-item">
-                  <span class="warranty-idx" aria-hidden="true">
-                    0{idx + 1}
-                  </span>
+                  <span class="warranty-idx" aria-hidden="true">0{idx + 1}</span>
                   <strong>{item.title}</strong>
                   <p>{item.desc}</p>
                 </div>
@@ -438,10 +400,26 @@ const initialScreen = miniProgramAssets.screens[0];
 
             <p class="trust-note">{warrantyData.note}</p>
             <div class="trust-foot">
-              <a class="btn-rpx-blue-solid" href="#miniprogram">
-                小程序一键「安装报修」
-                <ArrowRight size={16} aria-hidden="true" />
-              </a>
+              <span class="qr-popover-wrap">
+                <a
+                  class="btn-rpx-blue-solid"
+                  href="#miniprogram"
+                  data-qr-open
+                  data-qr-title={warrantyData.qrTitle}
+                >
+                  扫码一键「安装报修」
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+                <span class="qr-hover-popover" aria-hidden="true">
+                  <img
+                    src={miniProgramAssets.qrImage}
+                    alt=""
+                    width="178"
+                    height="178"
+                  />
+                  <em>微信扫一扫 · 点击放大</em>
+                </span>
+              </span>
               <a
                 class="rpx-inline-link is-blue"
                 href="/contact/?topic=售后服务&item=热泵侠产品保修与售后咨询"
@@ -457,28 +435,219 @@ const initialScreen = miniProgramAssets.screens[0];
       </div>
     </section>
 
-    <!-- M5: 热泵界“货拉拉” —— 同城师傅即时接单网络（深曜石暗夜战情大屏压轴章） -->
-    <section id="dispatch" class="section dispatch-section">
-      <div class="dispatch-backdrop" aria-hidden="true">
-        <svg
-          class="dispatch-radar-svg"
-          viewBox="0 0 800 540"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <circle cx="620" cy="240" r="240" stroke="rgba(242,92,5,0.14)" stroke-dasharray="4 8" />
-          <circle cx="620" cy="240" r="165" stroke="rgba(242,92,5,0.18)" />
-          <circle cx="620" cy="240" r="92" stroke="rgba(4,113,188,0.18)" stroke-dasharray="3 6" />
-          <path d="M120 420 Q360 280 620 240" stroke="rgba(242,92,5,0.22)" stroke-width="1.5" />
-          <path d="M240 120 Q440 150 620 240" stroke="rgba(4,113,188,0.2)" stroke-width="1.5" />
-          <path d="M460 470 Q540 350 620 240" stroke="rgba(242,92,5,0.18)" stroke-width="1.5" />
-          <circle cx="620" cy="240" r="7" fill="#f25c05" />
-          <circle cx="240" cy="120" r="4.5" fill="#0471bc" />
-          <circle cx="120" cy="420" r="4.5" fill="#f25c05" />
-          <circle cx="460" cy="470" r="4.5" fill="#f25c05" />
-        </svg>
-      </div>
+    <!-- M4-1: 三路平等共赢 01/03 · 合伙人入驻（左 44% 会员商城实机特权台 × 右 56% 纵向阶梯特权流） -->
+    <section
+      id={partnerProgram.id}
+      class="section warm-soft winwin-section partner-section"
+      data-winwin-section
+    >
+      <div class="wrap">
+        <div class="winwin-head" data-enter>
+          <div>
+            <div class="rpx-eyebrow">{partnerProgram.eyebrow}</div>
+            <h2>{partnerProgram.title}</h2>
+          </div>
+          <span class="dark-orange-badge">{partnerProgram.badge}</span>
+        </div>
 
+        <p class="winwin-lead" data-enter>{partnerProgram.lead}</p>
+
+        <div class="partner-grid">
+          <aside class="partner-stage-card" aria-label="合伙人会员商城实机特权台" data-enter>
+            <div class="board-header">
+              <div class="board-title">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <strong>{partnerProgram.boardTitle}</strong>
+              </div>
+              <span class="board-meta">{partnerProgram.boardMeta}</span>
+            </div>
+
+            <div class="partner-stage-body">
+              <div class="partner-phone-frame">
+                <img
+                  src={partnerProgram.previewImage}
+                  alt="热泵侠合伙人会员商城小程序界面预览"
+                  width="414"
+                  height="780"
+                />
+              </div>
+
+              <div class="partner-metrics">
+                {partnerProgram.quickHighlights.map((item) => (
+                  <div class="partner-metric-item">
+                    <span>{item.label}</span>
+                    <strong>{item.value}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </aside>
+
+          <div class="partner-perks" data-enter>
+            {partnerProgram.perks.map((perk, idx) => (
+              <div class="partner-perk-item">
+                <span class="feat-num" aria-hidden="true">0{idx + 1}</span>
+                <div class="partner-perk-copy">
+                  <h3>{perk.title}</h3>
+                  <p>{perk.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="dispatch-foot winwin-foot" data-enter>
+          <ol class="onboarding-strip" aria-label="合伙人入驻三步流程">
+            {partnerProgram.steps.map((step, idx) => (
+              <li>
+                <span class="strip-idx" aria-hidden="true">0{idx + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="dispatch-actions">
+            <span class="qr-popover-wrap">
+              <a
+                class="btn-rpx-primary is-compact"
+                href={partnerProgram.qrAction.href}
+                data-qr-open
+                data-qr-title={partnerProgram.qrAction.qrTitle}
+              >
+                {partnerProgram.qrAction.label}
+                <ArrowRight size={16} aria-hidden="true" />
+              </a>
+              <span class="qr-hover-popover" aria-hidden="true">
+                <img
+                  src={miniProgramAssets.qrImage}
+                  alt=""
+                  width="178"
+                  height="178"
+                />
+                <em>微信扫一扫 · 点击放大</em>
+              </span>
+            </span>
+            <a
+              class="btn-rpx-ghost"
+              href={partnerProgram.contactAction.href}
+              data-open-contact
+              data-topic={partnerProgram.contactAction.topic}
+              data-item={partnerProgram.contactAction.item}
+            >
+              {partnerProgram.contactAction.label}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- M4-2: 三路平等共赢 02/03 · 兼职销售入驻（左 46% 适用人群 + 变现优势 × 右 54% 大尺度棚拍实景图） -->
+    <section
+      id={salesProgram.id}
+      class="section winwin-section sales-section"
+      data-winwin-section
+    >
+      <div class="wrap">
+        <div class="winwin-head" data-enter>
+          <div>
+            <div class="rpx-eyebrow">{salesProgram.eyebrow}</div>
+            <h2>{salesProgram.title}</h2>
+          </div>
+          <span class="dark-orange-badge">{salesProgram.badge}</span>
+        </div>
+
+        <p class="winwin-lead" data-enter>{salesProgram.lead}</p>
+
+        <div class="sales-grid">
+          <div class="sales-left-col" data-enter>
+            <div class="sales-audiences">
+              <span class="audience-label">适用人群</span>
+              <div class="audience-chips">
+                {salesProgram.audiences.map((person) => (
+                  <span class="audience-chip">{person}</span>
+                ))}
+              </div>
+            </div>
+
+            <div class="sales-advantages">
+              {salesProgram.advantages.map((adv, idx) => (
+                <div class="sales-adv-card">
+                  <div class="sales-adv-top">
+                    <span class="feat-num" aria-hidden="true">0{idx + 1}</span>
+                    <span class="rpx-pill is-orange">{adv.tag}</span>
+                  </div>
+                  <h3>{adv.title}</h3>
+                  <p>{adv.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="sales-visual-col" data-enter>
+            <div class="sales-visual-frame">
+              <img
+                src={salesProgram.visualImage}
+                alt={salesProgram.visualAlt}
+                width="1200"
+                height="860"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="dispatch-foot winwin-foot" data-enter>
+          <ol class="onboarding-strip" aria-label="兼职销售入驻三步流程">
+            {salesProgram.steps.map((step, idx) => (
+              <li>
+                <span class="strip-idx" aria-hidden="true">0{idx + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="dispatch-actions">
+            <span class="qr-popover-wrap">
+              <a
+                class="btn-rpx-primary is-compact"
+                href={salesProgram.qrAction.href}
+                data-qr-open
+                data-qr-title={salesProgram.qrAction.qrTitle}
+              >
+                {salesProgram.qrAction.label}
+                <ArrowRight size={16} aria-hidden="true" />
+              </a>
+              <span class="qr-hover-popover" aria-hidden="true">
+                <img
+                  src={miniProgramAssets.qrImage}
+                  alt=""
+                  width="178"
+                  height="178"
+                />
+                <em>微信扫一扫 · 点击放大</em>
+              </span>
+            </span>
+            <a
+              class="btn-rpx-ghost"
+              href={salesProgram.contactAction.href}
+              data-open-contact
+              data-topic={salesProgram.contactAction.topic}
+              data-item={salesProgram.contactAction.item}
+            >
+              {salesProgram.contactAction.label}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- M5: 三路平等共赢 03/03 · 热泵界“货拉拉” —— 同城师傅即时接单网络 -->
+    <section
+      id="dispatch"
+      class="section dispatch-section"
+      data-winwin-section
+    >
       <div class="wrap dispatch-inner">
         <div class="dispatch-head" data-enter>
           <div>
@@ -494,14 +663,25 @@ const initialScreen = miniProgramAssets.screens[0];
         <p class="dispatch-lead" data-enter>{dispatchNetwork.lead}</p>
 
         <div class="dispatch-grid">
-          <div class="dispatch-features" data-enter>
-            {dispatchNetwork.features.map((feat, idx) => (
-              <div class="dispatch-feat-card">
-                <span class="feat-num" aria-hidden="true">0{idx + 1}</span>
-                <h3>{feat.title}</h3>
-                <p>{feat.desc}</p>
-              </div>
-            ))}
+          <div class="dispatch-left-col" data-enter>
+            <div class="dispatch-visual">
+              <img
+                src={dispatchNetwork.image}
+                alt="热泵侠同城师傅即时调度网络"
+                width="1200"
+                height="675"
+              />
+            </div>
+
+            <div class="dispatch-features">
+              {dispatchNetwork.features.map((feat, idx) => (
+                <div class="dispatch-feat-card">
+                  <span class="feat-num" aria-hidden="true">0{idx + 1}</span>
+                  <h3>{feat.title}</h3>
+                  <p>{feat.desc}</p>
+                </div>
+              ))}
+            </div>
           </div>
 
           <aside class="dispatch-board" aria-label="同城工单流转机制示意" data-enter>
@@ -544,10 +724,26 @@ const initialScreen = miniProgramAssets.screens[0];
           </ol>
 
           <div class="dispatch-actions">
-            <a class="btn-rpx-primary" href="#miniprogram">
-              {dispatchNetwork.ctaPrimary}
-              <ArrowRight size={17} aria-hidden="true" />
-            </a>
+            <span class="qr-popover-wrap">
+              <a
+                class="btn-rpx-primary is-compact"
+                href="#miniprogram"
+                data-qr-open
+                data-qr-title={dispatchNetwork.qrTitle}
+              >
+                {dispatchNetwork.ctaPrimary}
+                <ArrowRight size={16} aria-hidden="true" />
+              </a>
+              <span class="qr-hover-popover" aria-hidden="true">
+                <img
+                  src={miniProgramAssets.qrImage}
+                  alt=""
+                  width="178"
+                  height="178"
+                />
+                <em>微信扫一扫 · 点击放大</em>
+              </span>
+            </span>
             <a
               class="btn-rpx-ghost"
               href="/contact/?topic=渠道合作&item=热泵侠安装师傅与区域服务网点合作"
@@ -563,111 +759,7 @@ const initialScreen = miniProgramAssets.screens[0];
       </div>
     </section>
 
-    <!-- M6: 三路事业入驻大厅（合伙人 × 兼职销售 × 认证师傅） -->
-    <section id="roles" class="section warm-soft roles-section">
-      <div class="wrap">
-        <div class="rpx-section-head">
-          <div class="rpx-eyebrow">ECOSYSTEM ONBOARDING</div>
-          <div class="row section-head-row">
-            <h2>三路事业共赢入驻，按角色直达专属通道</h2>
-            <div class="role-jump-pills" role="tablist" aria-label="聚焦查看入驻角色">
-              {platformRoles.map((role, idx) => (
-                <button
-                  type="button"
-                  role="tab"
-                  class:list={['role-jump-pill', idx === 0 && 'is-active']}
-                  aria-selected={idx === 0 ? 'true' : 'false'}
-                  data-role-focus={role.id}
-                >
-                  {role.tabLabel}
-                </button>
-              ))}
-            </div>
-          </div>
-          <p class="section-sub">
-            无论您是拿货做工程的区域合伙人、手握人脉的兼职推客，还是身怀绝技的本地安装师傅，热泵侠小程序都为您准备好清晰透明的收益与成长体系。
-          </p>
-        </div>
-
-        <div class="role-grid">
-          {platformRoles.map((role, idx) => (
-            <article
-              class:list={[
-                'role-card',
-                `is-${role.tone}`,
-                idx === 0 && 'is-featured',
-              ]}
-              id={role.id}
-              data-role-card={role.id}
-              data-enter
-            >
-              <div class="role-card-top">
-                <span class:list={['rpx-pill', `is-${role.tone}`]}>
-                  {role.badge}
-                </span>
-                <span class="role-tab-name">{role.tabLabel}</span>
-              </div>
-
-              <h3>{role.title}</h3>
-
-              <div class:list={['role-benefit-box', `is-${role.tone}`]}>
-                <strong>{role.headlineBenefit}</strong>
-              </div>
-
-              <p class="role-desc">{role.desc}</p>
-
-              <ul class:list={['rpx-check-list', `is-${role.tone}`]}>
-                {role.points.map((point) => (
-                  <li>
-                    <Check size={15} aria-hidden="true" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div class="role-steps-box">
-                <div class="role-steps-label">三步快速入驻</div>
-                <ol class="role-steps-list">
-                  {role.steps.map((step, sIdx) => (
-                    <li>
-                      <span aria-hidden="true">{sIdx + 1}</span>
-                      <p>{step}</p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              <div class="role-foot">
-                {role.actions.map((action) => (
-                  <a
-                    class={
-                      action.primary
-                        ? role.tone === 'orange'
-                          ? 'btn-rpx-primary is-compact is-full'
-                          : 'btn-rpx-blue-solid is-full'
-                        : 'btn-rpx-subtle is-full'
-                    }
-                    href={action.href}
-                    data-open-contact={action.openContact ? '' : undefined}
-                    data-topic={action.topic}
-                    data-item={action.item}
-                  >
-                    {action.label}
-                    {action.openContact ? (
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    ) : (
-                      <ArrowRight size={16} aria-hidden="true" />
-                    )}
-                  </a>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- M7: 小程序太阳码直达总站 & 集团多端护航 -->
+    <!-- M6: 小程序太阳码直达总站 & 集团多端协同 -->
     <section id="miniprogram" class="section finale-section">
       <div class="wrap">
         <div class="qr-banner" data-enter>
@@ -691,39 +783,20 @@ const initialScreen = miniProgramAssets.screens[0];
             <h2>{miniProgramAssets.scanTitle}</h2>
             <p class="qr-banner-lead">{miniProgramAssets.scanSub}</p>
 
-            <ul class="qr-checklist">
-              <li>
-                <Check size={15} aria-hidden="true" />
-                <span>自产 5 企 + 同行严选囤货一站配齐</span>
-              </li>
-              <li>
-                <Check size={15} aria-hidden="true" />
-                <span>以旧换新评估与官方电子保修一键办理</span>
-              </li>
-              <li>
-                <Check size={15} aria-hidden="true" />
-                <span>认证师傅同城即时抢单、完工透明结算</span>
-              </li>
-              <li>
-                <Check size={15} aria-hidden="true" />
-                <span>合伙人批采会员价 · 兼职销售零囤货赚佣</span>
-              </li>
-            </ul>
-
             <p class="qr-disclaimer">
-              提示：具体商品实时价格、合伙人阶梯优惠、以旧换新权益、产品保修条款与入驻政策，均以「热泵侠」微信小程序实时展示与对接确认为准。
+              具体商品实时价格、阶梯优惠、换新与保修条款均以「热泵侠」微信小程序实时展示为准。
             </p>
 
             <div class="qr-banner-actions">
               <a
-                class="btn-rpx-primary"
+                class="btn-rpx-primary is-compact"
                 href="/contact/?topic=渠道合作&item=热泵侠产业平台商务合作与入驻咨询"
                 data-open-contact
                 data-topic="渠道合作"
                 data-item="热泵侠产业平台商务合作与入驻咨询"
               >
-                大宗合作 / 入驻人工对接
-                <ArrowUpRight size={17} aria-hidden="true" />
+                大宗合作 / 人工对接
+                <ArrowUpRight size={16} aria-hidden="true" />
               </a>
               <a class="btn-rpx-ghost" href="/products/">
                 浏览集团产品目录
@@ -792,11 +865,36 @@ const initialScreen = miniProgramAssets.screens[0];
 
     <!-- 全站统一底部咨询区 -->
     <HomeInquiry />
+
+    <!-- 居中微信扫码大弹窗（所有扫码入口统一复用） -->
+    <dialog id="qr-modal" class="qr-modal" aria-labelledby="qr-modal-title">
+      <button
+        type="button"
+        class="qr-modal-close"
+        data-qr-close
+        aria-label="关闭扫码弹窗"
+      >
+        <X size={20} aria-hidden="true" />
+      </button>
+      <div class="qr-modal-body">
+        <span class="rpx-pill is-orange">热泵侠微信小程序</span>
+        <h3 id="qr-modal-title">微信扫码打开「热泵侠」小程序</h3>
+        <div class="qr-modal-frame">
+          <img
+            src={miniProgramAssets.qrImage}
+            alt="热泵侠微信小程序太阳码"
+            width={miniProgramAssets.qrWidth}
+            height={miniProgramAssets.qrHeight}
+          />
+        </div>
+        <p class="qr-modal-tip">打开微信扫一扫，直达对应服务与实时政策</p>
+      </div>
+    </dialog>
   </div>
 </BaseLayout>
 
 <script define:vars={{ screens: miniProgramAssets.screens }}>
-  // 1) 首屏热泵侠小程序真实界面切换器
+  // 1) 首屏小程序实机界面切换
   const switcher = document.querySelector('[data-screen-switcher]');
   if (switcher) {
     const tabs = Array.from(switcher.querySelectorAll('[data-screen-tab]'));
@@ -832,30 +930,65 @@ const initialScreen = miniProgramAssets.screens[0];
     });
   }
 
-  // 2) M6 三路事业入驻角色高亮聚焦切换
-  const roleButtons = Array.from(document.querySelectorAll('[data-role-focus]'));
-  const roleCards = Array.from(document.querySelectorAll('[data-role-card]'));
-  if (roleButtons.length && roleCards.length) {
-    roleButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const targetId = btn.getAttribute('data-role-focus');
-        roleButtons.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        roleCards.forEach((card) => {
-          const active = card.getAttribute('data-role-card') === targetId;
-          card.classList.toggle('is-featured', active);
-          if (active && window.innerWidth <= 960) {
-            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-        });
+  // 2) 全局居中扫码弹窗（点击任意 data-qr-open 打开，ESC/遮罩/关闭按钮退出）
+  const qrModal = document.getElementById('qr-modal');
+  const qrModalTitle = document.getElementById('qr-modal-title');
+  if (qrModal && typeof qrModal.showModal === 'function') {
+    const openQrModal = (title) => {
+      if (qrModalTitle && title) qrModalTitle.textContent = title;
+      if (!qrModal.open) qrModal.showModal();
+    };
+    document.querySelectorAll('[data-qr-open]').forEach((trigger) => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        openQrModal(
+          trigger.getAttribute('data-qr-title') ||
+            '微信扫码打开「热泵侠」小程序',
+        );
       });
+    });
+    qrModal.querySelector('[data-qr-close]')?.addEventListener('click', () => {
+      qrModal.close();
+    });
+    qrModal.addEventListener('click', (e) => {
+      if (e.target === qrModal) qrModal.close();
     });
   }
 
-  // 3) 渐进式入场动效（遵循 prefers-reduced-motion 且无脚本时完全可见）
+  // 3) 左侧悬浮侧边导航滚动高亮
+  const sideLinks = Array.from(document.querySelectorAll('[data-side-link]'));
+  if (sideLinks.length && 'IntersectionObserver' in window) {
+    const sectionIds = sideLinks
+      .map((a) => a.getAttribute('data-side-link'))
+      .filter(Boolean);
+    const sectionEls = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    const setActiveSide = (activeId) => {
+      sideLinks.forEach((link) => {
+        link.classList.toggle(
+          'is-active',
+          link.getAttribute('data-side-link') === activeId,
+        );
+      });
+    };
+
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length) {
+          setActiveSide(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.25, 0.5] },
+    );
+    sectionEls.forEach((el) => navObserver.observe(el));
+  }
+
+  // 4) 渐进式入场动效
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (
     !reduced.matches &&
@@ -871,11 +1004,11 @@ const initialScreen = miniProgramAssets.screens[0];
           if (reduced.matches || entry.boundingClientRect.top < 80) continue;
           entry.target.animate(
             [
-              { opacity: 0.35, transform: 'translateY(16px)' },
+              { opacity: 0.35, transform: 'translateY(14px)' },
               { opacity: 1, transform: 'none' },
             ],
             {
-              duration: 460,
+              duration: 440,
               delay: Math.min(order++, 3) * 45,
               easing: 'cubic-bezier(.2,.7,.2,1)',
               fill: 'backwards',
@@ -892,24 +1025,19 @@ const initialScreen = miniProgramAssets.screens[0];
 </script>
 
 <style>
-  /* 热泵侠产业平台专属“冷钢淬火 · 橙蓝共生”色彩体系 */
   .platform-page {
     --rpx-orange: #f25c05;
     --rpx-orange-deep: #d44800;
     --rpx-orange-glow: #ff8a3d;
-    --rpx-orange-light: #ffb57d;
     --rpx-orange-tint: #fff4ec;
     --rpx-orange-border: #ffd2b0;
-    --rpx-obsidian-950: #07101b;
-    --rpx-obsidian-900: #0d1c2e;
-    --rpx-obsidian-800: #142840;
     --rpx-warm-soft: #faf7f4;
     --rpx-warm-line: #ebe2da;
     overflow-x: clip;
   }
 
   :global(main) {
-    --pad: clamp(76px, 5.8vw, 112px);
+    --pad: clamp(64px, 5.2vw, 96px);
   }
   :global(#inquiry) {
     padding-top: var(--pad);
@@ -919,7 +1047,71 @@ const initialScreen = miniProgramAssets.screens[0];
     background: var(--rpx-warm-soft);
   }
 
-  /* 平台通用徽章、标题与按钮体系 */
+  /* =========================================================
+     左侧零遮挡悬浮侧边导航栏（>= 1280px 显示，<= 78px 宽）
+     ========================================================= */
+  .platform-side-nav {
+    display: none;
+  }
+  @media (min-width: 1280px) {
+    .platform-side-nav {
+      position: fixed;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      width: 78px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 6px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--rpx-orange-border);
+      box-shadow: 0 10px 26px rgba(17, 35, 54, 0.08);
+      backdrop-filter: blur(8px);
+    }
+    .side-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 5px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--gray);
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .side-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+      transition: background-color 0.2s, transform 0.2s;
+    }
+    .side-nav-item:hover {
+      color: var(--rpx-orange-deep);
+      background: var(--rpx-orange-tint);
+    }
+    .side-nav-item:hover .side-dot {
+      background: var(--rpx-orange);
+    }
+    .side-nav-item.is-active {
+      color: var(--rpx-orange-deep);
+      background: var(--rpx-orange-tint);
+      font-weight: 700;
+    }
+    .side-nav-item.is-active .side-dot {
+      background: var(--rpx-orange);
+      transform: scale(1.35);
+    }
+  }
+
+  /* =========================================================
+     通用标题、徽章、按钮与双态二维码浮层
+     ========================================================= */
   .rpx-eyebrow {
     display: inline-flex;
     align-items: center;
@@ -930,7 +1122,7 @@ const initialScreen = miniProgramAssets.screens[0];
     letter-spacing: 0.13em;
     color: var(--rpx-orange-deep);
     text-transform: uppercase;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .rpx-eyebrow::before {
     content: '';
@@ -939,48 +1131,19 @@ const initialScreen = miniProgramAssets.screens[0];
     border-radius: 2px;
     background: var(--rpx-orange);
   }
-  .rpx-eyebrow.is-on-dark {
-    color: var(--rpx-orange-glow);
-  }
-  .rpx-eyebrow.is-on-dark::before {
-    background: var(--rpx-orange-glow);
-  }
-
   .rpx-section-head {
-    margin-bottom: clamp(28px, 3vw, 44px);
+    margin-bottom: clamp(24px, 2.8vw, 38px);
   }
-  .section-head-row {
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 16px 28px;
-  }
-  .section-sub {
-    margin-top: 14px;
-    max-width: 48em;
-    font-size: 16px;
-    line-height: 1.85;
-    color: var(--gray);
-  }
-
   .rpx-inline-link {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 15px;
+    gap: 7px;
+    font-size: 14.5px;
     font-weight: 600;
-    color: var(--rpx-orange-deep);
+    color: var(--accent-dark);
     white-space: nowrap;
   }
   .rpx-inline-link:hover {
-    color: var(--rpx-orange);
-  }
-  .rpx-inline-link:hover :global(svg) {
-    transform: translateX(3px);
-  }
-  .rpx-inline-link.is-blue {
-    color: var(--accent-dark);
-  }
-  .rpx-inline-link.is-blue:hover {
     color: var(--accent);
   }
 
@@ -990,7 +1153,7 @@ const initialScreen = miniProgramAssets.screens[0];
     gap: 6px;
     font-size: 12px;
     font-weight: 700;
-    padding: 5px 12px;
+    padding: 4px 11px;
     border-radius: 999px;
     white-space: nowrap;
     flex-shrink: 0;
@@ -1013,17 +1176,18 @@ const initialScreen = miniProgramAssets.screens[0];
 
   .btn-rpx-primary,
   .btn-rpx-ghost,
+  .btn-rpx-outline-hero,
   .btn-rpx-outline-orange,
   .btn-rpx-blue-solid,
   .btn-rpx-subtle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    height: 52px;
-    padding: 0 24px;
+    gap: 9px;
+    height: 46px;
+    padding: 0 20px;
     border-radius: 8px;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 600;
     white-space: nowrap;
     transition:
@@ -1033,44 +1197,46 @@ const initialScreen = miniProgramAssets.screens[0];
       box-shadow 0.22s,
       transform 0.22s;
   }
-  .btn-rpx-primary.is-compact,
-  .btn-rpx-outline-orange,
-  .btn-rpx-blue-solid,
-  .btn-rpx-subtle {
-    height: 46px;
-    padding: 0 20px;
-    font-size: 14.5px;
-  }
   .is-full {
     width: 100%;
   }
-
   .btn-rpx-primary {
     background: linear-gradient(135deg, #ff6c17 0%, #e44b00 100%);
     color: #ffffff;
-    border: 1px solid rgba(255, 198, 158, 0.3);
-    box-shadow: 0 10px 26px rgba(242, 92, 5, 0.32);
+    border: 1px solid rgba(255, 198, 158, 0.35);
+    box-shadow: 0 8px 22px rgba(242, 92, 5, 0.26);
   }
   .btn-rpx-primary:hover {
     background: linear-gradient(135deg, #f25c05 0%, #c73f00 100%);
     color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 14px 32px rgba(242, 92, 5, 0.42);
+    box-shadow: 0 12px 28px rgba(242, 92, 5, 0.36);
   }
-
+  .btn-rpx-outline-hero {
+    height: 48px;
+    padding: 0 24px;
+    font-size: 15px;
+    background: #ffffff;
+    color: var(--rpx-orange-deep);
+    border: 1.5px solid var(--rpx-orange);
+    box-shadow: 0 6px 18px rgba(242, 92, 5, 0.1);
+  }
+  .btn-rpx-outline-hero:hover {
+    background: var(--rpx-orange);
+    color: #ffffff;
+    transform: translateY(-2px);
+  }
   .btn-rpx-ghost {
     background: #ffffff;
     color: var(--ink);
     border: 1.5px solid var(--rpx-orange-border);
-    box-shadow: 0 4px 12px rgba(17, 35, 54, 0.05);
   }
   .btn-rpx-ghost:hover {
     background: var(--rpx-orange-tint);
     border-color: var(--rpx-orange);
     color: var(--rpx-orange-deep);
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
-
   .btn-rpx-outline-orange {
     background: #ffffff;
     color: var(--rpx-orange-deep);
@@ -1079,10 +1245,7 @@ const initialScreen = miniProgramAssets.screens[0];
   .btn-rpx-outline-orange:hover {
     background: var(--rpx-orange-tint);
     border-color: var(--rpx-orange);
-    color: var(--rpx-orange-deep);
-    transform: translateY(-1px);
   }
-
   .btn-rpx-blue-solid {
     background: var(--accent);
     color: #ffffff;
@@ -1091,10 +1254,8 @@ const initialScreen = miniProgramAssets.screens[0];
   .btn-rpx-blue-solid:hover {
     background: var(--accent-dark);
     color: #ffffff;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 22px rgba(4, 113, 188, 0.24);
+    transform: translateY(-1px);
   }
-
   .btn-rpx-subtle {
     background: var(--rpx-warm-soft);
     color: var(--ink);
@@ -1106,29 +1267,91 @@ const initialScreen = miniProgramAssets.screens[0];
     color: var(--rpx-orange-deep);
   }
 
+  /* 双态二维码触发器：Hover 浮出二维码 + Click 弹窗 */
+  .qr-popover-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+  .qr-popover-wrap.is-full {
+    display: flex;
+    width: 100%;
+  }
+  .qr-hover-popover {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 12px);
+    transform: translate(-50%, 8px);
+    z-index: 45;
+    width: 212px;
+    padding: 14px 14px 12px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1.5px solid var(--rpx-orange);
+    box-shadow: 0 18px 40px rgba(17, 35, 54, 0.2);
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      visibility 0.2s ease;
+  }
+  .qr-hover-popover::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    transform: translateX(-50%);
+    border: 7px solid transparent;
+    border-top-color: var(--rpx-orange);
+  }
+  .qr-hover-popover img {
+    width: 178px;
+    height: 178px;
+    margin: 0 auto 8px;
+    object-fit: contain;
+  }
+  .qr-hover-popover em {
+    display: block;
+    font-style: normal;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--rpx-orange-deep);
+    white-space: nowrap;
+  }
+  @media (hover: hover) {
+    .qr-popover-wrap:hover .qr-hover-popover,
+    .qr-popover-wrap:focus-within .qr-hover-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+  }
+
   .rpx-check-list {
     list-style: none;
     padding: 0;
     margin: 0;
     display: grid;
-    gap: 10px;
+    gap: 8px;
   }
   .rpx-check-list li {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    gap: 9px;
+    gap: 8px;
     font-size: 14px;
-    line-height: 1.65;
-    color: var(--gray);
+    line-height: 1.55;
+    color: #464f5a;
   }
   .rpx-check-list.is-orange li :global(svg) {
     color: var(--rpx-orange);
-    margin-top: 4px;
+    margin-top: 3px;
   }
   .rpx-check-list.is-blue li :global(svg) {
     color: var(--accent);
-    margin-top: 4px;
+    margin-top: 3px;
   }
 
   .pulse-dot {
@@ -1153,7 +1376,7 @@ const initialScreen = miniProgramAssets.screens[0];
   }
 
   /* =========================================================
-     M1: 浅色高能旗舰巨幕 Hero（暖日浅底 × 热泵侠烈焰橙 + 真实小程序交互展台）
+     M1: 浅色高能旗舰 Hero（桌面端一屏可见）
      ========================================================= */
   .platform-hero {
     position: relative;
@@ -1164,9 +1387,18 @@ const initialScreen = miniProgramAssets.screens[0];
       #f3f8fd 100%
     );
     color: var(--ink);
-    padding-block: clamp(44px, 5vw, 76px) clamp(34px, 4vw, 54px);
+    padding-block: clamp(32px, 4vw, 52px) clamp(26px, 3vw, 40px);
     overflow: hidden;
     border-bottom: 1px solid var(--rpx-orange-border);
+  }
+  @media (min-width: 1121px) {
+    .platform-hero {
+      min-height: calc(100svh - var(--header-height));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: clamp(14px, 1.6vw, 22px) clamp(12px, 1.4vw, 18px);
+    }
   }
   .hero-backdrop {
     position: absolute;
@@ -1177,8 +1409,8 @@ const initialScreen = miniProgramAssets.screens[0];
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(242, 92, 5, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(242, 92, 5, 0.045) 1px, transparent 1px);
+      linear-gradient(rgba(242, 92, 5, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(242, 92, 5, 0.04) 1px, transparent 1px);
     background-size: 48px 48px;
     mask-image: radial-gradient(circle at 68% 42%, #000 32%, transparent 82%);
   }
@@ -1186,12 +1418,12 @@ const initialScreen = miniProgramAssets.screens[0];
     position: absolute;
     top: -120px;
     right: -60px;
-    width: min(760px, 70vw);
-    height: 620px;
+    width: min(740px, 70vw);
+    height: 600px;
     background: radial-gradient(
       circle,
-      rgba(242, 92, 5, 0.16) 0%,
-      rgba(255, 138, 61, 0.06) 44%,
+      rgba(242, 92, 5, 0.15) 0%,
+      rgba(255, 138, 61, 0.05) 44%,
       transparent 72%
     );
   }
@@ -1199,29 +1431,33 @@ const initialScreen = miniProgramAssets.screens[0];
     position: absolute;
     bottom: -180px;
     left: -120px;
-    width: min(640px, 60vw);
-    height: 520px;
+    width: min(620px, 60vw);
+    height: 500px;
     background: radial-gradient(
       circle,
       rgba(4, 113, 188, 0.1) 0%,
       transparent 70%
     );
   }
-
   .hero-inner {
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    gap: clamp(30px, 4vw, 60px);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(24px, 3vw, 48px);
     align-items: center;
+  }
+  .hero-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
   .brand-lockup {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px 16px;
-    margin-bottom: 22px;
+    gap: 10px 14px;
+    margin-bottom: 12px;
   }
   .logo-plaque {
     background: #ffffff;
@@ -1257,10 +1493,9 @@ const initialScreen = miniProgramAssets.screens[0];
     padding: 6px 14px;
     box-shadow: 0 4px 12px rgba(242, 92, 5, 0.08);
   }
-
   .platform-hero h1 {
-    font-size: clamp(32px, 3.4vw, 54px);
-    line-height: 1.22;
+    font-size: clamp(28px, 2.85vw, 44px);
+    line-height: 1.2;
     letter-spacing: 0.01em;
     color: var(--ink);
   }
@@ -1275,86 +1510,50 @@ const initialScreen = miniProgramAssets.screens[0];
     margin-inline: 0.14em;
   }
   .hero-lead {
-    margin-top: 18px;
-    font-size: clamp(15px, 1.08vw, 17px);
-    line-height: 1.85;
+    margin-top: 10px;
+    font-size: clamp(14.5px, 1.02vw, 16px);
+    line-height: 1.72;
     color: #4b5563;
-    max-width: 41em;
-  }
-  .hero-ctas {
-    margin-top: clamp(24px, 2.5vw, 32px);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
+    max-width: 40em;
   }
 
-  .role-anchors {
-    margin-top: clamp(24px, 2.6vw, 34px);
+  .hero-left-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-  }
-  .anchor-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 16px;
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid var(--rpx-warm-line);
-    box-shadow: 0 4px 14px rgba(17, 35, 54, 0.04);
-  }
-  .anchor-card b {
-    display: block;
-    font-size: 14.5px;
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .anchor-card small {
-    display: block;
-    margin-top: 2px;
-    font-size: 12.5px;
-    color: var(--gray);
-  }
-  .anchor-card :global(svg) {
-    color: var(--rpx-orange);
-    transition: transform 0.2s;
-  }
-  .anchor-card:hover {
-    background: var(--rpx-orange-tint);
-    border-color: var(--rpx-orange);
-    box-shadow: 0 8px 20px rgba(242, 92, 5, 0.12);
-    transform: translateY(-2px);
-  }
-  .anchor-card:hover :global(svg) {
-    transform: translateX(3px);
+    align-items: stretch;
+    margin-top: 16px;
   }
 
-  /* 右翼：真实小程序交互手机展台 + 悬浮太阳码 */
+  /* 手机实机展台与左侧双列互动卡片 */
+  .hero-stage {
+    display: flex;
+    justify-content: flex-end;
+    justify-self: end;
+    min-width: 0;
+  }
   .phone-showcase {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: clamp(18px, 2vw, 26px);
-    align-items: center;
+    display: flex;
+    justify-content: center;
+    width: 100%;
   }
   .phone-column {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 14px;
+    width: 100%;
   }
   .phone-bezel {
     position: relative;
-    width: clamp(224px, 19vw, 258px);
+    width: clamp(268px, min(21.5vw, 33svh), 308px);
     padding: 8px 10px 10px;
-    border-radius: 34px;
+    border-radius: 36px;
     background: linear-gradient(160deg, #273446 0%, #111b28 55%, #2a1d18 100%);
     border: 1.5px solid rgba(242, 92, 5, 0.55);
     box-shadow:
-      0 24px 52px rgba(242, 92, 5, 0.16),
-      0 10px 24px rgba(17, 35, 54, 0.16),
-      inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      0 26px 54px rgba(242, 92, 5, 0.18),
+      0 12px 28px rgba(17, 35, 54, 0.16);
   }
   .phone-top-bar {
     height: 16px;
@@ -1364,14 +1563,13 @@ const initialScreen = miniProgramAssets.screens[0];
     margin-bottom: 4px;
   }
   .phone-notch {
-    width: 58px;
+    width: 60px;
     height: 5px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.22);
   }
   .phone-viewport {
-    position: relative;
-    border-radius: 22px;
+    border-radius: 24px;
     overflow: hidden;
     background: #ffffff;
     aspect-ratio: 414 / 780;
@@ -1387,23 +1585,21 @@ const initialScreen = miniProgramAssets.screens[0];
     object-fit: cover;
     object-position: top center;
   }
-
   .screen-tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
+    gap: 8px;
     width: 100%;
-    max-width: 258px;
+    max-width: 326px;
   }
   .screen-tab {
-    padding: 7px 10px;
-    border-radius: 8px;
-    font-size: 12.5px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--gray);
     background: #ffffff;
     border: 1px solid var(--rpx-warm-line);
-    box-shadow: 0 2px 6px rgba(17, 35, 54, 0.04);
   }
   .screen-tab:hover {
     color: var(--rpx-orange-deep);
@@ -1413,25 +1609,24 @@ const initialScreen = miniProgramAssets.screens[0];
     background: var(--rpx-orange);
     border-color: var(--rpx-orange);
     color: #ffffff;
-    box-shadow: 0 6px 16px rgba(242, 92, 5, 0.28);
+    box-shadow: 0 6px 14px rgba(242, 92, 5, 0.26);
   }
 
-  .stage-side {
+  .screen-meta-card {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-  }
-  .screen-meta-card {
+    justify-content: center;
+    height: 100%;
     background: #ffffff;
     border: 1px solid var(--rpx-orange-border);
     border-left: 4px solid var(--rpx-orange);
-    border-radius: 16px;
-    padding: 18px 20px;
-    box-shadow: 0 10px 26px rgba(17, 35, 54, 0.06);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 8px 24px rgba(17, 35, 54, 0.05);
   }
   .meta-badge {
     display: inline-block;
+    align-self: flex-start;
     font-size: 12px;
     font-weight: 700;
     color: var(--rpx-orange-deep);
@@ -1439,40 +1634,43 @@ const initialScreen = miniProgramAssets.screens[0];
     border: 1px solid var(--rpx-orange-border);
     border-radius: 999px;
     padding: 3px 10px;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
   .meta-title {
-    font-size: 18px;
-    line-height: 1.4;
+    font-size: 16px;
+    line-height: 1.38;
     color: var(--ink);
   }
   .meta-caption {
-    margin-top: 8px;
-    font-size: 13.5px;
-    line-height: 1.7;
+    margin-top: 5px;
+    font-size: 13px;
+    line-height: 1.55;
     color: var(--gray);
   }
 
   .hero-qr-card {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    text-align: left;
     padding: 14px;
-    border-radius: 16px;
+    border-radius: 14px;
     background: linear-gradient(135deg, #ffffff 0%, #fff4ec 100%);
     border: 1.5px solid var(--rpx-orange);
     color: var(--ink);
-    box-shadow: 0 12px 28px rgba(242, 92, 5, 0.14);
+    box-shadow: 0 12px 26px rgba(242, 92, 5, 0.14);
   }
   .hero-qr-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 16px 34px rgba(242, 92, 5, 0.22);
+    box-shadow: 0 16px 34px rgba(242, 92, 5, 0.24);
   }
   .hero-qr-frame {
-    width: 84px;
-    height: 84px;
+    width: 78px;
+    height: 78px;
     padding: 5px;
-    border-radius: 12px;
+    border-radius: 11px;
     background: #ffffff;
     border: 1px solid var(--rpx-orange-border);
     flex-shrink: 0;
@@ -1504,193 +1702,69 @@ const initialScreen = miniProgramAssets.screens[0];
     margin-top: 2px;
   }
 
-  /* Hero 底部四大格局条 */
+  /* 左栏下方 2×2 紧凑互动基石矩阵 */
   .hero-pillars {
     position: relative;
     z-index: 1;
-    margin: clamp(30px, 3.4vw, 44px) 0 0;
-    padding: clamp(18px, 2vw, 24px) clamp(20px, 2.4vw, 30px);
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid var(--rpx-orange-border);
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(242, 92, 5, 0.06);
+    margin-top: 14px;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
-  .hero-pillar dt {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--rpx-orange-deep);
-    letter-spacing: 0.05em;
-  }
-  .hero-pillar dd {
-    margin: 5px 0 0;
-    font-size: clamp(16px, 1.3vw, 19px);
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  /* =========================================================
-     M2: 七大能力全景生态 Bento Grid（12 列对称架构）
-     ========================================================= */
-  .bento-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--gap);
-  }
-  .bento-card {
-    grid-column: span 3;
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: clamp(20px, 2.1vw, 26px);
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    box-shadow: 0 3px 14px rgba(17, 35, 54, 0.04);
-    transition:
-      transform 0.22s,
-      border-color 0.22s,
-      box-shadow 0.22s;
-  }
-  .bento-card.is-orange {
-    border-top: 3px solid var(--rpx-orange);
-  }
-  .bento-card.is-blue {
-    border-top: 3px solid var(--accent);
-  }
-  .bento-card:hover {
-    transform: translateY(-4px);
-  }
-  .bento-card.is-orange:hover {
-    border-color: var(--rpx-orange);
-    box-shadow: 0 14px 30px rgba(242, 92, 5, 0.12);
-  }
-  .bento-card.is-blue:hover {
-    border-color: var(--accent);
-    box-shadow: 0 14px 30px rgba(4, 113, 188, 0.12);
-  }
-
-  /* 视觉焦点卡：05 热泵界「货拉拉」暖橙高能焦点跨列卡 */
-  .bento-card.is-wide {
-    grid-column: span 6;
-    background: linear-gradient(
-      135deg,
-      #fff2e6 0%,
-      #ffe4cc 56%,
-      #fff8f2 100%
-    );
-    border: 1.5px solid var(--rpx-orange);
-    border-top: 4px solid var(--rpx-orange);
-    color: var(--ink);
-    box-shadow: 0 14px 32px rgba(242, 92, 5, 0.13);
-  }
-  .bento-card.is-wide h3 {
-    color: var(--ink);
-  }
-  .bento-card.is-wide p {
-    color: #464f5a;
-  }
-  .bento-card.is-wide .bento-kicker {
-    color: var(--rpx-orange-deep);
-  }
-  .bento-card.is-wide .bento-icon {
-    background: var(--rpx-orange);
-    border-color: var(--rpx-orange);
-    color: #ffffff;
-    box-shadow: 0 6px 14px rgba(242, 92, 5, 0.28);
-  }
-  .bento-card.is-wide .bento-arrow {
-    color: var(--rpx-orange-deep);
-  }
-  .bento-card.is-wide .bento-tags span {
-    background: #ffffff;
-    border: 1px solid var(--rpx-orange-border);
-    color: var(--rpx-orange-deep);
-  }
-
-  .bento-top {
+  .hero-pillar {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
-    margin-bottom: 16px;
-  }
-  .bento-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-  }
-  .bento-card.is-orange .bento-icon {
-    background: var(--rpx-orange-tint);
+    padding: 12px 15px;
+    background: rgba(255, 255, 255, 0.92);
     border: 1px solid var(--rpx-orange-border);
-    color: var(--rpx-orange);
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(242, 92, 5, 0.06);
   }
-  .bento-card.is-blue .bento-icon {
-    background: var(--accent-tint);
-    border: 1px solid var(--accent-border);
-    color: var(--accent);
-  }
-  .bento-kicker {
+  .pillar-label {
+    display: block;
     font-size: 12px;
     font-weight: 700;
+    color: var(--rpx-orange-deep);
     letter-spacing: 0.04em;
-    color: var(--gray);
   }
-  .bento-arrow {
-    margin-left: auto;
-    color: var(--gray);
-    transition: transform 0.2s, color 0.2s;
-  }
-  .bento-card:hover .bento-arrow {
-    transform: translate(2px, -2px);
-    color: var(--rpx-orange);
-  }
-  .bento-card.is-blue:hover .bento-arrow {
-    color: var(--accent);
-  }
-  .bento-card h3 {
-    font-size: clamp(18px, 1.35vw, 21px);
+  .pillar-value {
+    display: block;
+    margin-top: 3px;
+    font-size: clamp(14.5px, 1.05vw, 16px);
     color: var(--ink);
   }
-  .bento-card p {
-    margin-top: 10px;
-    font-size: 14px;
-    line-height: 1.72;
+  .hero-pillar :global(svg) {
+    color: var(--rpx-orange);
+    flex-shrink: 0;
+    transition: transform 0.2s;
   }
-  .bento-tags {
-    margin-top: auto;
-    padding-top: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-  .bento-tags span {
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--rpx-warm-soft);
-    color: var(--gray);
-  }
-  .bento-card.is-orange .bento-tags span {
+  .hero-pillar:hover {
     background: var(--rpx-orange-tint);
-    color: var(--rpx-orange-deep);
+    border-color: var(--rpx-orange);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(242, 92, 5, 0.14);
   }
-  .bento-card.is-blue .bento-tags span {
-    background: var(--accent-tint);
-    color: var(--accent-dark);
+  .hero-pillar:hover :global(svg) {
+    transform: translateX(3px);
+  }
+
+  .hero-bottom-cta {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin-top: clamp(14px, 1.8vw, 22px);
+    display: flex;
+    justify-content: center;
   }
 
   /* =========================================================
-     M3: 双引擎超级货盘
+     M2: 双引擎超级货盘（含定制囤货仓插画）
      ========================================================= */
   .supply-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--gap);
     align-items: stretch;
   }
@@ -1698,11 +1772,11 @@ const initialScreen = miniProgramAssets.screens[0];
     background: #ffffff;
     border: 1px solid var(--rpx-warm-line);
     border-radius: 16px;
-    padding: clamp(22px, 2.6vw, 34px);
+    padding: clamp(22px, 2.5vw, 32px);
     display: flex;
     flex-direction: column;
     min-width: 0;
-    box-shadow: 0 4px 18px rgba(17, 35, 54, 0.04);
+    box-shadow: 0 4px 16px rgba(17, 35, 54, 0.04);
   }
   .own-panel {
     border-top: 4px solid var(--accent);
@@ -1715,15 +1789,15 @@ const initialScreen = miniProgramAssets.screens[0];
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 12px;
+    gap: 12px;
+    margin-bottom: 10px;
   }
   .panel-kicker {
     display: block;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
   }
   .panel-kicker.is-blue {
     color: var(--accent);
@@ -1732,25 +1806,41 @@ const initialScreen = miniProgramAssets.screens[0];
     color: var(--rpx-orange-deep);
   }
   .supply-panel h3 {
-    font-size: clamp(20px, 1.55vw, 25px);
+    font-size: clamp(19px, 1.5vw, 24px);
     color: var(--ink);
   }
   .panel-intro {
     font-size: 14.5px;
-    line-height: 1.78;
-    margin-bottom: 20px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+  }
+
+  .visual-banner {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rpx-orange-border);
+    margin-bottom: 16px;
+    aspect-ratio: 16 / 9;
+    background: var(--rpx-warm-soft);
+  }
+  .visual-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .firm-index {
+    flex: 1;
     display: grid;
-    gap: 12px;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: 14px;
   }
   .firm-row {
     display: grid;
     grid-template-columns: 112px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 16px;
-    padding: 15px 16px;
+    gap: 14px;
+    padding: 18px 20px;
     background: var(--soft);
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -1758,11 +1848,11 @@ const initialScreen = miniProgramAssets.screens[0];
   .firm-row:hover {
     background: #ffffff;
     border-color: var(--accent-border);
-    box-shadow: 0 8px 20px rgba(4, 113, 188, 0.09);
+    box-shadow: 0 8px 18px rgba(4, 113, 188, 0.09);
     transform: translateY(-1px);
   }
   .firm-logo-wrap {
-    height: 36px;
+    height: 40px;
     display: flex;
     align-items: center;
   }
@@ -1781,7 +1871,7 @@ const initialScreen = miniProgramAssets.screens[0];
     min-width: 0;
   }
   .firm-title strong {
-    font-size: 15.5px;
+    font-size: 16px;
     color: var(--ink);
   }
   .firm-cats {
@@ -1807,57 +1897,56 @@ const initialScreen = miniProgramAssets.screens[0];
 
   .peer-pillars {
     display: grid;
-    gap: 12px;
+    gap: 10px;
   }
   .peer-pillar-item {
     background: #ffffff;
-    border: 1px solid var(--rpx-orange-border);
-    border-radius: 12px;
-    padding: 14px 16px;
+    border: 1px solid var(--rpx-warm-line);
+    border-left: 3px solid var(--rpx-orange);
+    border-radius: 10px;
+    padding: 11px 14px;
   }
-  .peer-pillar-head {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .peer-pillar-head strong {
-    font-size: 15px;
+  .peer-pillar-item strong {
+    display: block;
+    font-size: 14.5px;
     color: var(--ink);
   }
-  .peer-pillar-head span {
+  .peer-pillar-item p {
+    margin-top: 3px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .peer-chips {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .peer-chips span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-size: 12.5px;
     font-weight: 600;
     color: var(--rpx-orange-deep);
-  }
-  .peer-pillar-item p {
-    margin-top: 6px;
-    font-size: 13.5px;
-    line-height: 1.65;
-  }
-  .peer-criteria {
-    margin-top: 18px;
-    padding-top: 18px;
-    border-top: 1px solid var(--rpx-warm-line);
-  }
-  .sub-label {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 10px;
+    background: var(--rpx-orange-tint);
+    border: 1px solid var(--rpx-orange-border);
+    padding: 4px 11px;
+    border-radius: 999px;
   }
   .panel-foot-dual {
     margin-top: auto;
-    padding-top: 22px;
+    padding-top: 20px;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
   }
-  .panel-foot-dual > a {
-    flex: 1 1 200px;
+  .panel-foot-dual > * {
+    flex: 1 1 190px;
   }
 
   /* =========================================================
-     M4: 交易信任双护城河（以旧换新 × 官方产品保修）
+     M3: 以旧换新 × 官方产品保修（精简舒展）
      ========================================================= */
   .trust-grid {
     display: grid;
@@ -1866,7 +1955,7 @@ const initialScreen = miniProgramAssets.screens[0];
   }
   .trust-card {
     border-radius: 18px;
-    padding: clamp(24px, 2.8vw, 36px);
+    padding: clamp(22px, 2.6vw, 34px);
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -1874,80 +1963,76 @@ const initialScreen = miniProgramAssets.screens[0];
   .trust-card.is-tradein {
     background: linear-gradient(160deg, #fff8f3 0%, #ffffff 55%);
     border: 1px solid var(--rpx-orange-border);
-    box-shadow: 0 8px 26px rgba(242, 92, 5, 0.06);
   }
   .trust-card.is-warranty {
     background: linear-gradient(160deg, #f3f9fe 0%, #ffffff 55%);
     border: 1px solid var(--accent-border);
-    box-shadow: 0 8px 26px rgba(4, 113, 188, 0.06);
   }
   .trust-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   .trust-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
     display: inline-grid;
     place-items: center;
   }
   .trust-icon.is-orange {
     background: var(--rpx-orange);
     color: #ffffff;
-    box-shadow: 0 8px 18px rgba(242, 92, 5, 0.25);
   }
   .trust-icon.is-blue {
     background: var(--accent);
     color: #ffffff;
-    box-shadow: 0 8px 18px rgba(4, 113, 188, 0.22);
   }
   .trust-card h3 {
-    font-size: clamp(21px, 1.6vw, 26px);
+    font-size: clamp(20px, 1.55vw, 25px);
     color: var(--ink);
   }
   .trust-lead {
-    margin-top: 10px;
+    margin-top: 8px;
     font-size: 14.5px;
-    line-height: 1.78;
+    line-height: 1.7;
   }
-
   .tradein-steps {
+    flex: 1;
     list-style: none;
     padding: 0;
-    margin: 22px 0 0;
+    margin: 18px 0 0;
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
     gap: 12px;
   }
   .tradein-steps li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 14px;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     background: #ffffff;
     border: 1px solid var(--rpx-warm-line);
     border-radius: 12px;
-    padding: 13px 15px;
+    padding: 14px;
   }
   .step-badge {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
     background: var(--rpx-orange-tint);
     border: 1px solid var(--rpx-orange-border);
     color: var(--rpx-orange-deep);
     font:
-      700 13px/1 ui-monospace,
+      700 12px/1 ui-monospace,
       SFMono-Regular,
       Menlo,
       Consolas,
       monospace;
     display: inline-grid;
     place-items: center;
-    flex-shrink: 0;
   }
   .tradein-steps strong {
     display: block;
@@ -1955,25 +2040,27 @@ const initialScreen = miniProgramAssets.screens[0];
     color: var(--ink);
   }
   .tradein-steps p {
-    margin-top: 3px;
-    font-size: 13.5px;
-    line-height: 1.6;
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.55;
   }
 
   .warranty-grid {
-    margin-top: 22px;
+    flex: 1;
+    margin-top: 18px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
     gap: 12px;
   }
   .warranty-item {
     background: #ffffff;
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 15px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
   }
   .warranty-idx {
     font:
@@ -1990,22 +2077,17 @@ const initialScreen = miniProgramAssets.screens[0];
   }
   .warranty-item p {
     font-size: 13px;
-    line-height: 1.62;
+    line-height: 1.55;
   }
-
   .trust-note {
-    margin-top: 18px;
+    margin-top: 16px;
     font-size: 12.5px;
-    line-height: 1.65;
+    line-height: 1.55;
     color: var(--gray);
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px dashed var(--line);
   }
   .trust-foot {
     margin-top: auto;
-    padding-top: 20px;
+    padding-top: 18px;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -2013,49 +2095,28 @@ const initialScreen = miniProgramAssets.screens[0];
   }
 
   /* =========================================================
-     M5: 热泵界“货拉拉” —— 浅色高能同城调度大厅（橙色强突出）
+     M4: 热泵界“货拉拉” —— 同城调度图 + 橙色顶栏调度大厅
      ========================================================= */
   .dispatch-section {
-    position: relative;
     background: linear-gradient(
       155deg,
       #fff4ea 0%,
       #fffaf5 50%,
       #f1f7fd 100%
     );
-    color: var(--ink);
-    overflow: hidden;
     border-top: 1px solid var(--rpx-orange-border);
     border-bottom: 1px solid var(--rpx-orange-border);
     scroll-margin-top: calc(var(--header-height) + 12px);
-  }
-  .dispatch-backdrop {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .dispatch-radar-svg {
-    position: absolute;
-    right: -40px;
-    top: 0;
-    width: min(760px, 78vw);
-    height: auto;
-    opacity: 0.95;
-  }
-  .dispatch-inner {
-    position: relative;
-    z-index: 1;
   }
   .dispatch-head {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 16px 28px;
+    gap: 14px 24px;
     flex-wrap: wrap;
   }
   .dispatch-head h2 {
     color: var(--ink);
-    max-width: 24em;
   }
   .dark-orange-badge {
     display: inline-flex;
@@ -2065,58 +2126,64 @@ const initialScreen = miniProgramAssets.screens[0];
     font-weight: 700;
     color: #ffffff;
     background: var(--rpx-orange);
-    border: 1px solid var(--rpx-orange);
     border-radius: 999px;
-    padding: 7px 16px;
+    padding: 7px 15px;
     white-space: nowrap;
     box-shadow: 0 8px 18px rgba(242, 92, 5, 0.24);
   }
   .dispatch-lead {
-    margin-top: 16px;
-    max-width: 52em;
-    font-size: 15.5px;
-    line-height: 1.85;
+    margin-top: 12px;
+    max-width: 48em;
+    font-size: 15px;
+    line-height: 1.75;
     color: #4b5563;
   }
-
   .dispatch-grid {
-    margin-top: clamp(28px, 3vw, 42px);
+    margin-top: clamp(24px, 2.8vw, 36px);
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     gap: var(--gap);
     align-items: stretch;
   }
+  .dispatch-left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .dispatch-visual {
+    border-radius: 16px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1.5px solid var(--rpx-orange-border);
+    box-shadow: 0 12px 28px rgba(242, 92, 5, 0.1);
+    aspect-ratio: 16 / 8.6;
+  }
+  .dispatch-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .dispatch-features {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 12px;
   }
   .dispatch-feat-card {
     background: #ffffff;
     border: 1px solid var(--rpx-warm-line);
-    border-top: 3px solid var(--rpx-orange-border);
-    border-radius: 14px;
-    padding: clamp(18px, 2vw, 24px);
-    box-shadow: 0 6px 18px rgba(17, 35, 54, 0.04);
-    transition:
-      border-color 0.22s,
-      box-shadow 0.22s,
-      transform 0.22s;
-  }
-  .dispatch-feat-card:hover {
-    border-color: var(--rpx-orange);
-    box-shadow: 0 12px 26px rgba(242, 92, 5, 0.12);
-    transform: translateY(-2px);
+    border-radius: 12px;
+    padding: 15px 16px;
   }
   .feat-num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
     font:
-      700 13px/1 ui-monospace,
+      700 12px/1 ui-monospace,
       SFMono-Regular,
       Menlo,
       Consolas,
@@ -2124,17 +2191,16 @@ const initialScreen = miniProgramAssets.screens[0];
     color: var(--rpx-orange-deep);
     background: var(--rpx-orange-tint);
     border: 1px solid var(--rpx-orange-border);
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
   .dispatch-feat-card h3 {
-    font-size: clamp(17px, 1.3vw, 20px);
+    font-size: 16px;
     color: var(--ink);
   }
   .dispatch-feat-card p {
-    margin-top: 8px;
-    font-size: 13.5px;
-    line-height: 1.7;
-    color: var(--gray);
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.55;
   }
 
   .dispatch-board {
@@ -2144,20 +2210,19 @@ const initialScreen = miniProgramAssets.screens[0];
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 18px 42px rgba(242, 92, 5, 0.14);
+    box-shadow: 0 18px 40px rgba(242, 92, 5, 0.13);
   }
   .board-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 16px clamp(20px, 2.2vw, 26px);
+    padding: 16px 22px;
     background: linear-gradient(135deg, #f25c05 0%, #ff7a1a 100%);
     color: #ffffff;
   }
   .board-header .pulse-dot {
     background: #ffffff;
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75);
   }
   .board-title {
     display: flex;
@@ -2174,20 +2239,25 @@ const initialScreen = miniProgramAssets.screens[0];
     color: #ffffff;
     background: rgba(255, 255, 255, 0.2);
     border: 1px solid rgba(255, 255, 255, 0.35);
-    padding: 4px 10px;
+    padding: 3px 10px;
     border-radius: 999px;
   }
   .order-feed {
+    flex: 1;
     display: grid;
-    gap: 12px;
-    padding: 18px clamp(18px, 2vw, 24px) 0;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 18px 20px 0;
   }
   .order-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     background: #fffaf6;
     border: 1px solid var(--rpx-orange-border);
     border-left: 4px solid var(--rpx-orange);
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: 18px 20px;
   }
   .order-card.is-blue {
     background: #f4f9fe;
@@ -2230,33 +2300,30 @@ const initialScreen = miniProgramAssets.screens[0];
     font-size: 15px;
     font-weight: 700;
     color: var(--ink);
-    line-height: 1.45;
   }
   .order-flow {
     margin-top: 5px;
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.55;
     color: #4b5563;
   }
   .board-footnote {
     margin-top: auto;
-    padding: 14px clamp(18px, 2vw, 24px) 18px;
+    padding: 14px 20px 18px;
     font-size: 12px;
-    line-height: 1.6;
     color: var(--gray);
   }
 
   .dispatch-foot {
-    margin-top: clamp(28px, 3vw, 40px);
-    padding: 20px 24px;
+    margin-top: clamp(22px, 2.5vw, 32px);
+    padding: 18px 22px;
     background: #ffffff;
     border: 1px solid var(--rpx-orange-border);
     border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(242, 92, 5, 0.07);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 18px 28px;
+    gap: 16px 24px;
     flex-wrap: wrap;
   }
   .onboarding-strip {
@@ -2265,12 +2332,12 @@ const initialScreen = miniProgramAssets.screens[0];
     margin: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 24px;
+    gap: 10px 22px;
   }
   .onboarding-strip li {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     font-size: 14px;
     font-weight: 600;
     color: var(--ink);
@@ -2294,167 +2361,248 @@ const initialScreen = miniProgramAssets.screens[0];
   }
 
   /* =========================================================
-     M6: 三路事业入驻大厅
+     M4-1 & M4-2: 三路平等共赢（合伙人入驻 + 兼职销售入驻）
      ========================================================= */
-  .role-jump-pills {
+  .winwin-section {
+    scroll-margin-top: calc(var(--header-height) + 12px);
+  }
+  .partner-section {
+    border-top: 1px solid var(--rpx-warm-line);
+    border-bottom: 1px solid var(--rpx-warm-line);
+  }
+  .sales-section {
+    background: #ffffff;
+  }
+  .winwin-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 24px;
+    flex-wrap: wrap;
+  }
+  .winwin-head h2 {
+    color: var(--ink);
+  }
+  .winwin-lead {
+    margin-top: 12px;
+    max-width: 50em;
+    font-size: 15px;
+    line-height: 1.75;
+    color: #4b5563;
+  }
+
+  /* 01/03 合伙人入驻：左 44% 会员商城实机特权台 × 右 56% 4 条纵向阶梯特权流 */
+  .partner-grid {
+    margin-top: clamp(24px, 2.8vw, 34px);
+    display: grid;
+    grid-template-columns: minmax(0, 0.44fr) minmax(0, 0.56fr);
+    gap: var(--gap);
+    align-items: stretch;
+  }
+  .partner-stage-card {
+    background: #ffffff;
+    border: 2px solid var(--rpx-orange);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 16px 36px rgba(242, 92, 5, 0.11);
+    min-width: 0;
+  }
+  .partner-stage-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 18px;
+    padding: 20px;
+    align-items: center;
+  }
+  .partner-phone-frame {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1.5px solid var(--rpx-orange-border);
+    background: #111b28;
+    padding: 6px;
+    aspect-ratio: 414 / 780;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 26px rgba(17, 35, 54, 0.14);
+  }
+  .partner-phone-frame img {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    background: #ffffff;
+    object-fit: contain;
+    object-position: top center;
+  }
+  .partner-metrics {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  .partner-metric-item {
+    background: #fffaf6;
+    border: 1px solid var(--rpx-orange-border);
+    border-left: 4px solid var(--rpx-orange);
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .partner-metric-item span {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--rpx-orange-deep);
+    letter-spacing: 0.04em;
+  }
+  .partner-metric-item strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .partner-perks {
+    display: grid;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    min-width: 0;
+  }
+  .partner-perk-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    background: #ffffff;
+    border: 1px solid var(--rpx-warm-line);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: 0 4px 14px rgba(17, 35, 54, 0.04);
+  }
+  .partner-perk-item .feat-num {
+    margin-bottom: 0;
+    margin-top: 2px;
+  }
+  .partner-perk-copy h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .partner-perk-copy p {
+    margin-top: 4px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--gray);
+  }
+
+  /* 02/03 兼职销售入驻：左 46% 人群芯片 + 3 条变现优势卡 × 右 54% 大尺度棚拍图 */
+  .sales-grid {
+    margin-top: clamp(24px, 2.8vw, 34px);
+    display: grid;
+    grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
+    gap: var(--gap);
+    align-items: stretch;
+  }
+  .sales-left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .sales-audiences {
+    background: var(--rpx-warm-soft);
+    border: 1px solid var(--rpx-warm-line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .audience-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--rpx-orange-deep);
+    letter-spacing: 0.04em;
+  }
+  .audience-chips {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  .audience-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
     background: #ffffff;
-    border: 1px solid var(--rpx-warm-line);
-    padding: 5px;
+    border: 1px solid var(--rpx-orange-border);
+    padding: 5px 12px;
     border-radius: 999px;
   }
-  .role-jump-pill {
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--gray);
-  }
-  .role-jump-pill:hover {
-    color: var(--rpx-orange-deep);
-  }
-  .role-jump-pill.is-active {
-    background: var(--rpx-orange);
-    color: #ffffff;
-    box-shadow: 0 6px 14px rgba(242, 92, 5, 0.25);
-  }
-
-  .role-grid {
+  .sales-advantages {
+    flex: 1;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--gap);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 12px;
   }
-  .role-card {
-    background: #ffffff;
-    border: 1px solid var(--rpx-warm-line);
-    border-radius: 18px;
-    padding: clamp(22px, 2.4vw, 30px);
+  .sales-adv-card {
     display: flex;
     flex-direction: column;
-    min-width: 0;
-    scroll-margin-top: calc(var(--header-height) + 24px);
-    box-shadow: 0 4px 16px rgba(17, 35, 54, 0.04);
-    transition:
-      transform 0.22s,
-      border-color 0.22s,
-      box-shadow 0.22s;
+    justify-content: center;
+    background: #fffaf6;
+    border: 1px solid var(--rpx-orange-border);
+    border-left: 4px solid var(--rpx-orange);
+    border-radius: 14px;
+    padding: 16px 18px;
   }
-  .role-card.is-orange {
-    border-top: 4px solid var(--rpx-orange);
-  }
-  .role-card.is-blue {
-    border-top: 4px solid var(--accent);
-  }
-  .role-card.is-featured,
-  .role-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 16px 34px rgba(242, 92, 5, 0.12);
-    border-color: var(--rpx-orange);
-  }
-  .role-card.is-blue.is-featured,
-  .role-card.is-blue:hover {
-    border-color: var(--accent);
-    box-shadow: 0 16px 34px rgba(4, 113, 188, 0.12);
-  }
-
-  .role-card-top {
+  .sales-adv-top {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 6px;
   }
-  .role-tab-name {
-    font-size: 12.5px;
+  .sales-adv-top .feat-num {
+    margin-bottom: 0;
+  }
+  .sales-adv-card h3 {
+    font-size: 16px;
     font-weight: 700;
+    color: var(--ink);
+  }
+  .sales-adv-card p {
+    margin-top: 5px;
+    font-size: 13.5px;
+    line-height: 1.6;
     color: var(--gray);
   }
-  .role-card h3 {
-    font-size: clamp(19px, 1.4vw, 22px);
-    color: var(--ink);
-  }
-  .role-benefit-box {
-    margin-top: 14px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    font-size: 14px;
-    line-height: 1.55;
-  }
-  .role-benefit-box.is-orange {
-    background: var(--rpx-orange-tint);
-    border: 1px solid var(--rpx-orange-border);
-    color: var(--rpx-orange-deep);
-  }
-  .role-benefit-box.is-blue {
-    background: var(--accent-tint);
-    border: 1px solid var(--accent-border);
-    color: var(--accent-dark);
-  }
-  .role-desc {
-    margin-top: 14px;
-    font-size: 14px;
-    line-height: 1.75;
-    margin-bottom: 16px;
-  }
 
-  .role-steps-box {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid var(--rpx-warm-line);
+  .sales-visual-col {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
   }
-  .role-steps-label {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 10px;
+  .sales-visual-frame {
+    width: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1.5px solid var(--rpx-orange);
+    background: linear-gradient(135deg, #fff9f4 0%, #fff1e4 52%, #f4f9fe 100%);
+    box-shadow: 0 18px 40px rgba(242, 92, 5, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  .role-steps-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 8px;
-  }
-  .role-steps-list li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 9px;
-    align-items: start;
-  }
-  .role-steps-list span {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--rpx-warm-soft);
-    border: 1px solid var(--rpx-orange-border);
-    color: var(--rpx-orange-deep);
-    font-size: 11.5px;
-    font-weight: 700;
-    display: inline-grid;
-    place-items: center;
-    margin-top: 2px;
-  }
-  .role-card.is-blue .role-steps-list span {
-    background: var(--accent-tint);
-    border-color: var(--accent-border);
-    color: var(--accent-dark);
-  }
-  .role-steps-list p {
-    font-size: 13px;
-    line-height: 1.55;
-  }
-
-  .role-foot {
-    margin-top: auto;
-    padding-top: 22px;
-    display: grid;
-    gap: 10px;
+  .sales-visual-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
   }
 
   /* =========================================================
-     M7: 浅色高能小程序太阳码直达总站 & 多端协同
+     M6: 小程序太阳码收官与多端矩阵
      ========================================================= */
   .qr-banner {
     background: linear-gradient(
@@ -2465,84 +2613,57 @@ const initialScreen = miniProgramAssets.screens[0];
     );
     border: 2px solid var(--rpx-orange);
     border-radius: 22px;
-    padding: clamp(26px, 3.6vw, 48px);
+    padding: clamp(26px, 3.2vw, 44px);
     display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.7fr);
-    gap: clamp(26px, 4vw, 54px);
+    grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.65fr);
+    gap: clamp(24px, 3.6vw, 48px);
     align-items: center;
-    color: var(--ink);
-    box-shadow: 0 20px 46px rgba(242, 92, 5, 0.12);
+    box-shadow: 0 18px 42px rgba(242, 92, 5, 0.11);
     scroll-margin-top: calc(var(--header-height) + 24px);
   }
   .qr-banner-lockup {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px 14px;
-    margin-bottom: 18px;
+    gap: 12px;
+    margin-bottom: 16px;
   }
   .qr-banner h2 {
-    font-size: clamp(26px, 2.5vw, 40px);
+    font-size: clamp(24px, 2.3vw, 36px);
     color: var(--ink);
   }
   .qr-banner-lead {
-    margin-top: 10px;
-    font-size: 15.5px;
+    margin-top: 8px;
+    font-size: 15px;
     font-weight: 600;
-    line-height: 1.75;
     color: var(--rpx-orange-deep);
   }
-  .qr-checklist {
-    list-style: none;
-    padding: 0;
-    margin: 20px 0 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 18px;
-  }
-  .qr-checklist li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 8px;
-    align-items: start;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.6;
-    color: var(--ink);
-  }
-  .qr-checklist li :global(svg) {
-    color: var(--rpx-orange);
-    margin-top: 4px;
-  }
   .qr-disclaimer {
-    margin-top: 18px;
+    margin-top: 12px;
     font-size: 12.5px;
-    line-height: 1.65;
     color: var(--gray);
   }
   .qr-banner-actions {
-    margin-top: 24px;
+    margin-top: 22px;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
   }
-
   .qr-pedestal {
     background: #ffffff;
     border: 2px solid var(--rpx-orange);
     border-radius: 20px;
-    padding: 22px 20px;
+    padding: 20px 18px;
     text-align: center;
-    color: var(--ink);
-    box-shadow: 0 18px 38px rgba(242, 92, 5, 0.16);
+    box-shadow: 0 16px 34px rgba(242, 92, 5, 0.14);
   }
   .qr-pedestal-inner {
-    width: min(210px, 100%);
+    width: min(196px, 100%);
     aspect-ratio: 1;
-    margin: 0 auto 14px;
-    padding: 10px;
+    margin: 0 auto 12px;
+    padding: 8px;
     background: #ffffff;
-    border-radius: 16px;
+    border-radius: 14px;
     border: 1px solid var(--rpx-orange-border);
   }
   .qr-pedestal-inner img {
@@ -2552,19 +2673,19 @@ const initialScreen = miniProgramAssets.screens[0];
   }
   .qr-pedestal strong {
     display: block;
-    font-size: 16px;
+    font-size: 15.5px;
     color: var(--ink);
   }
   .qr-pedestal span {
     display: block;
-    margin-top: 4px;
-    font-size: 13px;
-    color: var(--rpx-orange-deep);
+    margin-top: 3px;
+    font-size: 12.5px;
     font-weight: 600;
+    color: var(--rpx-orange-deep);
   }
 
   .channels-block {
-    margin-top: clamp(48px, 5vw, 76px);
+    margin-top: clamp(44px, 4.5vw, 68px);
   }
   .channel-grid {
     display: grid;
@@ -2575,47 +2696,31 @@ const initialScreen = miniProgramAssets.screens[0];
     background: var(--soft);
     border: 1px solid var(--line);
     border-radius: 14px;
-    padding: clamp(20px, 2.2vw, 26px);
+    padding: clamp(18px, 2vw, 24px);
     display: flex;
     flex-direction: column;
     min-width: 0;
-    transition:
-      background 0.22s,
-      border-color 0.22s,
-      box-shadow 0.22s,
-      transform 0.22s;
   }
   .channel-card.is-highlight {
     background: linear-gradient(160deg, #fff6ef 0%, #ffffff 70%);
     border-color: var(--rpx-orange-border);
-  }
-  .channel-card:hover {
-    background: #ffffff;
-    border-color: var(--accent-border);
-    box-shadow: 0 10px 24px rgba(4, 113, 188, 0.08);
-    transform: translateY(-2px);
-  }
-  .channel-card.is-highlight:hover {
-    border-color: var(--rpx-orange);
-    box-shadow: 0 12px 28px rgba(242, 92, 5, 0.12);
   }
   .channel-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   .channel-icon {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     border-radius: 10px;
     background: #ffffff;
     border: 1px solid var(--accent-border);
     color: var(--accent);
     display: inline-grid;
     place-items: center;
-    flex-shrink: 0;
   }
   .channel-icon.is-orange {
     background: var(--rpx-orange);
@@ -2623,7 +2728,7 @@ const initialScreen = miniProgramAssets.screens[0];
     color: #ffffff;
   }
   .channel-card h3 {
-    font-size: clamp(18px, 1.35vw, 21px);
+    font-size: clamp(17px, 1.3vw, 20px);
     color: var(--ink);
   }
   .channel-role {
@@ -2636,34 +2741,102 @@ const initialScreen = miniProgramAssets.screens[0];
     color: var(--rpx-orange-deep);
   }
   .channel-desc {
-    margin-top: 10px;
-    font-size: 14px;
-    line-height: 1.7;
-    color: var(--gray);
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.65;
   }
 
   /* =========================================================
-     响应式断点适配（1120 / 960 / 740 / 600）
+     居中微信扫码大弹窗（<dialog id="qr-modal">）
+     ========================================================= */
+  .qr-modal {
+    margin: auto;
+    padding: 0;
+    border: 2px solid var(--rpx-orange);
+    border-radius: 24px;
+    background: #ffffff;
+    width: min(480px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    box-shadow: 0 26px 64px rgba(11, 22, 36, 0.34);
+    color: var(--ink);
+    position: fixed;
+    overflow: visible;
+  }
+  .qr-modal::backdrop {
+    background: rgba(11, 22, 36, 0.56);
+    backdrop-filter: blur(4px);
+  }
+  .qr-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--rpx-warm-soft);
+    color: var(--ink);
+  }
+  .qr-modal-close:hover {
+    background: var(--rpx-orange-tint);
+    color: var(--rpx-orange-deep);
+  }
+  .qr-modal-body {
+    padding: 36px 34px 32px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .qr-modal-body h3 {
+    margin-top: 14px;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .qr-modal-frame {
+    margin: 20px 0 16px;
+    width: min(300px, 68vw);
+    height: min(300px, 68vw);
+    padding: 14px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1.5px solid var(--rpx-orange-border);
+    box-shadow: 0 12px 30px rgba(242, 92, 5, 0.14);
+  }
+  .qr-modal-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .qr-modal-tip {
+    font-size: 14.5px;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  /* =========================================================
+     响应式断点适配
      ========================================================= */
   @media (max-width: 1120px) {
     .hero-inner {
       grid-template-columns: 1fr;
     }
+    .hero-stage {
+      justify-content: center;
+      justify-self: center;
+    }
     .phone-showcase {
-      grid-template-columns: auto minmax(0, 1fr);
-      max-width: 680px;
+      max-width: 420px;
     }
-    .bento-card {
-      grid-column: span 6;
-    }
-    .bento-card.is-wide {
-      grid-column: span 12;
+    .partner-grid,
+    .sales-grid {
+      grid-template-columns: 1fr;
     }
   }
 
   @media (max-width: 960px) {
     :global(main) {
-      --pad: 64px;
+      --pad: 56px;
     }
     .hero-pillars {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2671,7 +2844,6 @@ const initialScreen = miniProgramAssets.screens[0];
     .supply-grid,
     .trust-grid,
     .dispatch-grid,
-    .role-grid,
     .qr-banner {
       grid-template-columns: 1fr;
     }
@@ -2679,55 +2851,50 @@ const initialScreen = miniProgramAssets.screens[0];
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .qr-pedestal {
-      max-width: 320px;
+      max-width: 300px;
       width: 100%;
     }
   }
 
   @media (max-width: 740px) {
     :global(main) {
-      --pad: clamp(44px, 8vw, 60px);
+      --pad: clamp(40px, 7vw, 56px);
     }
-    .phone-showcase {
+    .hero-left-cards {
       grid-template-columns: 1fr;
     }
     .phone-bezel {
-      width: min(260px, 78vw);
+      width: min(268px, 76vw);
     }
-    .role-anchors,
-    .dispatch-features,
+    .tradein-steps,
     .warranty-grid,
-    .qr-checklist,
-    .panel-foot-dual {
+    .partner-stage-body,
+    .dispatch-features {
       grid-template-columns: 1fr;
     }
-    .bento-card,
-    .bento-card.is-wide {
-      grid-column: span 12;
+    .partner-phone-frame {
+      max-width: 204px;
+      margin: 0 auto;
     }
     .firm-row {
       grid-template-columns: 88px minmax(0, 1fr) auto;
       gap: 12px;
-      padding: 12px 14px;
+      padding: 14px 14px;
     }
     .firm-logo-wrap {
-      height: 30px;
+      height: 32px;
     }
-    .hero-ctas a,
+    .dispatch-actions,
+    .qr-banner-actions {
+      width: 100%;
+    }
+    .dispatch-actions > *,
+    .qr-banner-actions > * {
+      width: 100%;
+    }
     .dispatch-actions a,
     .qr-banner-actions a {
       width: 100%;
-    }
-    .role-jump-pills {
-      width: 100%;
-      border-radius: 14px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .role-jump-pill {
-      padding: 8px 6px;
-      font-size: 12.5px;
-      text-align: center;
     }
   }
 

@@ -6,53 +6,141 @@ import Group from '../components/Group.astro';
 import Projects from '../components/Projects.astro';
 import HomeInquiry from '../components/HomeInquiry.astro';
 import { categories, categoryPath, companiesFor } from '../data/site';
+import { heroSlides } from '../data/home';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowDown from 'lucide-astro/ArrowDown';
+import ChevronLeft from 'lucide-astro/ChevronLeft';
+import ChevronRight from 'lucide-astro/ChevronRight';
 ---
 
 <BaseLayout page="home">
-  <section class="hero">
-    <picture>
-      <source
-        media="(max-aspect-ratio: 5/8)"
-        srcset="/screen-tall.webp"
-        width="887"
-        height="1774"
-      />
-      <source
-        media="(max-aspect-ratio: 5/4)"
-        srcset="/screen-square.webp"
-        width="1254"
-        height="1254"
-      />
-      <img
-        src="/screen-wide.webp"
-        width="1536"
-        height="1024"
-        alt="空气源热泵、不锈钢保温水箱和离心泵组合示意"
-        fetchpriority="high"
-      />
-    </picture>
-    <div class="wrap hero-copy">
-      <div class="eyebrow">Energy &amp; Water</div>
-      <h1>
-        能源与水系统
-        <br />
-        从单品选型到<em>系统配套</em>
-      </h1>
-      <p>
-        热泵、水泵、水箱、电控、太阳能与光伏，
-        <br />
-        为住宅、商业建筑和工业园区提供配套方案。
-      </p>
-      <div class="hero-actions">
-        <a class="btn" href="#products">
-          查看产品系列 <ArrowRight size={19} />
-        </a>
-        <a class="btn outline" href="#solutions">
-          按场景选方案 <ArrowDown size={19} />
-        </a>
+  <section
+    class="hero"
+    aria-roledescription="carousel"
+    aria-label="首页焦点轮播"
+    data-hero-carousel
+  >
+    <div class="hero-slides">
+      {heroSlides.map((slide, idx) => (
+        <div
+          class:list={[
+            'hero-slide',
+            `is-${slide.theme}`,
+            idx === 0 && 'is-active',
+          ]}
+          data-hero-slide={idx}
+          aria-hidden={idx === 0 ? 'false' : 'true'}
+        >
+          <picture class:list={[idx === 0 && 'is-primary-shot']}>
+            {slide.tallImage && (
+              <source
+                media="(max-aspect-ratio: 5/8)"
+                srcset={slide.tallImage}
+                width="887"
+                height="1774"
+              />
+            )}
+            {slide.squareImage && (
+              <source
+                media="(max-aspect-ratio: 5/4)"
+                srcset={slide.squareImage}
+                width="1254"
+                height="1254"
+              />
+            )}
+            <img
+              src={slide.wideImage}
+              width={slide.imageWidth}
+              height={slide.imageHeight}
+              alt={slide.alt}
+              fetchpriority={idx === 0 ? 'high' : undefined}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+            />
+          </picture>
+          <div class="wrap hero-copy">
+            <div class="eyebrow">{slide.eyebrow}</div>
+            {idx === 0 ? (
+              <h1 class="hero-title">
+                {slide.titleLine1}
+                <br />
+                {slide.titleLine2Prefix}
+                <em>{slide.titleAccent}</em>
+              </h1>
+            ) : (
+              <h2 class="hero-title">
+                {slide.titleLine1}
+                <br />
+                {slide.titleLine2Prefix}
+                <em>{slide.titleAccent}</em>
+              </h2>
+            )}
+            <p>
+              {slide.descLine1}
+              <br />
+              {slide.descLine2}
+            </p>
+            <div class="hero-actions">
+              <a
+                class:list={['btn', slide.theme === 'orange' && 'is-orange']}
+                href={slide.primaryCta.href}
+                tabindex={idx === 0 ? undefined : -1}
+              >
+                {slide.primaryCta.label} <ArrowRight size={19} />
+              </a>
+              <a
+                class="btn outline"
+                href={slide.secondaryCta.href}
+                tabindex={idx === 0 ? undefined : -1}
+              >
+                {slide.secondaryCta.label}{' '}
+                {slide.secondaryCta.icon === 'down' ? (
+                  <ArrowDown size={19} />
+                ) : (
+                  <ArrowRight size={19} />
+                )}
+              </a>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="hero-controls" aria-label="切换首页轮播">
+      <button
+        type="button"
+        class="hero-arrow"
+        data-hero-prev
+        aria-label="上一张轮播"
+      >
+        <ChevronLeft size={18} aria-hidden="true" />
+      </button>
+      <div class="hero-dots" role="tablist" aria-label="轮播指示器">
+        {heroSlides.map((slide, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={[
+              'hero-dot',
+              `is-${slide.theme}`,
+              idx === 0 && 'is-active',
+            ]}
+            data-hero-dot={idx}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-label={`切换到第 ${idx + 1} 张：${slide.label}`}
+          >
+            <span class="dot-num" aria-hidden="true">0{idx + 1}</span>
+            <span class="dot-label">{slide.label}</span>
+          </button>
+        ))}
       </div>
+      <button
+        type="button"
+        class="hero-arrow"
+        data-hero-next
+        aria-label="下一张轮播"
+      >
+        <ChevronRight size={18} aria-hidden="true" />
+      </button>
     </div>
   </section>
   <Group />
@@ -100,8 +188,74 @@ import ArrowDown from 'lucide-astro/ArrowDown';
   <HomeInquiry />
 </BaseLayout>
 <script>
-  // 不给元素设置初始隐藏状态，禁用脚本、降低动效或跳转到锚点时内容仍可读。
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // 1) 首页三图轮播控制器（支持自动轮播、点击切换、键盘与悬停暂停）
+  const carousel = document.querySelector<HTMLElement>('[data-hero-carousel]');
+  if (carousel) {
+    const slides = Array.from(
+      carousel.querySelectorAll<HTMLElement>('[data-hero-slide]'),
+    );
+    const dots = Array.from(
+      carousel.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'),
+    );
+    const prevBtn = carousel.querySelector<HTMLButtonElement>('[data-hero-prev]');
+    const nextBtn = carousel.querySelector<HTMLButtonElement>('[data-hero-next]');
+    let current = 0;
+    let timer: number | undefined;
+
+    const goTo = (index: number) => {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const active = i === current;
+        slide.classList.toggle('is-active', active);
+        slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+        slide.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => {
+          if (active) a.removeAttribute('tabindex');
+          else a.setAttribute('tabindex', '-1');
+        });
+      });
+      dots.forEach((dot, i) => {
+        const active = i === current;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    };
+
+    const stopAuto = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+    const startAuto = () => {
+      stopAuto();
+      if (reduced.matches) return;
+      timer = window.setInterval(() => goTo(current + 1), 6000);
+    };
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        goTo(i);
+        startAuto();
+      });
+    });
+    prevBtn?.addEventListener('click', () => {
+      goTo(current - 1);
+      startAuto();
+    });
+    nextBtn?.addEventListener('click', () => {
+      goTo(current + 1);
+      startAuto();
+    });
+    carousel.addEventListener('mouseenter', stopAuto);
+    carousel.addEventListener('mouseleave', startAuto);
+    carousel.addEventListener('focusin', stopAuto);
+    carousel.addEventListener('focusout', startAuto);
+    startAuto();
+  }
+
+  // 2) 不给元素设置初始隐藏状态，禁用脚本、降低动效或跳转到锚点时内容仍可读。
   if (
     !reduced.matches &&
     'IntersectionObserver' in window &&
@@ -155,10 +309,31 @@ import ArrowDown from 'lucide-astro/ArrowDown';
     position: relative;
     container-type: size;
     isolation: isolate;
-    display: grid;
-    align-items: center;
     overflow: hidden;
     background: #e3f1ff;
+  }
+  .hero-slides {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.65s ease,
+      visibility 0.65s ease;
+  }
+  .hero-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 1;
   }
   picture,
   picture:after,
@@ -175,14 +350,26 @@ import ArrowDown from 'lucide-astro/ArrowDown';
     object-fit: cover;
     object-position: 76% 59%;
   }
+  .hero-slide:not(:first-child) picture img {
+    object-position: 66% center;
+  }
   picture:after {
     content: '';
     background: linear-gradient(
       90deg,
       #f9fcffed,
-      #f6fbffb0 30%,
-      #f7fbff44 44%,
-      transparent 53%
+      #f6fbffb8 32%,
+      #f7fbff4d 46%,
+      transparent 58%
+    );
+  }
+  .hero-slide.is-orange picture:after {
+    background: linear-gradient(
+      90deg,
+      #fffaf6f2 0%,
+      #fff5ecce 34%,
+      #fff5ec5c 48%,
+      transparent 62%
     );
   }
   .hero-copy {
@@ -193,7 +380,13 @@ import ArrowDown from 'lucide-astro/ArrowDown';
     letter-spacing: 0.15em;
     margin-bottom: 1.4em;
   }
-  .hero h1 {
+  .hero-slide.is-orange .eyebrow {
+    color: #d44800;
+  }
+  .hero-slide.is-orange .eyebrow::before {
+    background: #f25c05;
+  }
+  .hero .hero-title {
     font-size: min(3.76vw, 8.7cqh, 82px);
     line-height: 1.32;
     letter-spacing: 0.01em;
@@ -202,6 +395,9 @@ import ArrowDown from 'lucide-astro/ArrowDown';
   em {
     font-style: normal;
     color: var(--accent);
+  }
+  .hero-slide.is-orange em {
+    color: #f25c05;
   }
   .hero p {
     margin-top: 1.14em;
@@ -214,6 +410,13 @@ import ArrowDown from 'lucide-astro/ArrowDown';
     gap: 18px;
     margin-top: clamp(24px, 2.4vw, 52px);
   }
+  .hero .btn.is-orange {
+    background: linear-gradient(135deg, #ff6c17 0%, #e44b00 100%);
+    box-shadow: 0 10px 24px rgba(242, 92, 5, 0.28);
+  }
+  .hero .btn.is-orange:hover {
+    background: linear-gradient(135deg, #f25c05 0%, #c73f00 100%);
+  }
   .hero .outline {
     backdrop-filter: blur(8px);
     background: #ffffff69;
@@ -223,17 +426,83 @@ import ArrowDown from 'lucide-astro/ArrowDown';
     background: white;
   }
 
+  /* 轮播切换控制条（低干扰悬浮于底部边缘，不挤占 .hero-actions） */
+  .hero-controls {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(14px, 2.4cqh, 28px);
+    transform: translateX(-50%);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(17, 35, 54, 0.12);
+    box-shadow: 0 8px 24px rgba(17, 35, 54, 0.12);
+    backdrop-filter: blur(10px);
+  }
+  .hero-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: var(--ink);
+    background: transparent;
+  }
+  .hero-arrow:hover {
+    background: var(--soft);
+    color: var(--accent);
+  }
+  .hero-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hero-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--gray);
+    white-space: nowrap;
+  }
+  .hero-dot:hover {
+    color: var(--ink);
+    background: rgba(17, 35, 54, 0.05);
+  }
+  .hero-dot.is-active {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .hero-dot.is-orange.is-active {
+    background: #f25c05;
+    color: #ffffff;
+  }
+  .dot-num {
+    font:
+      700 11px/1 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace;
+    opacity: 0.85;
+  }
+
   /* Extend the empty lake on wide monitors while keeping the equipment proportional. */
   @media (aspect-ratio > 5/4) {
     @container (aspect-ratio > 23/10) {
-      picture {
+      picture.is-primary-shot {
         --shot: 230cqh;
       }
-      picture img {
+      picture.is-primary-shot img {
         width: var(--shot);
         left: auto;
       }
-      picture:before {
+      picture.is-primary-shot:before {
         content: '';
         position: absolute;
         inset: 0 var(--shot) 0 0;
@@ -241,7 +510,7 @@ import ArrowDown from 'lucide-astro/ArrowDown';
         transform: scaleX(-1);
         mask-image: linear-gradient(90deg, #000, transparent 90%);
       }
-      picture:after {
+      picture.is-primary-shot:after {
         background: linear-gradient(
           90deg,
           #f9fcffed,
@@ -273,12 +542,12 @@ import ArrowDown from 'lucide-astro/ArrowDown';
       .hero-copy {
         width: 90%;
       }
-      .hero h1 {
+      .hero .hero-title {
         font-size: 3.65vw;
       }
     }
     @container (max-width:790px) {
-      .hero h1 {
+      .hero .hero-title {
         font-size: 3.86vw;
       }
       .hero-actions .btn {
@@ -305,6 +574,13 @@ import ArrowDown from 'lucide-astro/ArrowDown';
       .hero .btn {
         height: 42px;
       }
+      .hero-controls {
+        bottom: 8px;
+        padding: 3px 6px;
+      }
+      .dot-label {
+        display: none;
+      }
     }
     @container (max-height:325px) {
       picture img {
@@ -316,8 +592,11 @@ import ArrowDown from 'lucide-astro/ArrowDown';
       .hero-copy {
         width: 92%;
       }
-      .hero h1 {
+      .hero .hero-title {
         font-size: min(3.9vw, 10cqh);
+      }
+      .hero-controls {
+        display: none;
       }
     }
     @container (max-width:600px) {
@@ -334,7 +613,7 @@ import ArrowDown from 'lucide-astro/ArrowDown';
       .hero p {
         display: none;
       }
-      .hero h1 {
+      .hero .hero-title {
         font-size: min(4vw, 9cqh);
       }
     }
@@ -354,14 +633,17 @@ import ArrowDown from 'lucide-astro/ArrowDown';
     }
   }
   @media (max-aspect-ratio: 5/4) {
-    .hero {
+    .hero-slide {
       align-items: start;
     }
     picture img {
       object-position: 50% 92%;
     }
     picture:after {
-      background: linear-gradient(#f4faff85, transparent 55%);
+      background: linear-gradient(#f4faffb5, #f4faff4d 45%, transparent 62%);
+    }
+    .hero-slide.is-orange picture:after {
+      background: linear-gradient(#fff8f2cc, #fff8f266 45%, transparent 64%);
     }
     .hero-copy {
       width: 96%;
@@ -383,7 +665,10 @@ import ArrowDown from 'lucide-astro/ArrowDown';
       height: 2px;
       background: var(--accent-bright);
     }
-    .hero h1 {
+    .hero-slide.is-orange .eyebrow:after {
+      background: #f25c05;
+    }
+    .hero .hero-title {
       font-size: min(8.65vw, 5.5cqh, 64px);
       line-height: 1.28;
     }
@@ -401,6 +686,12 @@ import ArrowDown from 'lucide-astro/ArrowDown';
       padding-inline: 13px;
       gap: 8px;
     }
+    .dot-label {
+      display: none;
+    }
+    .hero-dot {
+      padding: 5px 10px;
+    }
     @container (aspect-ratio > 1.15) {
       .hero-copy {
         height: 41%;
@@ -408,7 +699,7 @@ import ArrowDown from 'lucide-astro/ArrowDown';
       .hero-copy .eyebrow {
         display: none;
       }
-      .hero h1 {
+      .hero .hero-title {
         font-size: min(5.2cqh, 62px);
       }
     }
@@ -432,7 +723,7 @@ import ArrowDown from 'lucide-astro/ArrowDown';
       .hero p {
         display: none;
       }
-      .hero h1 {
+      .hero .hero-title {
         font-size: min(6.5vw, 6.5cqh);
       }
       .hero-actions .btn {
@@ -445,14 +736,14 @@ import ArrowDown from 'lucide-astro/ArrowDown';
   /* Extend only the stone terrace beneath the product to leave room for the controls. */
   @media (5/8 < aspect-ratio <= 5/4) {
     @container (aspect-ratio < 1.13) {
-      picture {
+      picture.is-primary-shot {
         --edge: clamp(0px, 76px - 8cqh, 6.7cqh);
       }
-      picture img {
+      picture.is-primary-shot img {
         height: calc(100% - var(--edge));
         object-position: center bottom;
       }
-      picture:before {
+      picture.is-primary-shot:before {
         content: '';
         position: absolute;
         bottom: 0;
@@ -478,7 +769,7 @@ import ArrowDown from 'lucide-astro/ArrowDown';
       }
     }
     @container (aspect-ratio < 44/100) {
-      picture img {
+      picture.is-primary-shot img {
         height: auto;
         bottom: 0;
         top: auto;
@@ -495,6 +786,11 @@ import ArrowDown from 'lucide-astro/ArrowDown';
     }
     .hero-actions .btn {
       padding: 0 8px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+      transition: none;
     }
   }
 
