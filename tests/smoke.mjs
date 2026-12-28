@@ -60,16 +60,23 @@ try {
     );
     assert.equal(
       await page.locator('.banner').count(),
-      [
-        '/cases/',
-        '/contact/',
-        '/products/',
-        '/service/',
-        '/solutions/',
-      ].includes(route)
-        ? 1
-        : 0,
+      ['/contact/', '/products/'].includes(route) ? 1 : 0,
       route + ' banner',
+    );
+    assert.equal(
+      await page.locator('.solutions-hero').count(),
+      route === '/solutions/' ? 1 : 0,
+      route + ' solutions-hero',
+    );
+    assert.equal(
+      await page.locator('.cases-hero').count(),
+      route === '/cases/' ? 1 : 0,
+      route + ' cases-hero',
+    );
+    assert.equal(
+      await page.locator('.service-hero').count(),
+      route === '/service/' ? 1 : 0,
+      route + ' service-hero',
     );
     assert.equal(
       await page.locator('.platform-hero').count(),
@@ -473,12 +480,32 @@ try {
     assert.equal(await select('#solution-overview [data-overview-stat]').count(), 4);
     assert.equal(await select('#solution-overview [data-overview-pillar]').count(), 3);
     assert.equal(await select('#solution-overview [data-overview-scene]').count(), 0);
+    assert.equal(await select('#solution-overview [data-sol-slide]').count(), 4);
+    await select('#solution-overview [data-sol-dot="1"]').click();
+    assert.equal(
+      await select('#solution-overview [data-sol-slide="1"]').evaluate((el) =>
+        el.classList.contains('is-active'),
+      ),
+      true,
+    );
+    await select('#solution-overview [data-sol-dot="0"]').click();
+    if (width >= 961) {
+      const solHeroBox = await select('.solutions-hero').boundingBox();
+      const headerHeight = await select('header').evaluate(
+        (el) => el.getBoundingClientRect().height,
+      );
+      const viewportHeight = page.viewportSize()?.height ?? 0;
+      assert.ok(
+        solHeroBox && Math.abs(solHeroBox.height - (viewportHeight - headerHeight)) <= 2,
+        `expected .solutions-hero height ~${viewportHeight - headerHeight}, got ${solHeroBox?.height}`,
+      );
+    }
     assert.equal(await select('[data-scene-card]').count(), 4);
     assert.equal(await select('#scene-directory .case-count-link').count(), 0);
     assert.equal(await select('#scene-directory .role-pills').count(), 0);
     assert.equal(await select('.scene-rail .rail-idx').count(), 0);
     assert.equal(await select('.scene-rail small').count(), 0);
-    await select('#solution-overview [data-open-contact]').click();
+    await select('#solution-overview .sol-slide.is-active [data-open-contact]').click();
     await select('#contact-modal[open]').waitFor();
     assert.equal(
       await select('#modal-request select').inputValue(),
@@ -589,6 +616,19 @@ try {
     await page.waitForURL('**/service/#q5');
     await select('#q5[open]').waitFor();
     assert.equal(await select('#channels .channel-media img').count(), 3);
+    await select('#channels').scrollIntoViewIfNeeded();
+    await select('#channels .channel-media img').evaluateAll((imgs) =>
+      Promise.all(
+        imgs.map(
+          (img) =>
+            img.complete ||
+            new Promise((resolve) => {
+              img.addEventListener('load', resolve, { once: true });
+              img.addEventListener('error', resolve, { once: true });
+            }),
+        ),
+      ),
+    );
     const serviceImgsLoaded = await select('#channels .channel-media img').evaluateAll(
       (imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0),
     );
@@ -658,7 +698,44 @@ try {
         '/about/meisennier/',
       ],
     );
-    assert.equal(await select('#trust .trust-card').count(), 2);
+    const trustTop = await select('#trust').evaluate(
+      (el) => el.getBoundingClientRect().top,
+    );
+    const warrantyTop = await select('#warranty').evaluate(
+      (el) => el.getBoundingClientRect().top,
+    );
+    assert.ok(trustTop < warrantyTop, '#trust should appear above #warranty');
+    const tradeinImg = select('img[src="/platform/tradein-visual.webp"]');
+    await tradeinImg.scrollIntoViewIfNeeded();
+    await tradeinImg.evaluate(
+      (img) =>
+        img.complete ||
+        new Promise((resolve) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        }),
+    );
+    assert.equal(
+      await tradeinImg.evaluate((img) => img.complete && img.naturalWidth > 0),
+      true,
+    );
+    const warrantyImg = select('img[src="/platform/warranty-visual.webp"]');
+    await warrantyImg.scrollIntoViewIfNeeded();
+    await warrantyImg.evaluate(
+      (img) =>
+        img.complete ||
+        new Promise((resolve) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        }),
+    );
+    assert.equal(
+      await warrantyImg.evaluate((img) => img.complete && img.naturalWidth > 0),
+      true,
+    );
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
+    assert.equal(await select('#dispatch .feat-num').count(), 0);
     assert.equal(await select('.hero-main .hero-pillars .hero-pillar').count(), 4);
     assert.equal(await select('.hero-bottom-cta').count(), 1);
     assert.equal(await select('#dispatch .order-card').count(), 3);
@@ -729,6 +806,23 @@ try {
       'img[src="/platform/dispatch-network.webp"]',
     ).evaluate((img) => img.complete && img.naturalWidth > 0);
     assert.equal(dispatchImgLoaded, true);
+    if (vp && vp.width >= 1280) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const pillarTopBaseline = await select('.hero-pillars').evaluate(
+        (el) => el.getBoundingClientRect().top + window.scrollY,
+      );
+      for (const tabId of ['home', 'mall', 'partner', 'center']) {
+        await select(`[data-screen-tab="${tabId}"]`).click();
+        const pillarTopNow = await select('.hero-pillars').evaluate(
+          (el) => el.getBoundingClientRect().top + window.scrollY,
+        );
+        assert.ok(
+          Math.abs(pillarTopNow - pillarTopBaseline) <= 1,
+          `hero-pillars shifted on tab ${tabId}: ${pillarTopNow - pillarTopBaseline}px`,
+        );
+      }
+      await select('[data-screen-tab="home"]').click();
+    }
     await select('[data-screen-tab="mall"]').click();
     assert.equal(
       await select('[data-screen-panel="mall"]').isVisible(),
@@ -950,6 +1044,27 @@ try {
     await page.keyboard.press('Escape');
     assert.equal(await select('#contact-modal[open]').count(), 0);
     await page.goto('/cases/');
+    assert.equal(await select('.cases-hero').isVisible(), true);
+    const casesBgLoaded = await select('.cases-hero img.cases-hero-bg').evaluate(
+      (img) =>
+        img instanceof HTMLImageElement &&
+        img.getAttribute('src') === '/hero-campus.webp' &&
+        img.complete &&
+        img.naturalWidth > 0,
+    );
+    assert.equal(casesBgLoaded, true);
+    if (width >= 961) {
+      const casesHeroBox = await select('.cases-hero').boundingBox();
+      const headerHeight = await select('header').evaluate(
+        (el) => el.getBoundingClientRect().height,
+      );
+      const viewportHeight = page.viewportSize()?.height ?? 0;
+      assert.ok(
+        casesHeroBox &&
+          Math.abs(casesHeroBox.height - (viewportHeight - headerHeight)) <= 2,
+        `expected .cases-hero height ~${viewportHeight - headerHeight}, got ${casesHeroBox?.height}`,
+      );
+    }
     assert.equal(await select('#featured-cases').isVisible(), true);
     assert.equal(
       await select('#featured-cases .hero-case, #featured-cases .featured-card')

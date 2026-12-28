@@ -32,6 +32,7 @@ import ShoppingBag from 'lucide-astro/ShoppingBag';
 import MessageSquare from 'lucide-astro/MessageSquare';
 import MapPin from 'lucide-astro/MapPin';
 import Wrench from 'lucide-astro/Wrench';
+import Users from 'lucide-astro/Users';
 import X from 'lucide-astro/X';
 
 const channelIcons = {
@@ -40,6 +41,9 @@ const channelIcons = {
   mall: ShoppingBag,
   wechat: MessageSquare,
 };
+
+const heroPillarIcons = [ShoppingBag, ShieldCheck, Wrench, Users];
+const warrantyIcons = [ShieldCheck, Smartphone, MapPin, Wrench];
 
 const initialScreen = miniProgramAssets.screens[0];
 ---
@@ -95,9 +99,12 @@ const initialScreen = miniProgramAssets.screens[0];
 
           <div class="hero-left-cards">
             <div class="screen-meta-card">
-              <span class="meta-badge" data-screen-badge>
-                {initialScreen.badge}
-              </span>
+              <div class="meta-head">
+                <span class="meta-badge" data-screen-badge>
+                  {initialScreen.badge}
+                </span>
+                <span class="meta-sync-tag">实机联动</span>
+              </div>
               <h2 class="meta-title" data-screen-title>
                 {initialScreen.title}
               </h2>
@@ -122,63 +129,83 @@ const initialScreen = miniProgramAssets.screens[0];
                 />
               </div>
               <div class="hero-qr-copy">
-                <strong>微信扫一扫</strong>
-                <span>点击放大居中扫码</span>
+                <div class="hero-qr-title-row">
+                  <strong>微信扫一扫</strong>
+                  <span class="hero-qr-action">点击放大</span>
+                </div>
+                <span>打开热泵侠官方小程序</span>
                 <em>买卖 · 换新 · 保修 · 接单</em>
               </div>
             </button>
           </div>
 
           <nav class="hero-pillars" aria-label="平台四大核心业务直达">
-            {platformOverview.highlights.map((item) => (
-              <a class="hero-pillar" href={item.href}>
-                <div>
-                  <span class="pillar-label">{item.label}</span>
-                  <strong class="pillar-value">{item.value}</strong>
-                </div>
-                <ArrowRight size={16} aria-hidden="true" />
-              </a>
-            ))}
+            {platformOverview.highlights.map((item, idx) => {
+              const PillarIcon = heroPillarIcons[idx] ?? ShoppingBag;
+              return (
+                <a class="hero-pillar" href={item.href}>
+                  <span class="pillar-icon" aria-hidden="true">
+                    <PillarIcon size={18} />
+                  </span>
+                  <div class="pillar-copy">
+                    <span class="pillar-label">{item.label}</span>
+                    <strong class="pillar-value">{item.value}</strong>
+                  </div>
+                  <ArrowRight size={16} class="pillar-arrow" aria-hidden="true" />
+                </a>
+              );
+            })}
           </nav>
         </div>
 
         <div class="hero-stage" data-enter>
           <div class="phone-showcase">
-            <div class="phone-column">
-              <div class="phone-bezel">
-                <div class="phone-top-bar" aria-hidden="true">
-                  <span class="phone-notch"></span>
+            <div class="phone-stage-shell">
+              <div class="screen-rail">
+                <div class="screen-rail-head">
+                  <span class="pulse-dot" aria-hidden="true"></span>
+                  <span>实机界面预览</span>
                 </div>
-                <div class="phone-viewport">
+                <div class="screen-tabs" role="tablist" aria-label="切换小程序真实界面">
                   {miniProgramAssets.screens.map((screen, idx) => (
-                    <figure
-                      class:list={['phone-screen', idx === 0 && 'is-active']}
-                      data-screen-panel={screen.id}
-                      hidden={idx !== 0}
+                    <button
+                      type="button"
+                      role="tab"
+                      class:list={['screen-tab', idx === 0 && 'is-active']}
+                      aria-selected={idx === 0 ? 'true' : 'false'}
+                      data-screen-tab={screen.id}
                     >
-                      <img
-                        src={screen.src}
-                        alt={`热泵侠微信小程序 - ${screen.label}：${screen.title}`}
-                        width={screen.width}
-                        height={screen.height}
-                        loading={idx === 0 ? 'eager' : 'lazy'}
-                      />
-                    </figure>
+                      <span class="screen-tab-title">{screen.label}</span>
+                      <span class="screen-tab-sub">{screen.badge}</span>
+                    </button>
                   ))}
                 </div>
+                <p class="screen-rail-foot">点击标签切换界面</p>
               </div>
-              <div class="screen-tabs" role="tablist" aria-label="切换小程序真实界面">
-                {miniProgramAssets.screens.map((screen, idx) => (
-                  <button
-                    type="button"
-                    role="tab"
-                    class:list={['screen-tab', idx === 0 && 'is-active']}
-                    aria-selected={idx === 0 ? 'true' : 'false'}
-                    data-screen-tab={screen.id}
-                  >
-                    {screen.label}
-                  </button>
-                ))}
+
+              <div class="phone-column">
+                <div class="phone-bezel">
+                  <div class="phone-top-bar" aria-hidden="true">
+                    <span class="phone-notch"></span>
+                  </div>
+                  <div class="phone-viewport">
+                    {miniProgramAssets.screens.map((screen, idx) => (
+                      <figure
+                        class:list={['phone-screen', idx === 0 && 'is-active']}
+                        data-screen-panel={screen.id}
+                        hidden={idx !== 0}
+                      >
+                        <img
+                          src={screen.src}
+                          alt={`热泵侠微信小程序 - ${screen.label}：${screen.title}`}
+                          width={screen.width}
+                          height={screen.height}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                        />
+                      </figure>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -322,32 +349,56 @@ const initialScreen = miniProgramAssets.screens[0];
       </div>
     </section>
 
-    <!-- M3: 交易信任双护城河（精简文字 · 以旧换新 × 官方产品保修） -->
-    <section id="trust" class="section trust-section">
+    <!-- M3-1: 独立板块一 · 以旧换新（左图右文） -->
+    <section id="trust" class="section trust-section tradein-section">
       <div class="wrap">
-        <div class="rpx-section-head">
-          <h2>买得省心，用得安心：以旧换新 × 官方保修</h2>
+        <div class="split-section-head" data-enter>
+          <h2>{tradeInData.title}</h2>
+          <span class="rpx-pill is-orange">
+            <RefreshCw size={14} aria-hidden="true" />
+            {tradeInData.badge}
+          </span>
         </div>
+        <p class="split-section-lead" data-enter>{tradeInData.lead}</p>
 
-        <div class="trust-grid">
-          <article class="trust-card is-tradein" data-enter>
-            <div class="trust-card-head">
-              <span class="trust-icon is-orange" aria-hidden="true">
-                <RefreshCw size={20} />
-              </span>
-              <span class="rpx-pill is-orange">{tradeInData.badge}</span>
+        <div class="tradein-split-grid">
+          <div class="tradein-visual-stage" data-enter>
+            <div class="visual-stage-media">
+              <img
+                src={tradeInData.image}
+                alt={tradeInData.imageAlt}
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+              <div class="stage-overlay-pill is-top-left">
+                <span>{tradeInData.flowFrom}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+                <strong>{tradeInData.flowTo}</strong>
+              </div>
             </div>
-            <h3>{tradeInData.title}</h3>
-            <p class="trust-lead">{tradeInData.lead}</p>
+            <div class="stage-badge-bar">
+              {tradeInData.highlights.map((tag) => (
+                <span class="stage-badge-chip is-orange">
+                  <Check size={13} aria-hidden="true" />
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
 
-            <ol class="tradein-steps">
-              {tradeInData.steps.map((item) => (
-                <li>
-                  <span class="step-badge" aria-hidden="true">{item.step}</span>
-                  <div>
+          <div class="tradein-content-col" data-enter>
+            <ol class="tradein-flow-list">
+              {tradeInData.steps.map((item, idx) => (
+                <li class="tradein-flow-item">
+                  <span class="flow-step-circle" aria-hidden="true">{item.step}</span>
+                  <div class="flow-step-body">
                     <strong>{item.title}</strong>
                     <p>{item.desc}</p>
                   </div>
+                  {idx < tradeInData.steps.length - 1 && (
+                    <span class="flow-connector" aria-hidden="true"></span>
+                  )}
                 </li>
               ))}
             </ol>
@@ -375,26 +426,38 @@ const initialScreen = miniProgramAssets.screens[0];
                 </span>
               </span>
             </div>
-          </article>
+          </div>
+        </div>
+      </div>
+    </section>
 
-          <article class="trust-card is-warranty" data-enter>
-            <div class="trust-card-head">
-              <span class="trust-icon is-blue" aria-hidden="true">
-                <ShieldCheck size={20} />
-              </span>
-              <span class="rpx-pill is-blue">{warrantyData.badge}</span>
-            </div>
-            <h3>{warrantyData.title}</h3>
-            <p class="trust-lead">{warrantyData.lead}</p>
+    <!-- M3-2: 独立板块二 · 官方保修（右图左文，浅蓝灰交替背景） -->
+    <section id="warranty" class="section warranty-section">
+      <div class="wrap">
+        <div class="split-section-head" data-enter>
+          <h2>{warrantyData.title}</h2>
+          <span class="rpx-pill is-blue">
+            <ShieldCheck size={14} aria-hidden="true" />
+            {warrantyData.badge}
+          </span>
+        </div>
+        <p class="split-section-lead" data-enter>{warrantyData.lead}</p>
 
-            <div class="warranty-grid">
-              {warrantyData.guarantees.map((item, idx) => (
-                <div class="warranty-item">
-                  <span class="warranty-idx" aria-hidden="true">0{idx + 1}</span>
-                  <strong>{item.title}</strong>
-                  <p>{item.desc}</p>
-                </div>
-              ))}
+        <div class="warranty-split-grid">
+          <div class="warranty-content-col" data-enter>
+            <div class="warranty-icon-grid">
+              {warrantyData.guarantees.map((item, idx) => {
+                const WIcon = warrantyIcons[idx] ?? ShieldCheck;
+                return (
+                  <div class="warranty-icon-card">
+                    <span class="warranty-icon-badge" aria-hidden="true">
+                      <WIcon size={18} />
+                    </span>
+                    <strong>{item.title}</strong>
+                    <p>{item.desc}</p>
+                  </div>
+                );
+              })}
             </div>
 
             <p class="trust-note">{warrantyData.note}</p>
@@ -406,7 +469,7 @@ const initialScreen = miniProgramAssets.screens[0];
                   data-qr-open
                   data-qr-title={warrantyData.qrTitle}
                 >
-                  扫码一键「安装报修」
+                  扫码查保修 / 报修
                   <ArrowRight size={16} aria-hidden="true" />
                 </a>
                 <span class="qr-hover-popover" aria-hidden="true">
@@ -420,16 +483,46 @@ const initialScreen = miniProgramAssets.screens[0];
                 </span>
               </span>
               <a
-                class="rpx-inline-link is-blue"
+                class="btn-rpx-ghost is-blue-outline"
                 href="/contact/?topic=售后服务&item=热泵侠产品保修与售后咨询"
                 data-open-contact
                 data-topic="售后服务"
                 data-item="热泵侠产品保修与售后咨询"
               >
-                售后保修咨询 <ArrowUpRight size={16} aria-hidden="true" />
+                工程售后咨询
+                <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             </div>
-          </article>
+          </div>
+
+          <div class="warranty-visual-stage" data-enter>
+            <div class="visual-stage-media">
+              <img
+                src={warrantyData.image}
+                alt={warrantyData.imageAlt}
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+              <div class="stage-overlay-pill is-top-left is-blue">
+                <ShieldCheck size={13} aria-hidden="true" />
+                <span>{warrantyData.badges[0]}</span>
+              </div>
+              <div class="stage-overlay-pill is-bottom-right is-blue">
+                <span>{warrantyData.badges[1]}</span>
+              </div>
+            </div>
+            <div class="stage-badge-bar is-warranty-nodes">
+              {warrantyData.serviceNodes.map((node, idx) => (
+                <>
+                  <span class="stage-badge-chip is-blue">{node}</span>
+                  {idx < warrantyData.serviceNodes.length - 1 && (
+                    <span class="node-dot" aria-hidden="true">·</span>
+                  )}
+                </>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -452,14 +545,6 @@ const initialScreen = miniProgramAssets.screens[0];
 
         <div class="partner-grid">
           <aside class="partner-stage-card" aria-label="合伙人会员商城实机特权台" data-enter>
-            <div class="board-header">
-              <div class="board-title">
-                <span class="pulse-dot" aria-hidden="true"></span>
-                <strong>{partnerProgram.boardTitle}</strong>
-              </div>
-              <span class="board-meta">{partnerProgram.boardMeta}</span>
-            </div>
-
             <div class="partner-stage-body">
               <div class="partner-phone-frame">
                 <img
@@ -470,21 +555,37 @@ const initialScreen = miniProgramAssets.screens[0];
                 />
               </div>
 
-              <div class="partner-metrics">
-                {partnerProgram.quickHighlights.map((item) => (
-                  <div class="partner-metric-item">
-                    <span>{item.label}</span>
-                    <strong>{item.value}</strong>
+              <div class="partner-stage-side">
+                <div class="partner-side-banner">
+                  <div class="partner-side-banner-title">
+                    <span class="pulse-dot is-white" aria-hidden="true"></span>
+                    <strong>{partnerProgram.boardTitle}</strong>
                   </div>
-                ))}
+                  <span class="partner-side-banner-pill">{partnerProgram.boardMeta}</span>
+                </div>
+                <div class="partner-metrics">
+                  {partnerProgram.quickHighlights.map((item) => (
+                    <div class="partner-metric-item">
+                      <span>{item.label}</span>
+                      <strong>{item.value}</strong>
+                    </div>
+                  ))}
+                </div>
+                <div class="partner-stage-pills">
+                  <span>阶梯批采</span>
+                  <span>全品混批</span>
+                  <span>原厂直发</span>
+                </div>
               </div>
             </div>
           </aside>
 
           <div class="partner-perks" data-enter>
-            {partnerProgram.perks.map((perk, idx) => (
+            {partnerProgram.perks.map((perk) => (
               <div class="partner-perk-item">
-                <span class="feat-num" aria-hidden="true">0{idx + 1}</span>
+                <span class="perk-dot-badge" aria-hidden="true">
+                  <Check size={14} />
+                </span>
                 <div class="partner-perk-copy">
                   <h3>{perk.title}</h3>
                   <p>{perk.desc}</p>
@@ -557,7 +658,49 @@ const initialScreen = miniProgramAssets.screens[0];
         <p class="winwin-lead" data-enter>{salesProgram.lead}</p>
 
         <div class="sales-grid">
-          <div class="sales-left-col" data-enter>
+          <div class="sales-visual-col" data-enter>
+            <div class="sales-visual-frame">
+              <div class="sales-stage-media">
+                <img
+                  src={salesProgram.visualImage}
+                  alt={salesProgram.visualAlt}
+                  width="1200"
+                  height="860"
+                />
+                <div class="sales-float-cards" aria-label="兼职销售核心亮点">
+                  <div class="sales-float-card is-tl">
+                    <span class="sales-float-icon" aria-hidden="true">
+                      <Smartphone size={15} />
+                    </span>
+                    <div class="sales-float-copy">
+                      <strong>零囤货轻启动</strong>
+                      <span>一部手机随时展业</span>
+                    </div>
+                  </div>
+                  <div class="sales-float-card is-bl">
+                    <span class="sales-float-icon" aria-hidden="true">
+                      <ShieldCheck size={15} />
+                    </span>
+                    <div class="sales-float-copy">
+                      <strong>线索全程留痕</strong>
+                      <span>报备锁客归属清晰</span>
+                    </div>
+                  </div>
+                  <div class="sales-float-card is-tr">
+                    <span class="sales-float-icon" aria-hidden="true">
+                      <Check size={15} />
+                    </span>
+                    <div class="sales-float-copy">
+                      <strong>成交实时分润</strong>
+                      <span>核销完工自动结算</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sales-right-col" data-enter>
             <div class="sales-audiences">
               <span class="audience-label">适用人群</span>
               <div class="audience-chips">
@@ -568,27 +711,16 @@ const initialScreen = miniProgramAssets.screens[0];
             </div>
 
             <div class="sales-advantages">
-              {salesProgram.advantages.map((adv, idx) => (
+              {salesProgram.advantages.map((adv) => (
                 <div class="sales-adv-card">
                   <div class="sales-adv-top">
-                    <span class="feat-num" aria-hidden="true">0{idx + 1}</span>
+                    <span class="adv-dot" aria-hidden="true"></span>
                     <span class="rpx-pill is-orange">{adv.tag}</span>
                   </div>
                   <h3>{adv.title}</h3>
                   <p>{adv.desc}</p>
                 </div>
               ))}
-            </div>
-          </div>
-
-          <div class="sales-visual-col" data-enter>
-            <div class="sales-visual-frame">
-              <img
-                src={salesProgram.visualImage}
-                alt={salesProgram.visualAlt}
-                width="1200"
-                height="860"
-              />
             </div>
           </div>
         </div>
@@ -667,14 +799,23 @@ const initialScreen = miniProgramAssets.screens[0];
                 width="1200"
                 height="675"
               />
+              <span class="dispatch-overlay-pill is-top-left">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                同城实时派单网
+              </span>
+              <span class="dispatch-overlay-pill is-bottom-right">
+                就近匹配 · 30min 响应
+              </span>
             </div>
 
             <div class="dispatch-features">
-              {dispatchNetwork.features.map((feat, idx) => (
+              {dispatchNetwork.features.map((feat) => (
                 <div class="dispatch-feat-card">
-                  <span class="feat-num" aria-hidden="true">0{idx + 1}</span>
-                  <h3>{feat.title}</h3>
-                  <p>{feat.desc}</p>
+                  <span class="dispatch-feat-dot" aria-hidden="true"></span>
+                  <div class="dispatch-feat-copy">
+                    <h3>{feat.title}</h3>
+                    <p>{feat.desc}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1070,7 +1211,7 @@ const initialScreen = miniProgramAssets.screens[0];
   @media (min-width: 1280px) {
     .platform-side-nav {
       position: fixed;
-      left: 10px;
+      left: max(8px, calc((100vw - min(86vw, 1480px)) / 2 - 94px));
       top: 50%;
       transform: translate(-14px, -50%);
       z-index: 30;
@@ -1424,7 +1565,7 @@ const initialScreen = miniProgramAssets.screens[0];
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding-block: clamp(10px, 1.1vw, 16px) clamp(12px, 1.4vw, 18px);
+      padding-block: clamp(16px, 1.8vw, 28px) clamp(16px, 1.8vw, 24px);
     }
   }
   .hero-backdrop {
@@ -1469,10 +1610,11 @@ const initialScreen = miniProgramAssets.screens[0];
   .hero-inner {
     position: relative;
     z-index: 1;
+    width: min(86%, 1340px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: clamp(24px, 3vw, 48px);
-    align-items: start;
+    gap: clamp(28px, 3.2vw, 52px);
+    align-items: center;
   }
   .hero-main {
     display: flex;
@@ -1484,7 +1626,7 @@ const initialScreen = miniProgramAssets.screens[0];
     align-items: center;
     flex-wrap: wrap;
     gap: 10px 14px;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
   }
   .logo-plaque {
     background: #ffffff;
@@ -1521,7 +1663,7 @@ const initialScreen = miniProgramAssets.screens[0];
     box-shadow: 0 4px 12px rgba(242, 92, 5, 0.08);
   }
   .platform-hero h1 {
-    font-size: clamp(28px, 2.85vw, 44px);
+    font-size: clamp(28px, 2.65vw, 42px);
     line-height: 1.2;
     letter-spacing: 0.01em;
     color: var(--ink);
@@ -1537,23 +1679,22 @@ const initialScreen = miniProgramAssets.screens[0];
     margin-inline: 0.14em;
   }
   .hero-lead {
-    margin-top: 10px;
+    margin-top: 12px;
     font-size: clamp(14.5px, 1.02vw, 16px);
     line-height: 1.72;
     color: #4b5563;
-    max-width: 40em;
+    max-width: 44em;
   }
 
   .hero-left-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
     align-items: stretch;
-    margin-top: 16px;
-    max-width: 600px;
+    margin-top: 22px;
   }
 
-  /* 手机实机展台与左侧双列互动卡片 */
+  /* 右侧一体化手机实机展台（垂直界面导览 + 手机边缘停靠） */
   .hero-stage {
     display: flex;
     justify-content: flex-end;
@@ -1565,39 +1706,84 @@ const initialScreen = miniProgramAssets.screens[0];
     justify-content: center;
     width: 100%;
   }
+  .phone-stage-shell {
+    display: grid;
+    grid-template-columns: clamp(138px, 10.6vw, 158px) auto;
+    gap: clamp(12px, 1.25vw, 18px);
+    align-items: stretch;
+    padding: clamp(14px, 1.3vw, 18px);
+    border-radius: 26px;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(255, 245, 236, 0.84) 100%
+    );
+    border: 1px solid rgba(242, 92, 5, 0.22);
+    box-shadow:
+      0 24px 56px rgba(242, 92, 5, 0.11),
+      0 8px 24px rgba(17, 35, 54, 0.05);
+  }
+  .screen-rail {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding-block: 4px;
+  }
+  .screen-rail-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--rpx-orange-deep);
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--rpx-orange-tint);
+    border: 1px solid var(--rpx-orange-border);
+    align-self: flex-start;
+  }
+  .screen-rail-foot {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--gray);
+    padding-inline: 2px;
+    white-space: nowrap;
+  }
   .phone-column {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
-    width: 100%;
+    justify-content: center;
   }
   .phone-bezel {
     position: relative;
-    width: clamp(268px, min(21.5vw, 33svh), 308px);
+    width: clamp(264px, min(19.5vw, 32svh), 302px);
     padding: 8px 10px 10px;
-    border-radius: 36px;
+    border-radius: 34px;
     background: linear-gradient(160deg, #273446 0%, #111b28 55%, #2a1d18 100%);
     border: 1.5px solid rgba(242, 92, 5, 0.55);
     box-shadow:
-      0 26px 54px rgba(242, 92, 5, 0.18),
-      0 12px 28px rgba(17, 35, 54, 0.16);
+      0 22px 46px rgba(242, 92, 5, 0.18),
+      0 10px 24px rgba(17, 35, 54, 0.16);
   }
   .phone-top-bar {
-    height: 16px;
+    height: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 4px;
   }
   .phone-notch {
-    width: 60px;
+    width: 58px;
     height: 5px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.22);
   }
   .phone-viewport {
-    border-radius: 24px;
+    border-radius: 23px;
     overflow: hidden;
     background: #ffffff;
     aspect-ratio: 414 / 780;
@@ -1614,47 +1800,79 @@ const initialScreen = miniProgramAssets.screens[0];
     object-position: top center;
   }
   .screen-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     width: 100%;
-    max-width: 326px;
   }
   .screen-tab {
-    padding: 9px 12px;
-    border-radius: 9px;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--gray);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 12px;
+    color: var(--ink);
     background: #ffffff;
     border: 1px solid var(--rpx-warm-line);
+    box-shadow: 0 3px 10px rgba(17, 35, 54, 0.04);
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s,
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+  .screen-tab-title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .screen-tab-sub {
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--gray);
   }
   .screen-tab:hover {
     color: var(--rpx-orange-deep);
     border-color: var(--rpx-orange);
+    transform: translateX(2px);
   }
   .screen-tab.is-active {
-    background: var(--rpx-orange);
+    background: linear-gradient(135deg, #f25c05 0%, #ff7a1a 100%);
     border-color: var(--rpx-orange);
     color: #ffffff;
-    box-shadow: 0 6px 14px rgba(242, 92, 5, 0.26);
+    box-shadow: 0 8px 18px rgba(242, 92, 5, 0.28);
+  }
+  .screen-tab.is-active .screen-tab-sub {
+    color: rgba(255, 255, 255, 0.9);
   }
 
   .screen-meta-card {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     height: 100%;
+    min-height: 126px;
     background: #ffffff;
     border: 1px solid var(--rpx-orange-border);
     border-left: 4px solid var(--rpx-orange);
     border-radius: 14px;
-    padding: 12px 14px;
+    padding: 15px 17px;
     box-shadow: 0 8px 24px rgba(17, 35, 54, 0.05);
+  }
+  .meta-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
   }
   .meta-badge {
     display: inline-block;
-    align-self: flex-start;
     font-size: 12px;
     font-weight: 700;
     color: var(--rpx-orange-deep);
@@ -1662,43 +1880,57 @@ const initialScreen = miniProgramAssets.screens[0];
     border: 1px solid var(--rpx-orange-border);
     border-radius: 999px;
     padding: 3px 10px;
-    margin-bottom: 6px;
+  }
+  .meta-sync-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #8a94a6;
+    white-space: nowrap;
   }
   .meta-title {
-    font-size: 16px;
-    line-height: 1.38;
+    font-size: 16.5px;
+    line-height: 1.4;
+    min-height: 1.4em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--ink);
   }
   .meta-caption {
-    margin-top: 5px;
+    margin-top: 6px;
     font-size: 13px;
-    line-height: 1.55;
+    line-height: 1.62;
+    min-height: calc(1.62em * 2);
     color: var(--gray);
+    text-wrap: pretty;
   }
 
   .hero-qr-card {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     width: 100%;
     height: 100%;
     text-align: left;
-    padding: 12px;
+    padding: 14px 16px;
     border-radius: 14px;
     background: linear-gradient(135deg, #ffffff 0%, #fff4ec 100%);
     border: 1.5px solid var(--rpx-orange);
     color: var(--ink);
     box-shadow: 0 12px 26px rgba(242, 92, 5, 0.14);
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
   }
   .hero-qr-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 16px 34px rgba(242, 92, 5, 0.24);
   }
   .hero-qr-frame {
-    width: 78px;
-    height: 78px;
+    width: 84px;
+    height: 84px;
     padding: 5px;
-    border-radius: 11px;
+    border-radius: 12px;
     background: #ffffff;
     border: 1px solid var(--rpx-orange-border);
     flex-shrink: 0;
@@ -1711,45 +1943,84 @@ const initialScreen = miniProgramAssets.screens[0];
   .hero-qr-copy {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
     min-width: 0;
+    flex: 1;
+  }
+  .hero-qr-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .hero-qr-copy strong {
-    font-size: 15px;
+    font-size: 16px;
     color: var(--ink);
   }
-  .hero-qr-copy span {
+  .hero-qr-action {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--rpx-orange-deep);
+    background: var(--rpx-orange-tint);
+    border: 1px solid var(--rpx-orange-border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .hero-qr-copy > span {
     font-size: 13px;
     color: var(--gray);
   }
   .hero-qr-copy em {
     font-style: normal;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--rpx-orange-deep);
     margin-top: 2px;
   }
 
-  /* 左栏下方 2×2 紧凑互动基石矩阵 */
+  /* 左栏下方 2×2 精致图标互动基石矩阵 */
   .hero-pillars {
     position: relative;
     z-index: 1;
     margin-top: 14px;
-    max-width: 600px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 12px;
   }
   .hero-pillar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.92);
+    gap: 13px;
+    padding: 13px 16px;
+    background: rgba(255, 255, 255, 0.94);
     border: 1px solid var(--rpx-orange-border);
-    border-radius: 12px;
+    border-radius: 13px;
     box-shadow: 0 6px 16px rgba(242, 92, 5, 0.06);
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+  .pillar-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--rpx-orange-tint);
+    border: 1px solid var(--rpx-orange-border);
+    color: var(--rpx-orange-deep);
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .pillar-copy {
+    flex: 1;
+    min-width: 0;
   }
   .pillar-label {
     display: block;
@@ -1760,11 +2031,11 @@ const initialScreen = miniProgramAssets.screens[0];
   }
   .pillar-value {
     display: block;
-    margin-top: 3px;
-    font-size: clamp(14.5px, 1.05vw, 16px);
+    margin-top: 2px;
+    font-size: clamp(14.5px, 1.04vw, 16px);
     color: var(--ink);
   }
-  .hero-pillar :global(svg) {
+  .hero-pillar :global(.pillar-arrow) {
     color: var(--rpx-orange);
     flex-shrink: 0;
     transition: transform 0.2s;
@@ -1775,7 +2046,12 @@ const initialScreen = miniProgramAssets.screens[0];
     transform: translateY(-2px);
     box-shadow: 0 10px 24px rgba(242, 92, 5, 0.14);
   }
-  .hero-pillar:hover :global(svg) {
+  .hero-pillar:hover .pillar-icon {
+    background: var(--rpx-orange);
+    border-color: var(--rpx-orange);
+    color: #ffffff;
+  }
+  .hero-pillar:hover :global(.pillar-arrow) {
     transform: translateX(3px);
   }
 
@@ -1783,7 +2059,7 @@ const initialScreen = miniProgramAssets.screens[0];
     position: relative;
     z-index: 1;
     width: 100%;
-    margin-top: clamp(14px, 1.8vw, 22px);
+    margin-top: clamp(18px, 2vw, 28px);
     display: flex;
     justify-content: center;
   }
@@ -1975,152 +2251,269 @@ const initialScreen = miniProgramAssets.screens[0];
   }
 
   /* =========================================================
-     M3: 以旧换新 × 官方产品保修（精简舒展）
+     M3: 独立板块一（以旧换新）与独立板块二（官方保修）
      ========================================================= */
-  .trust-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--gap);
+  .tradein-section {
+    background: #ffffff;
+    scroll-margin-top: calc(var(--header-height) + 12px);
   }
-  .trust-card {
+  .warranty-section {
+    background: #f5f9fe;
+    border-top: 1px solid var(--accent-border);
+    border-bottom: 1px solid var(--accent-border);
+    scroll-margin-top: calc(var(--header-height) + 12px);
+  }
+  .split-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 24px;
+    flex-wrap: wrap;
+  }
+  .split-section-head h2 {
+    color: var(--ink);
+  }
+  .split-section-lead {
+    margin-top: 10px;
+    max-width: 48em;
+    font-size: 15px;
+    line-height: 1.72;
+    color: #4b5563;
+  }
+
+  .tradein-split-grid {
+    margin-top: clamp(22px, 2.6vw, 32px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+    gap: var(--gap);
+    align-items: stretch;
+  }
+  .warranty-split-grid {
+    margin-top: clamp(22px, 2.6vw, 32px);
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+    gap: var(--gap);
+    align-items: stretch;
+  }
+
+  .tradein-visual-stage,
+  .warranty-visual-stage {
     border-radius: 18px;
-    padding: clamp(22px, 2.6vw, 34px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #ffffff;
+  }
+  .tradein-visual-stage {
+    border: 1.5px solid var(--rpx-orange-border);
+    box-shadow: 0 14px 32px rgba(242, 92, 5, 0.1);
+  }
+  .warranty-visual-stage {
+    border: 1.5px solid var(--accent-border);
+    box-shadow: 0 14px 32px rgba(4, 113, 188, 0.1);
+  }
+  .visual-stage-media {
+    position: relative;
+    flex: 1;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .visual-stage-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .stage-overlay-pill {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--rpx-orange-deep);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--rpx-orange-border);
+    box-shadow: 0 6px 16px rgba(17, 35, 54, 0.12);
+    backdrop-filter: blur(6px);
+  }
+  .stage-overlay-pill strong {
+    font-weight: 700;
+  }
+  .stage-overlay-pill.is-blue {
+    color: var(--accent-dark);
+    border-color: var(--accent-border);
+  }
+  .stage-overlay-pill.is-top-left {
+    top: 12px;
+    left: 12px;
+  }
+  .stage-overlay-pill.is-bottom-right {
+    bottom: 12px;
+    right: 12px;
+  }
+  .stage-badge-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+    background: linear-gradient(90deg, #fff8f3 0%, #ffffff 50%, #fff8f3 100%);
+    border-top: 1px solid var(--rpx-orange-border);
+  }
+  .stage-badge-bar.is-warranty-nodes {
+    background: linear-gradient(90deg, #f3f9fe 0%, #ffffff 50%, #fff8f3 100%);
+    border-top-color: var(--accent-border);
+  }
+  .stage-badge-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .stage-badge-chip.is-orange {
+    color: var(--rpx-orange-deep);
+    background: var(--rpx-orange-tint);
+    border: 1px solid var(--rpx-orange-border);
+  }
+  .stage-badge-chip.is-blue {
+    color: var(--accent-dark);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+  }
+  .node-dot {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .tradein-content-col,
+  .warranty-content-col {
     display: flex;
     flex-direction: column;
     min-width: 0;
   }
-  .trust-card.is-tradein {
-    background: linear-gradient(160deg, #fff8f3 0%, #ffffff 55%);
-    border: 1px solid var(--rpx-orange-border);
-  }
-  .trust-card.is-warranty {
-    background: linear-gradient(160deg, #f3f9fe 0%, #ffffff 55%);
-    border: 1px solid var(--accent-border);
-  }
-  .trust-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .trust-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 11px;
-    display: inline-grid;
-    place-items: center;
-  }
-  .trust-icon.is-orange {
-    background: var(--rpx-orange);
-    color: #ffffff;
-  }
-  .trust-icon.is-blue {
-    background: var(--accent);
-    color: #ffffff;
-  }
-  .trust-card h3 {
-    font-size: clamp(20px, 1.55vw, 25px);
-    color: var(--ink);
-  }
-  .trust-lead {
-    margin-top: 8px;
-    font-size: 14.5px;
-    line-height: 1.7;
-  }
-  .tradein-steps {
-    flex: 1;
+  .tradein-flow-list {
     list-style: none;
     padding: 0;
-    margin: 18px 0 0;
+    margin: 0;
+    display: grid;
+    gap: 11px;
+    flex: 1;
+  }
+  .tradein-flow-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    background: #fffaf6;
+    border: 1px solid var(--rpx-orange-border);
+    border-radius: 13px;
+  }
+  .flow-step-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--rpx-orange);
+    color: #ffffff;
+    font:
+      700 12.5px/1 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(242, 92, 5, 0.25);
+  }
+  .flow-step-body strong {
+    display: block;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .flow-step-body p {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--gray);
+  }
+  .flow-connector {
+    position: absolute;
+    left: 32px;
+    bottom: -12px;
+    width: 2px;
+    height: 12px;
+    background: var(--rpx-orange-border);
+  }
+
+  .warranty-icon-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: 1fr;
     gap: 12px;
+    flex: 1;
   }
-  .tradein-steps li {
+  .warranty-icon-card {
+    background: #ffffff;
+    border: 1px solid var(--accent-border);
+    border-top: 3px solid var(--accent);
+    border-radius: 13px;
+    padding: 16px 15px;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    background: #ffffff;
-    border: 1px solid var(--rpx-warm-line);
-    border-radius: 12px;
-    padding: 14px;
+    box-shadow: 0 4px 14px rgba(4, 113, 188, 0.05);
   }
-  .step-badge {
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
-    background: var(--rpx-orange-tint);
-    border: 1px solid var(--rpx-orange-border);
-    color: var(--rpx-orange-deep);
-    font:
-      700 12px/1 ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Consolas,
-      monospace;
+  .warranty-icon-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
     display: inline-grid;
     place-items: center;
   }
-  .tradein-steps strong {
-    display: block;
+  .warranty-icon-card strong {
     font-size: 14.5px;
     color: var(--ink);
   }
-  .tradein-steps p {
-    margin-top: 2px;
-    font-size: 13px;
-    line-height: 1.55;
+  .warranty-icon-card p {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--gray);
   }
-
-  .warranty-grid {
-    flex: 1;
-    margin-top: 18px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
-    gap: 12px;
+  .btn-rpx-ghost.is-blue-outline {
+    border-color: var(--accent-border);
+    color: var(--accent-dark);
   }
-  .warranty-item {
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .warranty-idx {
-    font:
-      700 12px/1 ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Consolas,
-      monospace;
-    color: var(--accent);
-  }
-  .warranty-item strong {
-    font-size: 14.5px;
-    color: var(--ink);
-  }
-  .warranty-item p {
-    font-size: 13px;
-    line-height: 1.55;
+  .btn-rpx-ghost.is-blue-outline:hover {
+    background: var(--accent-tint);
+    border-color: var(--accent);
+    color: var(--accent-dark);
   }
   .trust-note {
-    margin-top: 16px;
+    margin-top: 14px;
     font-size: 12.5px;
     line-height: 1.55;
     color: var(--gray);
   }
   .trust-foot {
     margin-top: auto;
-    padding-top: 18px;
+    padding-top: 16px;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 14px 20px;
+    gap: 12px 16px;
   }
 
   /* =========================================================
@@ -2170,66 +2563,89 @@ const initialScreen = miniProgramAssets.screens[0];
   .dispatch-grid {
     margin-top: clamp(24px, 2.8vw, 36px);
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 0.85fr);
     gap: var(--gap);
     align-items: stretch;
   }
   .dispatch-left-col {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
     min-width: 0;
   }
   .dispatch-visual {
+    position: relative;
     border-radius: 16px;
     overflow: hidden;
     background: #ffffff;
     border: 1.5px solid var(--rpx-orange-border);
     box-shadow: 0 12px 28px rgba(242, 92, 5, 0.1);
-    aspect-ratio: 16 / 8.6;
+    aspect-ratio: 16 / 9.6;
   }
   .dispatch-visual img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
+  .dispatch-overlay-pill {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--rpx-orange-border);
+    box-shadow: 0 6px 16px rgba(17, 35, 54, 0.12);
+    backdrop-filter: blur(6px);
+  }
+  .dispatch-overlay-pill.is-top-left {
+    top: 12px;
+    left: 12px;
+  }
+  .dispatch-overlay-pill.is-bottom-right {
+    bottom: 12px;
+    right: 12px;
+    color: var(--rpx-orange-deep);
+  }
   .dispatch-features {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 10px;
   }
   .dispatch-feat-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
     background: #ffffff;
     border: 1px solid var(--rpx-warm-line);
-    border-radius: 12px;
-    padding: 15px 16px;
+    border-radius: 10px;
+    padding: 10px 13px;
   }
-  .feat-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    font:
-      700 12px/1 ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Consolas,
-      monospace;
-    color: var(--rpx-orange-deep);
-    background: var(--rpx-orange-tint);
-    border: 1px solid var(--rpx-orange-border);
-    margin-bottom: 8px;
+  .dispatch-feat-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--rpx-orange);
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .dispatch-feat-copy {
+    min-width: 0;
   }
   .dispatch-feat-card h3 {
-    font-size: 16px;
+    font-size: 14px;
+    line-height: 1.35;
     color: var(--ink);
   }
   .dispatch-feat-card p {
-    margin-top: 4px;
-    font-size: 13px;
-    line-height: 1.55;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--gray);
   }
 
   .dispatch-board {
@@ -2420,11 +2836,11 @@ const initialScreen = miniProgramAssets.screens[0];
     color: #4b5563;
   }
 
-  /* 01/03 合伙人入驻：左 44% 会员商城实机特权台 × 右 56% 4 条纵向阶梯特权流 */
+  /* 01/03 合伙人入驻：左图右文（宽展示台 × 窄特权卡） */
   .partner-grid {
     margin-top: clamp(24px, 2.8vw, 34px);
     display: grid;
-    grid-template-columns: minmax(0, 0.44fr) minmax(0, 0.56fr);
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.88fr);
     gap: var(--gap);
     align-items: stretch;
   }
@@ -2441,115 +2857,189 @@ const initialScreen = miniProgramAssets.screens[0];
   .partner-stage-body {
     flex: 1;
     display: grid;
-    grid-template-columns: 196px minmax(0, 1fr);
-    gap: 18px;
-    padding: 20px;
+    grid-template-columns: clamp(256px, 21vw, 312px) clamp(220px, 16vw, 252px);
+    justify-content: center;
+    gap: clamp(18px, 2vw, 26px);
+    padding: 20px 22px;
     align-items: center;
+    background: linear-gradient(145deg, #fffaf6 0%, #fff1e4 55%, #ffffff 100%);
   }
   .partner-phone-frame {
-    border-radius: 18px;
+    width: 100%;
+    border-radius: 20px;
     overflow: hidden;
     border: 1.5px solid var(--rpx-orange-border);
     background: #111b28;
-    padding: 6px;
+    padding: 7px;
     aspect-ratio: 414 / 780;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 12px 26px rgba(17, 35, 54, 0.14);
+    box-shadow: 0 14px 30px rgba(17, 35, 54, 0.16);
   }
   .partner-phone-frame img {
     width: 100%;
     height: 100%;
-    border-radius: 12px;
+    border-radius: 13px;
     background: #ffffff;
     object-fit: contain;
     object-position: top center;
   }
-  .partner-metrics {
-    display: grid;
+  .partner-stage-side {
+    display: flex;
+    flex-direction: column;
     gap: 12px;
     min-width: 0;
   }
+  .partner-side-banner {
+    background: linear-gradient(135deg, #f25c05 0%, #ff7d2e 100%);
+    border-radius: 14px;
+    padding: 14px 14px 13px;
+    color: #ffffff;
+    box-shadow: 0 10px 22px rgba(242, 92, 5, 0.24);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .partner-side-banner-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14.5px;
+    line-height: 1.3;
+  }
+  .partner-side-banner-title strong {
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+  .pulse-dot.is-white {
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+  }
+  .partner-side-banner-pill {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 3px 10px;
+    border-radius: 999px;
+    line-height: 1.35;
+  }
+  .partner-metrics {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
   .partner-metric-item {
-    background: #fffaf6;
+    background: #ffffff;
     border: 1px solid var(--rpx-orange-border);
     border-left: 4px solid var(--rpx-orange);
+    border-top: 2px solid rgba(242, 92, 5, 0.2);
     border-radius: 12px;
-    padding: 13px 15px;
+    padding: 11px 13px;
+    box-shadow: 0 4px 12px rgba(242, 92, 5, 0.06);
   }
   .partner-metric-item span {
     display: block;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     color: var(--rpx-orange-deep);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
   }
   .partner-metric-item strong {
     display: block;
-    margin-top: 4px;
-    font-size: 15px;
+    margin-top: 3px;
+    font-size: 14.5px;
     color: var(--ink);
+  }
+  .partner-stage-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .partner-stage-pills span {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--rpx-orange-deep);
+    background: #ffffff;
+    border: 1px solid var(--rpx-orange-border);
+    padding: 4px 10px;
+    border-radius: 999px;
   }
 
   .partner-perks {
     display: grid;
     grid-template-rows: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    gap: 11px;
     min-width: 0;
   }
   .partner-perk-item {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: 14px;
+    align-items: center;
+    align-content: center;
+    gap: 12px;
     background: #ffffff;
     border: 1px solid var(--rpx-warm-line);
-    border-radius: 14px;
-    padding: 16px 20px;
-    box-shadow: 0 4px 14px rgba(17, 35, 54, 0.04);
+    border-radius: 13px;
+    padding: 14px 18px;
+    box-shadow: 0 4px 12px rgba(17, 35, 54, 0.04);
   }
-  .partner-perk-item .feat-num {
-    margin-bottom: 0;
+  .perk-dot-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--rpx-orange-tint);
+    border: 1px solid var(--rpx-orange-border);
+    color: var(--rpx-orange-deep);
+    display: inline-grid;
+    place-items: center;
     margin-top: 2px;
+    flex-shrink: 0;
   }
   .partner-perk-copy h3 {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--ink);
   }
   .partner-perk-copy p {
-    margin-top: 4px;
-    font-size: 13.5px;
-    line-height: 1.6;
+    margin-top: 3px;
+    font-size: 13px;
+    line-height: 1.55;
     color: var(--gray);
   }
 
-  /* 02/03 兼职销售入驻：左 46% 人群芯片 + 3 条变现优势卡 × 右 54% 大尺度棚拍图 */
+  /* 02/03 兼职销售入驻：左图右文（大尺度展示台 × 窄优势卡） */
   .sales-grid {
     margin-top: clamp(24px, 2.8vw, 34px);
     display: grid;
-    grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.88fr);
     gap: var(--gap);
     align-items: stretch;
   }
-  .sales-left-col {
+  .sales-right-col {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
     min-width: 0;
   }
   .sales-audiences {
     background: var(--rpx-warm-soft);
     border: 1px solid var(--rpx-warm-line);
-    border-radius: 14px;
-    padding: 14px 16px;
+    border-radius: 13px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
   .audience-label {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--rpx-orange-deep);
     letter-spacing: 0.04em;
@@ -2557,24 +3047,24 @@ const initialScreen = miniProgramAssets.screens[0];
   .audience-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 7px;
   }
   .audience-chip {
     display: inline-flex;
     align-items: center;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--ink);
     background: #ffffff;
     border: 1px solid var(--rpx-orange-border);
-    padding: 5px 12px;
+    padding: 4px 11px;
     border-radius: 999px;
   }
   .sales-advantages {
     flex: 1;
     display: grid;
     grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: 11px;
   }
   .sales-adv-card {
     display: flex;
@@ -2583,27 +3073,31 @@ const initialScreen = miniProgramAssets.screens[0];
     background: #fffaf6;
     border: 1px solid var(--rpx-orange-border);
     border-left: 4px solid var(--rpx-orange);
-    border-radius: 14px;
-    padding: 16px 18px;
+    border-radius: 13px;
+    padding: 14px 16px;
   }
   .sales-adv-top {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 6px;
+    gap: 8px;
+    margin-bottom: 5px;
   }
-  .sales-adv-top .feat-num {
-    margin-bottom: 0;
+  .adv-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--rpx-orange);
+    flex-shrink: 0;
   }
   .sales-adv-card h3 {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: var(--ink);
   }
   .sales-adv-card p {
-    margin-top: 5px;
-    font-size: 13.5px;
-    line-height: 1.6;
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.55;
     color: var(--gray);
   }
 
@@ -2617,17 +3111,83 @@ const initialScreen = miniProgramAssets.screens[0];
     border-radius: 18px;
     overflow: hidden;
     border: 1.5px solid var(--rpx-orange);
-    background: linear-gradient(135deg, #fff9f4 0%, #fff1e4 52%, #f4f9fe 100%);
+    background: #fffaf6;
     box-shadow: 0 18px 40px rgba(242, 92, 5, 0.12);
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
   }
-  .sales-visual-frame img {
+  .sales-stage-media {
+    position: relative;
+    flex: 1;
+    min-height: clamp(460px, 36vw, 560px);
+    overflow: hidden;
+    background: #fffaf6;
+  }
+  .sales-stage-media img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.08);
     display: block;
+  }
+  .sales-float-cards {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .sales-float-card {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 13px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(255, 210, 176, 0.95);
+    box-shadow: 0 10px 24px rgba(17, 35, 54, 0.12);
+    backdrop-filter: blur(8px);
+    pointer-events: auto;
+  }
+  .sales-float-card.is-tl {
+    top: 18px;
+    left: 18px;
+  }
+  .sales-float-card.is-bl {
+    bottom: 18px;
+    left: 18px;
+  }
+  .sales-float-card.is-tr {
+    top: 18px;
+    right: 18px;
+  }
+  .sales-float-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--rpx-orange-tint);
+    border: 1px solid var(--rpx-orange-border);
+    color: var(--rpx-orange);
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .sales-float-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.25;
+  }
+  .sales-float-copy strong {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .sales-float-copy span {
+    font-size: 11.5px;
+    color: var(--gray);
+    white-space: nowrap;
   }
 
   /* =========================================================
@@ -2853,9 +3413,10 @@ const initialScreen = miniProgramAssets.screens[0];
     .hero-stage {
       justify-content: center;
       justify-self: center;
+      width: 100%;
     }
     .phone-showcase {
-      max-width: 420px;
+      max-width: 520px;
     }
     .partner-grid,
     .sales-grid {
@@ -2871,7 +3432,8 @@ const initialScreen = miniProgramAssets.screens[0];
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .supply-grid,
-    .trust-grid,
+    .tradein-split-grid,
+    .warranty-split-grid,
     .dispatch-grid,
     .qr-banner {
       grid-template-columns: 1fr;
@@ -2892,18 +3454,72 @@ const initialScreen = miniProgramAssets.screens[0];
     .hero-left-cards {
       grid-template-columns: 1fr;
     }
+    .meta-title {
+      white-space: normal;
+    }
+    .phone-stage-shell {
+      grid-template-columns: 1fr;
+      width: 100%;
+      max-width: 380px;
+      padding: 16px;
+    }
+    .phone-column {
+      order: -1;
+    }
+    .screen-rail {
+      padding-block: 0;
+    }
+    .screen-rail-head,
+    .screen-rail-foot {
+      display: none;
+    }
+    .screen-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .screen-tab {
+      padding: 9px 11px;
+    }
     .phone-bezel {
       width: min(268px, 76vw);
     }
-    .tradein-steps,
-    .warranty-grid,
+    .warranty-icon-grid,
     .partner-stage-body,
     .dispatch-features {
       grid-template-columns: 1fr;
     }
     .partner-phone-frame {
-      max-width: 204px;
+      max-width: 248px;
       margin: 0 auto;
+    }
+    .sales-stage-media {
+      min-height: 0;
+    }
+    .sales-stage-media img {
+      aspect-ratio: 1200 / 860;
+      transform: scale(1.04);
+    }
+    .sales-float-cards {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      padding: 12px;
+      background: linear-gradient(90deg, #fff8f3 0%, #ffffff 50%, #f4f9fe 100%);
+      border-top: 1px solid var(--rpx-orange-border);
+    }
+    .sales-float-card {
+      position: static;
+      padding: 9px 10px;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(242, 92, 5, 0.08);
+    }
+    .sales-float-copy strong {
+      font-size: 12.5px;
+    }
+    .sales-float-copy span {
+      font-size: 11px;
     }
     .firm-row {
       grid-template-columns: 88px minmax(0, 1fr) auto;

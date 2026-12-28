@@ -1,15 +1,15 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageBanner from '../../components/PageBanner.astro';
 import Title from '../../components/Title.astro';
 import HomeInquiry from '../../components/HomeInquiry.astro';
-import { bannerMedia, categories, pages } from '../../data/site';
+import { categories } from '../../data/site';
 import {
   caseIndustries,
   cases,
   featuredCases,
   industryName,
 } from '../../data/cases';
+import ArrowDown from 'lucide-astro/ArrowDown';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import Check from 'lucide-astro/Check';
@@ -19,6 +19,13 @@ import MapPin from 'lucide-astro/MapPin';
 import RotateCcw from 'lucide-astro/RotateCcw';
 import Search from 'lucide-astro/Search';
 import X from 'lucide-astro/X';
+
+const heroStats = [
+  { value: '7', unit: '个', label: '公开标杆案例' },
+  { value: '4', unit: '大', label: '典型应用场景' },
+  { value: '5', unit: '企', label: '源头设备协同' },
+  { value: '10+', unit: '', label: '重点服务区域' },
+] as const;
 
 const featured = featuredCases();
 const heroCase = featured[0];
@@ -36,12 +43,53 @@ const usedCategories = categories.filter((cat) =>
 ---
 
 <BaseLayout page="cases">
-  <PageBanner
-    en={pages.cases.en}
-    title={pages.cases.name}
-    desc={pages.cases.desc}
-    media={bannerMedia.cases}
-  />
+  <section id="cases-hero" class="cases-hero" aria-label="行业工程案例首屏">
+    <img
+      class="cases-hero-bg"
+      src="/hero-campus.webp"
+      width="1344"
+      height="756"
+      alt="现代清洁能源园区全景"
+      loading="eager"
+      decoding="async"
+    />
+    <div class="cases-hero-scrim" aria-hidden="true" />
+    <div class="wrap cases-hero-inner">
+      <div class="cases-hero-copy">
+        <span class="cases-hero-pill">全国多行业标杆落地实证</span>
+        <h1>行业工程案例：经得起严寒与高负荷考验</h1>
+        <p class="cases-hero-desc">
+          覆盖住宅采暖、酒店集中热水、工业园区供热与屋顶光储热多能互补项目，以实测工况验证源头设备协同与全周期交付实力。
+        </p>
+        <div class="cases-hero-actions">
+          <a class="btn cases-btn-primary" href="#featured-cases">
+            浏览标杆案例 <ArrowDown size={17} aria-hidden="true" />
+          </a>
+          <a
+            class="btn cases-btn-ghost"
+            href={'/contact/?topic=' + encodeURIComponent('项目配套') + '&item=' + encodeURIComponent('工程项目')}
+            data-open-contact
+            data-topic="项目配套"
+            data-item="工程项目"
+          >
+            提交工程需求 <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <dl class="cases-hero-stats" aria-label="工程案例实力数据">
+        {heroStats.map((stat) => (
+          <div class="cases-stat">
+            <dt>{stat.label}</dt>
+            <dd>
+              <strong>{stat.value}</strong>
+              {stat.unit && <span>{stat.unit}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
 
   <section id="featured-cases" class="section">
     <div class="wrap">
@@ -356,6 +404,157 @@ const usedCategories = categories.filter((cat) =>
   }
   :global(#inquiry) {
     padding-top: var(--pad);
+  }
+
+  /* 单一全屏 Hero（非轮播） */
+  .cases-hero {
+    position: relative;
+    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
+    min-height: 560px;
+    overflow: hidden;
+    background: #0b1929;
+    color: #ffffff;
+    display: flex;
+    align-items: stretch;
+  }
+  .cases-hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  .cases-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        95deg,
+        rgba(8, 22, 38, 0.92) 0%,
+        rgba(10, 29, 49, 0.74) 45%,
+        rgba(10, 29, 49, 0.25) 78%,
+        rgba(10, 29, 49, 0.14) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(8, 22, 38, 0.24) 0%,
+        rgba(8, 22, 38, 0) 40%,
+        rgba(8, 22, 38, 0.65) 100%
+      );
+  }
+  .cases-hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: clamp(32px, 5vh, 64px);
+    padding-bottom: clamp(44px, 5.5vh, 68px);
+    gap: clamp(28px, 4.5vh, 52px);
+  }
+  .cases-hero-copy {
+    max-width: 680px;
+    margin-block: auto;
+  }
+  .cases-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: 13px;
+    font-weight: 600;
+    color: #e6f2ff;
+    letter-spacing: 0.04em;
+  }
+  .cases-hero-copy h1 {
+    margin: 18px 0 0;
+    font-size: clamp(32px, 3.8vw, 54px);
+    line-height: 1.18;
+    font-weight: 700;
+    color: #ffffff;
+    text-wrap: balance;
+  }
+  .cases-hero-desc {
+    margin: 16px 0 0;
+    max-width: 40em;
+    font-size: clamp(15px, 1.15vw, 17.5px);
+    line-height: 1.75;
+    color: rgba(235, 243, 252, 0.92);
+  }
+  .cases-hero-actions {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .cases-btn-primary,
+  .cases-btn-ghost {
+    height: 46px;
+    padding: 0 22px;
+    min-width: 0;
+    font-size: 14.5px;
+    gap: 8px;
+  }
+  .cases-btn-ghost {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    color: #ffffff;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .cases-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: #ffffff;
+    color: #ffffff;
+  }
+  .cases-hero-stats {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: rgba(9, 23, 39, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    overflow: hidden;
+  }
+  .cases-stat {
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 4px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .cases-stat:last-child {
+    border-right: 0;
+  }
+  .cases-stat dt {
+    font-size: 13px;
+    color: rgba(214, 228, 244, 0.86);
+  }
+  .cases-stat dd {
+    margin: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    color: #ffffff;
+  }
+  .cases-stat dd strong {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(24px, 2vw, 30px);
+    line-height: 1.05;
+    color: #7cc4fa;
+  }
+  .cases-stat dd span {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(235, 243, 252, 0.92);
   }
 
   .section-head {
@@ -980,7 +1179,29 @@ const usedCategories = categories.filter((cat) =>
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+  @media (max-width: 900px) {
+    .cases-hero {
+      min-height: 540px;
+      height: auto;
+    }
+    .cases-hero-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cases-stat:nth-child(2n) {
+      border-right: 0;
+    }
+    .cases-stat:nth-child(-n + 2) {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+  }
   @media (max-width: 740px) {
+    .cases-hero-actions .btn {
+      width: 100%;
+      justify-content: center;
+    }
+    .cases-stat {
+      padding: 14px 16px;
+    }
     .featured-pair,
     .case-grid {
       grid-template-columns: 1fr;

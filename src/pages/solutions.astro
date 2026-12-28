@@ -1,22 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageBanner from '../components/PageBanner.astro';
 import HomeInquiry from '../components/HomeInquiry.astro';
 import {
   categories,
-  categoryPath,
   productFirms,
   scenes,
   sceneRequirement,
   solutionPath,
-  pages,
-  bannerMedia,
 } from '../data/site';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import ArrowRight from 'lucide-astro/ArrowRight';
-import ArrowDown from 'lucide-astro/ArrowDown';
-
-const categoryMap = new Map(categories.map((c) => [c.id, c]));
+import ChevronLeft from 'lucide-astro/ChevronLeft';
+import ChevronRight from 'lucide-astro/ChevronRight';
 
 const deliverySteps = [
   [
@@ -37,145 +32,180 @@ const deliverySteps = [
   ],
 ] as const;
 
+const heroImageMap: Record<string, string> = {
+  home: '/home.webp',
+  hotel: '/solutions/hero-hotel.webp',
+  factory: '/factory.webp',
+  rooftop: '/rooftop.webp',
+};
+
 const overviewContactItem = '多能互补整体解决方案';
-const overviewContactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=${encodeURIComponent(overviewContactItem)}`;
 
 const overviewStats = [
   {
     value: scenes.length,
     unit: '大',
     label: '典型应用场景',
-    note: '覆盖住宅、酒店、园区与屋顶',
   },
   {
     value: categories.length,
     unit: '类',
     label: '全链条配套品类',
-    note: '热泵、光热、光伏、水泵、水箱与电控',
   },
   {
     value: productFirms.length,
     unit: '家',
     label: '实业企业协同制造',
-    note: '众联投资旗下制造体系直供配套',
   },
   {
     value: deliverySteps.length,
     unit: '步',
     label: '全周期交付协同',
-    note: '需求梳理、配置联调至现场支持',
   },
 ] as const;
 
 const architecturePillars = [
   {
-    index: '01',
-    title: '多能互补热源与能源层',
-    desc: '结合项目气候带、屋面日照与用能峰谷，统筹空气源热泵、太阳能集热与屋顶光伏发电，构建主辅互补的清洁供能底层。',
-    categoryIds: ['heat', 'solar', 'pv'] as const,
+    title: '多能互补热源',
+    href: '#scene-directory',
   },
   {
-    index: '02',
-    title: '储热蓄能与循环输配层',
-    desc: '按集中用水高峰与管路阻力匹配保温或缓冲水箱及多工况水泵，平衡系统水力与蓄热容量，保障末端稳压稳温。',
-    categoryIds: ['tank', 'pump'] as const,
+    title: '储热蓄能输配',
+    href: '#scene-directory',
   },
   {
-    index: '03',
-    title: '集中智控与工程一揽子交付',
-    desc: '通过系统控制柜与变频调速实现多回路联动监测，并由热泵侠提供跨品类选型集成与安装对接，减少多方协同摩擦。',
-    categoryIds: ['control'] as const,
-    extraLink: {
-      label: '热泵侠集成平台',
-      href: '/platform/',
-    },
+    title: '集中智控交付',
+    href: '/platform/',
   },
 ] as const;
 ---
 
 <BaseLayout page="solutions">
-  <PageBanner
-    en={pages.solutions.en}
-    title={pages.solutions.name}
-    desc={pages.solutions.desc}
-    media={bannerMedia.solutions}
-  />
+  <section
+    id="solution-overview"
+    class="solutions-hero"
+    data-sol-carousel
+    aria-label="四大应用场景解决方案轮播"
+  >
+    <div class="sol-slides">
+      {scenes.map((s, i) => {
+        const bgSrc = heroImageMap[s.id] ?? `/${s.image}.webp`;
+        const req = i === 0 ? overviewContactItem : sceneRequirement(s);
+        const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=${encodeURIComponent(req)}`;
+        return (
+          <div
+            class={`sol-slide${i === 0 ? ' is-active' : ''}`}
+            data-sol-slide={String(i)}
+            aria-hidden={i === 0 ? 'false' : 'true'}
+          >
+            <img
+              class="sol-slide-bg"
+              src={bgSrc}
+              width="1344"
+              height="756"
+              alt={`${s.name}实景`}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+            <div class="sol-slide-scrim" aria-hidden="true" />
+            <div class="wrap sol-slide-inner">
+              <div class="sol-slide-copy">
+                <span class="sol-scene-pill">{s.name}</span>
+                {i === 0 ? (
+                  <h1 class="sol-slide-title">{s.title}</h1>
+                ) : (
+                  <h2 class="sol-slide-title">{s.title}</h2>
+                )}
+                <p class="sol-slide-desc">{s.intro}</p>
+                <div class="sol-highlights">
+                  {s.metrics.slice(0, 3).map(([label, value]) => (
+                    <span class="sol-highlight-pill">
+                      <b>{label}</b>
+                      {value}
+                    </span>
+                  ))}
+                </div>
+                <div class="sol-slide-actions">
+                  <a class="btn sol-btn-primary" href={solutionPath(s.id)}>
+                    查看方案详情 <ArrowRight size={17} aria-hidden="true" />
+                  </a>
+                  <a
+                    class="btn sol-btn-ghost"
+                    href={contactHref}
+                    data-open-contact
+                    data-topic="项目配套"
+                    data-item={req}
+                  >
+                    预约方案选型 <ArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
 
-  <section id="solution-overview" class="overview-section section">
-    <div class="wrap">
-      <div class="overview-hero">
-        <div class="overview-lead" data-enter>
-          <h2>多能互补与全链条配套解决方案总览</h2>
-          <p class="overview-desc">
-            依托众联投资旗下五家实业制造企业与热泵侠统一集成服务，打通热泵、太阳能、光伏、水泵、水箱与电控六类配套设备，按不同建筑形态与用能工况统一出图选型并协同交付。
-          </p>
-          <div class="overview-actions">
-            <a class="btn" href="#scene-directory">
-              浏览四大应用场景 <ArrowDown size={16} aria-hidden="true" />
-            </a>
-            <a
-              class="btn outline"
-              href={overviewContactHref}
-              data-open-contact
-              data-topic="项目配套"
-              data-item={overviewContactItem}
-            >
-              咨询整体方案配套 <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
+    <div class="sol-hero-dock">
+      <div class="wrap sol-dock-inner">
+        <div class="sol-dock-overview">
+          <dl class="sol-dock-stats" aria-label="解决方案体系关键指标">
+            {overviewStats.map((stat) => (
+              <div class="sol-dock-stat" data-overview-stat>
+                <dt>{stat.label}</dt>
+                <dd>
+                  <strong>{stat.value}</strong>
+                  <span>{stat.unit}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div class="sol-dock-pillars" aria-label="三层协同架构支柱">
+            {architecturePillars.map((pillar) => (
+              <a
+                class="sol-pillar-pill"
+                href={pillar.href}
+                data-overview-pillar
+              >
+                {pillar.title}
+              </a>
+            ))}
           </div>
         </div>
 
-        <dl class="overview-stats" aria-label="解决方案体系关键维度" data-enter>
-          {overviewStats.map((stat) => (
-            <div class="stat-card" data-overview-stat>
-              <dt>
-                <span class="stat-value">
-                  <strong>{stat.value}</strong>
-                  <small>{stat.unit}</small>
-                </span>
-                <span class="stat-label">{stat.label}</span>
-              </dt>
-              <dd>{stat.note}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <div class="overview-block">
-        <div class="overview-subhead">
-          <h3>全链条配套三层协同架构</h3>
-        </div>
-        <div class="pillar-grid">
-          {architecturePillars.map((pillar) => (
-            <article class="pillar-card" data-overview-pillar data-enter>
-              <div class="pillar-num" aria-hidden="true">{pillar.index}</div>
-              <h4>{pillar.title}</h4>
-              <p class="pillar-desc">{pillar.desc}</p>
-              <div class="role-pills pillar-links" aria-label={`${pillar.title}关联品类`}>
-                {pillar.categoryIds.map((catId) => {
-                  const cat = categoryMap.get(catId);
-                  return (
-                    <a
-                      class="role-pill"
-                      href={categoryPath(catId)}
-                      title={cat?.detail}
-                    >
-                      {cat?.role ?? catId}
-                    </a>
-                  );
-                })}
-                {'extraLink' in pillar && pillar.extraLink && (
-                  <a
-                    class="role-pill is-platform"
-                    href={pillar.extraLink.href}
-                  >
-                    {pillar.extraLink.label}
-                    <ArrowUpRight size={12} aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            </article>
-          ))}
+        <div class="sol-dock-controls">
+          <div class="sol-tabs" role="tablist" aria-label="切换解决方案场景">
+            {scenes.map((s, i) => (
+              <button
+                type="button"
+                class={`sol-tab${i === 0 ? ' is-active' : ''}`}
+                role="tab"
+                data-sol-dot={String(i)}
+                aria-selected={i === 0 ? 'true' : 'false'}
+              >
+                <span class="sol-tab-name">{s.name}</span>
+                <span class="sol-tab-bar" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          <div class="sol-arrows">
+            <button
+              type="button"
+              class="sol-arrow"
+              data-sol-prev
+              aria-label="上一张方案"
+            >
+              <ChevronLeft size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="sol-arrow"
+              data-sol-next
+              aria-label="下一张方案"
+            >
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -307,10 +337,79 @@ const architecturePillars = [
   const mobileLinks = Array.from(
     document.querySelectorAll<HTMLAnchorElement>('.mobile-scene-rail a'),
   );
-  const bannerEl = document.querySelector<HTMLElement>('.banner');
+  const heroEl = document.querySelector<HTMLElement>('[data-sol-carousel]');
   const directoryEl = document.getElementById('scene-directory');
   const deliveryEl = document.getElementById('delivery');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (heroEl) {
+    const slides = Array.from(
+      heroEl.querySelectorAll<HTMLElement>('[data-sol-slide]'),
+    );
+    const tabs = Array.from(
+      heroEl.querySelectorAll<HTMLButtonElement>('[data-sol-dot]'),
+    );
+    const prevBtn = heroEl.querySelector<HTMLButtonElement>('[data-sol-prev]');
+    const nextBtn = heroEl.querySelector<HTMLButtonElement>('[data-sol-next]');
+    let current = 0;
+    let timer = 0;
+
+    const showSlide = (idx: number) => {
+      if (!slides.length) return;
+      current = ((idx % slides.length) + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const active = i === current;
+        slide.classList.toggle('is-active', active);
+        slide.setAttribute('aria-hidden', String(!active));
+      });
+      tabs.forEach((tab, i) => {
+        const active = i === current;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+    };
+
+    const stopAuto = () => {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = 0;
+      }
+    };
+
+    const startAuto = () => {
+      stopAuto();
+      if (reduced.matches || slides.length <= 1) return;
+      timer = window.setInterval(() => {
+        showSlide(current + 1);
+      }, 6000);
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        showSlide(i);
+        startAuto();
+      });
+    });
+    prevBtn?.addEventListener('click', () => {
+      showSlide(current - 1);
+      startAuto();
+    });
+    nextBtn?.addEventListener('click', () => {
+      showSlide(current + 1);
+      startAuto();
+    });
+
+    heroEl.addEventListener('mouseenter', stopAuto);
+    heroEl.addEventListener('mouseleave', startAuto);
+    heroEl.addEventListener('focusin', stopAuto);
+    heroEl.addEventListener('focusout', startAuto);
+    reduced.addEventListener?.('change', () => {
+      if (reduced.matches) stopAuto();
+      else startAuto();
+    });
+
+    startAuto();
+  }
 
   const setActiveNav = (id: string) => {
     navLinks.forEach((link) => {
@@ -374,7 +473,7 @@ const architecturePillars = [
           '--header-height',
         ),
       ) || 80;
-    const bannerRect = bannerEl?.getBoundingClientRect();
+    const bannerRect = heroEl?.getBoundingClientRect();
     const dirRect = directoryEl.getBoundingClientRect();
     const deliveryRect = deliveryEl?.getBoundingClientRect();
 
@@ -456,210 +555,316 @@ const architecturePillars = [
     padding-top: var(--pad);
   }
 
-  /* 1. 解决方案体系总览（白底全宽通栏，对标 platform.astro 质感） */
-  .overview-section {
-    background: #ffffff;
-    border-bottom: 1px solid var(--line);
+  /* 1. 全屏 4 图方案轮播 Hero（融合总览指标与架构支柱） */
+  .solutions-hero {
+    position: relative;
+    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
+    min-height: 580px;
+    overflow: hidden;
+    background: #0b1929;
+    color: #ffffff;
   }
-  .overview-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
-    gap: clamp(28px, 4vw, 56px);
+  .sol-slides {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .sol-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
     align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.55s ease,
+      visibility 0.55s ease;
   }
-  .overview-lead {
-    min-width: 0;
+  .sol-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 1;
   }
-  .overview-lead h2 {
-    margin: 6px 0 0;
-    font-size: clamp(26px, 2.5vw, 38px);
-    line-height: 1.25;
-    color: var(--ink);
+  .sol-slide-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  .sol-slide-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        95deg,
+        rgba(8, 22, 38, 0.9) 0%,
+        rgba(10, 29, 49, 0.72) 44%,
+        rgba(10, 29, 49, 0.24) 76%,
+        rgba(10, 29, 49, 0.12) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(8, 22, 38, 0.28) 0%,
+        rgba(8, 22, 38, 0) 35%,
+        rgba(8, 22, 38, 0.72) 100%
+      );
+  }
+  .sol-slide-inner {
+    position: relative;
+    z-index: 2;
+    padding-bottom: clamp(132px, 16vh, 176px);
+  }
+  .sol-slide-copy {
+    max-width: 660px;
+  }
+  .sol-scene-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: 13px;
+    font-weight: 600;
+    color: #e6f2ff;
+    letter-spacing: 0.04em;
+  }
+  .sol-slide-title {
+    margin: 16px 0 0;
+    font-size: clamp(32px, 3.6vw, 52px);
+    line-height: 1.18;
+    font-weight: 700;
+    color: #ffffff;
     letter-spacing: 0.01em;
+    text-wrap: balance;
   }
-  .overview-desc {
-    margin-top: 16px;
-    max-width: 42em;
-    font-size: clamp(15px, 1.05vw, 16.5px);
-    line-height: 1.85;
-    color: var(--gray);
+  .sol-slide-desc {
+    margin: 16px 0 0;
+    max-width: 38em;
+    font-size: clamp(15px, 1.15vw, 17.5px);
+    line-height: 1.7;
+    color: rgba(235, 243, 252, 0.92);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
-  .overview-actions {
-    margin-top: clamp(22px, 2.4vw, 30px);
+  .sol-highlights {
+    margin-top: 20px;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 14px;
+    gap: 8px 10px;
   }
-  .overview-actions .btn {
+  .sol-highlight-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(11, 28, 46, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-size: 13px;
+    color: #f0f6fc;
+  }
+  .sol-highlight-pill b {
+    color: #7cc4fa;
+    font-weight: 600;
+  }
+  .sol-slide-actions {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sol-btn-primary,
+  .sol-btn-ghost {
     height: 46px;
     padding: 0 22px;
     min-width: 0;
     font-size: 14.5px;
     gap: 8px;
   }
-  .overview-actions .btn.outline {
-    background: #ffffff;
-    border-color: var(--line);
-    color: var(--ink);
+  .sol-btn-ghost {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    color: #ffffff;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
-  .overview-actions .btn.outline:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: var(--accent-tint);
+  .sol-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: #ffffff;
+    color: #ffffff;
   }
 
-  .overview-stats {
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    min-width: 0;
+  /* 底部深色玻璃态总览与切换坞 */
+  .sol-hero-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    background: rgba(9, 23, 39, 0.78);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
   }
-  .stat-card {
-    background: #f6fafe;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: clamp(16px, 1.8vw, 22px);
+  .sol-dock-inner {
+    padding-top: 12px;
+    padding-bottom: 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    min-width: 0;
+    gap: 10px;
   }
-  .stat-card dt {
+  .sol-dock-overview {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .stat-value {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 4px;
-    color: var(--accent);
-  }
-  .stat-value strong {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: clamp(28px, 2.4vw, 36px);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.02em;
-  }
-  .stat-value small {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--accent-dark);
-  }
-  .stat-label {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1.35;
-  }
-  .stat-card dd {
-    margin: 0;
-    font-size: 12.5px;
-    line-height: 1.55;
-    color: var(--gray);
-  }
-
-  .overview-block {
-    margin-top: clamp(36px, 4vw, 52px);
-    padding-top: clamp(28px, 3vw, 40px);
-    border-top: 1px solid var(--line);
-  }
-  .overview-subhead {
-    display: flex;
-    align-items: baseline;
-    gap: 10px 14px;
-    flex-wrap: wrap;
-    margin-bottom: clamp(18px, 2vw, 24px);
-  }
-  .subhead-kicker {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-  }
-  .overview-subhead h3 {
-    margin: 0;
-    font-size: clamp(19px, 1.45vw, 23px);
-    color: var(--ink);
-  }
-
-  .pillar-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(16px, 2vw, 24px);
-  }
-  .pillar-card {
-    background: #f6fafe;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: clamp(20px, 2.2vw, 28px);
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    transition:
-      border-color 0.2s,
-      box-shadow 0.2s;
-  }
-  .pillar-card:hover {
-    border-color: var(--accent-border);
-    box-shadow: 0 8px 22px rgba(4, 113, 188, 0.07);
-  }
-  .pillar-num {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: clamp(26px, 2.2vw, 34px);
-    font-weight: 700;
-    line-height: 1;
-    color: rgba(4, 113, 188, 0.24);
-    letter-spacing: 0.02em;
-    margin-bottom: 14px;
-  }
-  .pillar-card h4 {
-    margin: 0;
-    font-size: clamp(17px, 1.25vw, 20px);
-    color: var(--ink);
-    line-height: 1.35;
-  }
-  .pillar-desc {
-    margin: 10px 0 0;
-    font-size: 14px;
-    line-height: 1.75;
-    color: var(--gray);
-  }
-  .pillar-links {
-    margin-top: auto;
-    padding-top: 18px;
-  }
-
-  .role-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-  .role-pill {
-    display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 10px;
-    border-radius: 999px;
+    justify-content: space-between;
+    gap: 16px 24px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .sol-dock-stats {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+  }
+  .sol-dock-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .sol-dock-stat dt {
+    font-size: 12.5px;
+    color: rgba(214, 228, 244, 0.85);
+    order: 2;
+  }
+  .sol-dock-stat dd {
+    margin: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    order: 1;
+    color: #ffffff;
+  }
+  .sol-dock-stat dd strong {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 20px;
+    line-height: 1;
+    color: #7cc4fa;
+  }
+  .sol-dock-stat dd span {
     font-size: 12px;
     font-weight: 600;
-    color: var(--accent-dark);
-    background: var(--accent-tint);
-    border: 1px solid var(--accent-border);
+    color: rgba(235, 243, 252, 0.9);
+  }
+  .sol-dock-pillars {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sol-pillar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(4, 113, 188, 0.24);
+    border: 1px solid rgba(124, 196, 250, 0.35);
+    color: #e6f3ff;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .sol-pillar-pill:hover {
+    background: rgba(4, 113, 188, 0.48);
+    border-color: rgba(124, 196, 250, 0.72);
+  }
+  .sol-dock-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 24px;
+  }
+  .sol-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    flex: 1;
+    max-width: 720px;
+  }
+  .sol-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 4px 0 6px;
+    border: 0;
+    background: transparent;
+    color: rgba(214, 228, 244, 0.72);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: color 0.2s;
+  }
+  .sol-tab:hover,
+  .sol-tab.is-active {
+    color: #ffffff;
+  }
+  .sol-tab-name {
     white-space: nowrap;
   }
-  .role-pill.is-platform {
-    background: #ffffff;
-    color: var(--accent);
+  .sol-tab-bar {
+    position: relative;
+    width: 100%;
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
   }
-  .role-pill:hover {
-    background: var(--accent);
-    border-color: var(--accent);
+  .sol-tab.is-active .sol-tab-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #5cb6ff;
+  }
+  .sol-arrows {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .sol-arrow {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.08);
     color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .sol-arrow:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.6);
   }
 
   /* 2. 中部双栏场景导览区（浅灰全宽通栏 · 窄导航 + 宽大舒展案例卡） */
@@ -890,17 +1095,41 @@ const architecturePillars = [
     padding-right: 10%;
   }
 
+  @media (max-width: 900px) {
+    .solutions-hero {
+      min-height: 600px;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .sol-slides {
+      flex: 1;
+      min-height: 430px;
+    }
+    .sol-slide-inner {
+      padding-top: 52px;
+      padding-bottom: 32px;
+    }
+    .sol-hero-dock {
+      position: relative;
+    }
+    .sol-dock-overview {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .sol-dock-stats {
+      gap: 8px 18px;
+    }
+    .sol-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+    }
+  }
+
   @media (max-width: 960px) {
     :global(main) {
       --pad: 56px;
-    }
-
-    .overview-hero {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 28px;
-    }
-    .pillar-grid {
-      grid-template-columns: minmax(0, 1fr);
     }
 
     /* 双栏转为单栏，隐藏桌面竖向导航 */
@@ -1015,21 +1244,26 @@ const architecturePillars = [
   }
 
   @media (max-width: 640px) {
-    .overview-stats {
-      gap: 10px;
-    }
-    .stat-card {
-      padding: 14px 12px;
-    }
-    .overview-actions .btn {
+    .sol-slide-actions .btn {
       width: 100%;
       justify-content: center;
+    }
+    .sol-dock-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+      gap: 8px 12px;
+    }
+    .sol-arrows {
+      display: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .mobile-scene-rail,
-    .pillar-card,
+    .sol-slide,
+    .sol-pillar-pill,
+    .sol-arrow,
     .scene-media img {
       transition: none;
       transform: none;
