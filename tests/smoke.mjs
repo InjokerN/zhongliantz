@@ -1127,6 +1127,14 @@ try {
     const afterProdSrc = await select('#product-gallery-main').getAttribute('src');
     assert.notEqual(afterProdSrc, beforeProdSrc);
     assert.equal(await select('#variants').count(), 1);
+    assert.equal(await select('[data-sku-tab]').count(), 3);
+    await select('[data-sku-tab="1"]').click();
+    assert.equal(await select('[data-sku-panel="1"]').isVisible(), true);
+    const skuPanelImgLoaded = await select('[data-sku-panel="1"] img').evaluate(
+      (img) => img.complete && img.naturalWidth > 0,
+    );
+    assert.equal(skuPanelImgLoaded, true);
+    assert.equal(await select('[data-related-next]').count(), 1);
     await page.goto('/products/horizontal-water-tank/');
     const horizontalImgLoaded = await select('.display img').first().evaluate(
       (img) => img.complete && img.naturalWidth > 0,

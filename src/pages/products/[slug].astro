@@ -11,8 +11,10 @@ import {
   scenes,
   type Product,
 } from '../../data/site';
+import ChevronLeft from 'lucide-astro/ChevronLeft';
 import ChevronRight from 'lucide-astro/ChevronRight';
 import ArrowRight from 'lucide-astro/ArrowRight';
+import ArrowDown from 'lucide-astro/ArrowDown';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import ArrowLeft from 'lucide-astro/ArrowLeft';
 import FileDown from 'lucide-astro/FileDown';
@@ -32,9 +34,7 @@ const { product: p } = Astro.props;
 const series = categories.find((c) => c.id === p.type)!;
 const companies = productCompanies(p);
 const applications = scenes.filter((s) => s.products.includes(p.id));
-const related = products
-  .filter((other) => other.type === p.type && other.id !== p.id)
-  .slice(0, 3);
+const related = products.filter((other) => other.type === p.type && other.id !== p.id);
 const image = productImage(p);
 const hasGallery = Boolean(p.gallery && p.gallery.length > 1);
 const initialSlide = hasGallery ? p.gallery![0] : { src: image, caption: p.name + '示意图' };
@@ -49,6 +49,7 @@ const info = [
   ['参考型号', p.model],
   ...p.specs,
 ];
+const hasVariants = Boolean(p.variants && p.variants.length > 0);
 ---
 
 <BaseLayout
@@ -134,20 +135,28 @@ const info = [
         </div>
       )}
       <div class="summary">
-        <h1>{p.name}</h1>
-        <div class="model">
-          {p.model}
-          <span>{p.subtype}</span>
+        <div class="summary-tags">
+          <span class="subtype-pill">{p.subtype}</span>
+          <span class="model-tag">{p.model}</span>
         </div>
-        <p>{p.description}</p>
-        <dl class="metrics">
-          {p.specs.slice(0, 2).map(([label, value]) => (
-            <div>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <h1>{p.name}</h1>
+        <p class="summary-desc">{p.description}</p>
+        <div class="range-card">
+          <div class="range-head">规格范围</div>
+          <dl class="range-list">
+            {p.specs.map(([label, value]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {hasVariants && (
+            <p class="range-tip">
+              含 {p.variants!.length} 款标准规格，点击下方可切换查看详情
+            </p>
+          )}
+        </div>
         <div class="enterprise">
           <b>{p.companyIds?.length ? '关联企业' : '系列经营企业'}</b>
           {companies.map((f) => (
@@ -177,121 +186,226 @@ const info = [
             咨询这款产品
           </a>
           <a class="btn outline" href="#specs">
-            查看参数 <ArrowRight size={17} />
+            查看型号规格 <ArrowDown size={16} />
           </a>
         </div>
       </div>
     </section>
-    {p.variants && p.variants.length > 0 && (
-      <section class="variants" id="variants">
-        <div class="row variants-head">
-          <h2>可选规格</h2>
-          <p class="variants-tip">支持按工况与现场尺寸定制，点击按钮即可携带对应型号发起咨询。</p>
-        </div>
-        <div class="variants-list">
-          {p.variants.map((v) => {
-            const vItem = `${p.name}（${v.model} ${v.name}）`;
-            return (
-              <article class="variant-card">
-                <div class="variant-main">
-                  <div class="variant-top">
-                    <span class="variant-model">{v.model}</span>
-                    <h3>{v.name}</h3>
-                  </div>
-                  <dl class="variant-meta">
-                    <div>
-                      <dt>参考容积</dt>
-                      <dd>{v.capacity}</dd>
-                    </div>
-                    <div>
-                      <dt>核心配置</dt>
-                      <dd>{v.spec}</dd>
-                    </div>
-                    <div>
-                      <dt>适用场景</dt>
-                      <dd>{v.scene}</dd>
-                    </div>
-                  </dl>
-                </div>
-                <a
-                  class="btn outline variant-cta"
-                  href={'/contact/?topic=产品选型&item=' + encodeURIComponent(vItem)}
-                  data-open-contact
-                  data-topic="产品选型"
-                  data-item={vItem}
-                >
-                  选型咨询 <ArrowUpRight size={15} />
-                </a>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-    )}
+
     <section class="specifications" id="specs">
-      <div>
-        <h2>产品参数</h2>
-        <dl class="table">
-          {info.map(([key, value]) => (
-            <div>
-              <dt>{key}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {p.status === 'sample' && (
-          <p class="notice">
-            型号及参数仅供模板展示，不作为选型、报价或供货依据。
-          </p>
+      <div class="specs-head">
+        <h2>型号规格与参数</h2>
+        {hasVariants ? (
+          <p class="specs-tip">支持按工况与现场尺寸定制，切换标签查看对应规格与详细参数。</p>
+        ) : (
+          <p class="specs-tip">核心参数与选型要点汇总，如需详细报价可点击咨询。</p>
         )}
-        {p.documents?.map((doc) => (
-          <a class="document link" href={doc.href}>
-            <FileDown size={18} />
-            {doc.label}
-          </a>
-        ))}
       </div>
-      <aside>
-        <h3>
-          <ClipboardList size={24} />
-          选型要点
-        </h3>
-        <p>{series.detail}</p>
-        <p>咨询前请准备{p.criteria}。</p>
-        {applications.length > 0 && (
-          <div class="application">
-            <h4>适用场景</h4>
-            {applications.map((s) => (
-              <a class="link" href={'/products/?scene=' + s.id + '#scene-picker'}>
-                {s.name}设备组合 <ArrowRight size={16} />
+
+      {hasVariants ? (
+        <div class="sku-stage" id="variants">
+          <div class="sku-tabs" role="tablist" aria-label="产品型号规格切换">
+            {p.variants!.map((v, idx) => (
+              <button
+                type="button"
+                class="sku-tab"
+                role="tab"
+                data-sku-tab={String(idx)}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                aria-controls={`sku-panel-${idx}`}
+                id={`sku-tab-${idx}`}
+              >
+                <span class="sku-tab-model">{v.model}</span>
+                <span class="sku-tab-cap">{v.capacity}</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="sku-panels">
+            {p.variants!.map((v, idx) => {
+              const vItem = `${p.name}（${v.model} ${v.name}）`;
+              const vImg = v.image ?? image;
+              const vCutaway = isCutaway(vImg);
+              const vSpecs: [string, string][] =
+                v.specs && v.specs.length > 0
+                  ? v.specs
+                  : [
+                      ['参考容积', v.capacity],
+                      ['核心配置', v.spec],
+                    ];
+              const mergedSpecs: [string, string][] = [
+                ...vSpecs,
+                ['产品系列', series.name],
+                ['参考标准', p.subtype],
+              ];
+              return (
+                <article
+                  class="sku-panel"
+                  id={`sku-panel-${idx}`}
+                  role="tabpanel"
+                  aria-labelledby={`sku-tab-${idx}`}
+                  data-sku-panel={String(idx)}
+                  hidden={idx !== 0}
+                >
+                  <div class:list={['sku-media', { cutaway: vCutaway }]}>
+                    <img
+                      src={vImg}
+                      width="640"
+                      height="480"
+                      alt={v.name}
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="sku-body">
+                    <div class="sku-title-row">
+                      <span class="sku-model-pill">{v.model}</span>
+                      <h3>{v.name}</h3>
+                    </div>
+                    <dl class="param-grid">
+                      {mergedSpecs.map(([k, val]) => (
+                        <div class="param-item">
+                          <dt>{k}</dt>
+                          <dd>{val}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div class="sku-scene">
+                      <b>适用场景</b>
+                      <p>{v.scene}</p>
+                    </div>
+                    <p class="sku-criteria">
+                      <ClipboardList size={16} />
+                      <span>选型要点：咨询前请准备{p.criteria}。</span>
+                    </p>
+                    <div class="sku-actions">
+                      <a
+                        class="btn"
+                        href={'/contact/?topic=产品选型&item=' + encodeURIComponent(vItem)}
+                        data-open-contact
+                        data-topic="产品选型"
+                        data-item={vItem}
+                      >
+                        咨询该规格 <ArrowUpRight size={16} />
+                      </a>
+                      <a
+                        class="link service"
+                        href={'/contact/?topic=售后服务&item=' + encodeURIComponent(vItem)}
+                        data-open-contact
+                        data-topic="售后服务"
+                        data-item={vItem}
+                      >
+                        获取售后支持 <ArrowUpRight size={15} />
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          {(p.status === 'sample' || (p.documents && p.documents.length > 0)) && (
+            <div class="specs-foot">
+              {p.status === 'sample' && (
+                <p class="notice">型号及参数仅供模板展示，不作为选型、报价或供货依据。</p>
+              )}
+              {p.documents?.map((doc) => (
+                <a class="document link" href={doc.href}>
+                  <FileDown size={18} />
+                  {doc.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div class="specs-duo">
+          <div class="specs-card">
+            <h3>核心参数</h3>
+            <dl class="param-grid">
+              {info.map(([key, value]) => (
+                <div class="param-item">
+                  <dt>{key}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {p.status === 'sample' && (
+              <p class="notice">
+                型号及参数仅供模板展示，不作为选型、报价或供货依据。
+              </p>
+            )}
+            {p.documents?.map((doc) => (
+              <a class="document link" href={doc.href}>
+                <FileDown size={18} />
+                {doc.label}
               </a>
             ))}
           </div>
-        )}
-        <a
-          class="link service"
-          href={'/contact/?topic=售后服务&item=' + encodeURIComponent(item)}
-          data-open-contact
-          data-topic="售后服务"
-          data-item={item}
-        >
-          获取售后支持 <ArrowUpRight size={16} />
-        </a>
-      </aside>
+          <aside class="specs-card specs-guide">
+            <h3>
+              <ClipboardList size={22} />
+              选型要点与适用场景
+            </h3>
+            <p>{series.detail}</p>
+            <p>咨询前请准备{p.criteria}。</p>
+            {applications.length > 0 && (
+              <div class="application">
+                <h4>适用场景</h4>
+                {applications.map((s) => (
+                  <a class="link" href={'/products/?scene=' + s.id + '#scene-picker'}>
+                    {s.name}设备组合 <ArrowRight size={16} />
+                  </a>
+                ))}
+              </div>
+            )}
+            <a
+              class="link service"
+              href={'/contact/?topic=售后服务&item=' + encodeURIComponent(item)}
+              data-open-contact
+              data-topic="售后服务"
+              data-item={item}
+            >
+              获取售后支持 <ArrowUpRight size={16} />
+            </a>
+          </aside>
+        </div>
+      )}
     </section>
+
     <section class="related">
-      <div class="row">
+      <div class="row related-head">
         {related.length > 0 && <h2>同系列产品</h2>}
-        <a class="link back" href={categoryURL}>
-          <ArrowLeft size={17} />
+        <a class="back" href={categoryURL}>
+          <ArrowLeft size={16} />
           返回{series.name}
         </a>
       </div>
-      <div class:list={['related-grid', { compact: related.length <= 2 }]}>
-        {related.map((product) => (
-          <ProductCard product={product} />
-        ))}
-      </div>
+      {related.length > 0 && (
+        <div class="related-carousel">
+          <button
+            type="button"
+            class="related-nav prev"
+            data-related-prev
+            aria-label="上一组同系列产品"
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <div class="related-track" data-related-track>
+            {related.map((product) => (
+              <div class="related-slide">
+                <ProductCard product={product} />
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            class="related-nav next"
+            data-related-next
+            aria-label="下一组同系列产品"
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      )}
     </section>
   </div>
 </BaseLayout>
@@ -354,6 +468,45 @@ const info = [
       });
     }
   }
+  const skuTabs = Array.from(
+    detail.querySelectorAll<HTMLButtonElement>('[data-sku-tab]'),
+  );
+  const skuPanels = Array.from(
+    detail.querySelectorAll<HTMLElement>('[data-sku-panel]'),
+  );
+  if (skuTabs.length > 0 && skuPanels.length > 0) {
+    for (const tab of skuTabs) {
+      tab.addEventListener('click', () => {
+        const idx = tab.dataset.skuTab;
+        for (const other of skuTabs) {
+          other.setAttribute('aria-selected', String(other === tab));
+        }
+        for (const panel of skuPanels) {
+          panel.hidden = panel.dataset.skuPanel !== idx;
+        }
+      });
+    }
+  }
+  const relatedTrack = detail.querySelector<HTMLElement>('[data-related-track]');
+  const relatedPrev = detail.querySelector<HTMLButtonElement>('[data-related-prev]');
+  const relatedNext = detail.querySelector<HTMLButtonElement>('[data-related-next]');
+  if (relatedTrack && relatedPrev && relatedNext) {
+    const updateRelatedNav = () => {
+      const maxScroll = Math.max(0, relatedTrack.scrollWidth - relatedTrack.clientWidth);
+      relatedPrev.disabled = relatedTrack.scrollLeft <= 2;
+      relatedNext.disabled = relatedTrack.scrollLeft >= maxScroll - 2;
+    };
+    const scrollStep = () => Math.max(260, Math.round(relatedTrack.clientWidth * 0.72));
+    relatedPrev.addEventListener('click', () => {
+      relatedTrack.scrollBy({ left: -scrollStep(), behavior: 'smooth' });
+    });
+    relatedNext.addEventListener('click', () => {
+      relatedTrack.scrollBy({ left: scrollStep(), behavior: 'smooth' });
+    });
+    relatedTrack.addEventListener('scroll', updateRelatedNav, { passive: true });
+    window.addEventListener('resize', updateRelatedNav, { passive: true });
+    updateRelatedNav();
+  }
   const backLink = detail.querySelector<HTMLAnchorElement>('.back');
   if (backLink) {
     const returnParams = new URLSearchParams(context);
@@ -397,22 +550,22 @@ const info = [
   .crumbs span {
     color: var(--ink);
   }
-  .overview,
-  .specifications {
+  .overview {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(40px, 6vw, 100px);
-    align-items: center;
+    grid-template-columns: minmax(0, 1.36fr) minmax(0, 0.84fr);
+    gap: clamp(28px, 3.4vw, 52px);
+    align-items: start;
     padding-bottom: var(--pad);
   }
   .display {
     align-self: stretch;
     background: linear-gradient(135deg, #f7f9fa, #edf1f5);
-    border-radius: 12px;
+    border-radius: 14px;
     position: relative;
     display: grid;
     place-items: center;
-    min-height: clamp(415px, 36vw, 590px);
+    min-height: clamp(380px, 34vw, 540px);
+    border: 1px solid rgba(20, 42, 72, 0.06);
   }
   .display img {
     width: min(82%, 470px);
@@ -430,7 +583,7 @@ const info = [
     mix-blend-mode: normal;
   }
   .display.cutaway {
-    background: #ffffff;
+    background: #f8fbff;
     border: 1px solid var(--line);
   }
   .display.cutaway img {
@@ -462,7 +615,7 @@ const info = [
     line-height: 1.4;
   }
   .gallery-stage.cutaway figcaption {
-    background: rgba(244, 247, 250, 0.94);
+    background: rgba(244, 247, 250, 0.96);
     color: var(--ink);
     border-top: 1px solid var(--line);
   }
@@ -499,140 +652,107 @@ const info = [
   }
   .gallery-thumb.cutaway img {
     object-fit: contain;
-    background: #fff;
-  }
-  .variants {
-    border-top: 1px solid var(--line);
-    padding: var(--pad) 0;
-  }
-  .variants-head {
-    align-items: baseline;
-    gap: 16px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-  }
-  .variants-head h2 {
-    font-size: clamp(24px, 2.2vw, 32px);
-  }
-  .variants-tip {
-    color: var(--gray);
-    font-size: 14px;
-  }
-  .variants-list {
-    display: grid;
-    gap: 14px;
-  }
-  .variant-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 20px 24px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #fff;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .variant-card:hover {
-    border-color: var(--accent-border);
-    box-shadow: 0 8px 24px rgba(24, 42, 66, 0.06);
-  }
-  .variant-main {
-    min-width: 0;
-    flex: 1;
-  }
-  .variant-top {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-  .variant-model {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-    background: rgba(24, 90, 188, 0.08);
-    padding: 3px 10px;
-    border-radius: 999px;
-    letter-spacing: 0.02em;
-  }
-  .variant-top h3 {
-    font-size: 17px;
-    margin: 0;
-  }
-  .variant-meta {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px 24px;
-    margin: 0;
-  }
-  .variant-meta dt {
-    font-size: 12px;
-    color: var(--gray);
-  }
-  .variant-meta dd {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--ink);
-    margin-top: 3px;
-  }
-  .variant-cta {
-    flex-shrink: 0;
-    white-space: nowrap;
-    height: 42px;
-    padding: 0 18px;
-    font-size: 14px;
+    background: #f8fbff;
   }
   .display small {
     position: absolute;
-    top: 20px;
-    left: 24px;
+    top: 18px;
+    left: 20px;
     color: var(--gray);
-    font-size: 13px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.88);
+    padding: 3px 10px;
+    border-radius: 999px;
   }
-  h1 {
-    font-size: clamp(32px, 3.1vw, 50px);
-    letter-spacing: 0.01em;
+  .summary {
+    min-width: 0;
+    padding-top: 4px;
   }
-  .model {
+  .summary-tags {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .subtype-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(24, 90, 188, 0.09);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .model-tag {
+    font-size: 13px;
     color: var(--gray);
-    font-size: 16px;
-    margin: 12px 0 18px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
   }
-  .model span {
-    font-size: 14px;
-    border-left: 1px solid #c8ced4;
-    line-height: 1.1;
-    padding-left: 14px;
+  h1 {
+    font-size: clamp(28px, 2.6vw, 40px);
+    letter-spacing: 0.01em;
+    line-height: 1.18;
   }
-  .metrics {
+  .summary-desc {
+    margin-top: 12px;
+    color: var(--gray);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .range-card {
+    margin: 22px 0 18px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f8fafd;
+  }
+  .range-head {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray);
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+  }
+  .range-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+  .range-list div {
     display: flex;
-    margin: 26px 0 22px;
-    border-block: 1px solid var(--line);
-    padding: 22px 0;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed rgba(20, 42, 72, 0.1);
   }
-  .metrics div {
-    flex: 1;
-  }
-  .metrics div + div {
-    border-left: 1px solid var(--line);
-    padding-left: 8%;
+  .range-list div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
   }
   dt {
     color: var(--gray);
-    font-size: 14px;
+    font-size: 13px;
   }
   dd {
     margin: 0;
   }
-  .metrics dd {
-    font-size: clamp(22px, 2vw, 32px);
+  .range-list dd {
+    font-size: 14px;
     font-weight: 600;
-    margin-top: 6px;
+    color: var(--ink);
+    text-align: right;
+  }
+  .range-tip {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(20, 42, 72, 0.08);
+    font-size: 12.5px;
+    color: var(--accent);
+    line-height: 1.5;
   }
   .enterprise,
   .enterprise a,
@@ -642,7 +762,7 @@ const info = [
   }
   .enterprise {
     font-size: 14px;
-    gap: 10px 20px;
+    gap: 10px 18px;
     flex-wrap: wrap;
   }
   .enterprise a {
@@ -665,108 +785,349 @@ const info = [
   }
   .actions {
     display: flex;
-    gap: 15px;
-    margin-top: 28px;
+    gap: 12px;
+    margin-top: 22px;
     flex-wrap: wrap;
   }
   .specifications {
     border-top: 1px solid var(--line);
-    padding-top: var(--pad);
-    align-items: start;
-    grid-template-columns: 1.25fr 1fr;
+    padding: var(--pad) 0;
   }
-  .specifications h3 {
-    font-size: 22px;
+  .specs-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .specs-head h2 {
+    font-size: clamp(24px, 2.2vw, 32px);
+  }
+  .specs-tip {
+    color: var(--gray);
+    font-size: 14px;
+  }
+  .sku-tabs {
+    display: flex;
     gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
   }
-  .table {
-    margin: 26px 0 15px;
-    border-top: 1px solid var(--line);
+  .sku-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s, box-shadow 0.2s;
   }
-  .table div {
-    display: grid;
-    grid-template-columns: 34% 1fr;
-    padding: 15px 8px;
-    border-bottom: 1px solid var(--line);
-    font-size: 15px;
+  .sku-tab:hover {
+    border-color: var(--accent-border);
+    color: var(--accent);
   }
-  .table dd {
+  .sku-tab[aria-selected='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(24, 90, 188, 0.2);
+  }
+  .sku-tab-model {
     font-weight: 600;
+    letter-spacing: 0.02em;
   }
-  .specifications aside {
-    background: var(--soft);
-    padding: clamp(26px, 3vw, 48px);
+  .sku-tab-cap {
+    font-size: 12.5px;
+    opacity: 0.85;
+    padding-left: 8px;
+    border-left: 1px solid currentColor;
+  }
+  .sku-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(24px, 3vw, 44px);
+    padding: clamp(20px, 2.6vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+    align-items: center;
+  }
+  .sku-panel[hidden] {
+    display: none;
+  }
+  .sku-media {
     border-radius: 12px;
+    overflow: hidden;
+    background: #f5f7fa;
+    border: 1px solid rgba(20, 42, 72, 0.06);
+    aspect-ratio: 4 / 3;
+    display: grid;
+    place-items: center;
   }
-  .specifications aside p {
-    margin-top: 12px;
-    line-height: 1.85;
+  .sku-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .sku-media.cutaway {
+    background: #f8fbff;
+  }
+  .sku-media.cutaway img {
+    object-fit: contain;
+    padding: 12px;
+  }
+  .sku-body {
+    min-width: 0;
+  }
+  .sku-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .sku-model-pill {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(24, 90, 188, 0.09);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .sku-title-row h3 {
+    font-size: clamp(20px, 1.8vw, 24px);
+    margin: 0;
+  }
+  .param-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+  }
+  .param-item {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f8fafd;
+    border: 1px solid rgba(20, 42, 72, 0.07);
+  }
+  .param-item dt {
+    font-size: 12px;
+    color: var(--gray);
+  }
+  .param-item dd {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+  .sku-scene {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(24, 90, 188, 0.05);
+    border-left: 3px solid var(--accent);
+  }
+  .sku-scene b {
+    display: block;
+    font-size: 12.5px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .sku-scene p {
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.65;
+    margin: 0;
+  }
+  .sku-criteria {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 13.5px;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+  .sku-criteria :global(svg) {
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .sku-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+  }
+  .specs-foot {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .specs-duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(20px, 2.5vw, 32px);
+    align-items: stretch;
+  }
+  .specs-card {
+    padding: clamp(22px, 2.6vw, 34px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+  }
+  .specs-card h3 {
+    font-size: 20px;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .specs-guide {
+    background: var(--soft);
+  }
+  .specs-guide p {
+    margin-top: 10px;
+    line-height: 1.8;
+    font-size: 14.5px;
   }
   .application,
   .service,
   .document {
-    margin-top: 24px;
+    margin-top: 20px;
   }
   .application {
     border-top: 1px solid var(--line);
-    padding-top: 22px;
+    padding-top: 18px;
+  }
+  .application h4 {
+    font-size: 15px;
+    margin-bottom: 6px;
   }
   .application a {
-    margin: 12px 24px 0 0;
+    margin: 8px 20px 0 0;
   }
   .service {
     color: var(--accent);
+    margin-top: 0;
+  }
+  .specs-guide .service {
+    margin-top: 22px;
   }
   .related {
     padding-bottom: var(--pad);
   }
-  .related-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 28px;
-    gap: var(--gap);
+  .related-head {
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
   }
-  @media (min-width: 961px) {
-    .related-grid.compact {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .related-grid.compact :global(.item:only-child) {
-      grid-column: 1/-1;
-    }
-    .related-grid.compact :global(.item:only-child .photo img) {
-      max-width: 226px;
-    }
-    .related-grid.compact :global(.view) {
-      display: grid;
-      grid-template-columns: 42% minmax(0, 1fr);
-    }
-    .related-grid.compact :global(.photo) {
-      height: 100%;
-      grid-row: span 2;
-    }
-    .related-grid.compact :global(.photo img) {
-      width: 90%;
-      height: auto;
-    }
-    .related-grid.compact :global(.photographic img) {
-      width: 76%;
-    }
+  .related h2 {
+    font-size: clamp(22px, 2vw, 28px);
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid rgba(24, 90, 188, 0.22);
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+  }
+  .back:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(24, 90, 188, 0.04);
+  }
+  .related-carousel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .related-nav {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(20, 42, 72, 0.06);
+    transition: border-color 0.2s, color 0.2s, background-color 0.2s, opacity 0.2s;
+  }
+  .related-nav:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(24, 90, 188, 0.04);
+  }
+  .related-nav:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .related-track {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: 4px 2px 8px;
+  }
+  .related-track::-webkit-scrollbar {
+    display: none;
+  }
+  .related-slide {
+    flex: 0 0 clamp(236px, 21vw, 272px);
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+  .related-slide :global(.photo) {
+    aspect-ratio: 4 / 3;
+    height: auto;
+  }
+  .related-slide :global(.info) {
+    padding: 14px 16px 16px;
+  }
+  .related-slide :global(.info h3) {
+    font-size: 16px;
+  }
+  .related-slide :global(.info p) {
+    font-size: 13px;
+  }
+  .related-slide :global(.ask) {
+    font-size: 13px;
   }
   @media (max-width: 960px) {
     .overview,
-    .specifications {
-      gap: 28px;
+    .sku-panel,
+    .specs-duo {
+      grid-template-columns: 1fr;
     }
     .display {
-      min-height: 360px;
+      min-height: 340px;
       align-self: center;
-      aspect-ratio: 1/1.14;
+      aspect-ratio: 4 / 3;
     }
     .actions {
-      gap: 9px;
-    }
-    .related-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
   }
   @media (max-width: 740px) {
@@ -775,79 +1136,59 @@ const info = [
       gap: 5px;
       font-size: 12px;
     }
-    .overview,
-    .specifications {
-      grid-template-columns: 1fr;
-    }
     .display {
       aspect-ratio: auto;
       min-height: 0;
-      height: clamp(198px, 56vw, 308px);
+      height: clamp(208px, 58vw, 316px);
     }
     .display img {
       height: 85%;
-      max-height: clamp(152px, 46vw, 240px);
+      max-height: clamp(160px, 46vw, 240px);
       width: auto;
       object-fit: contain;
-    }
-    .variant-card {
-      flex-direction: column;
-      align-items: stretch;
-      padding: 18px;
-    }
-    .variant-meta {
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    .variant-cta {
-      width: 100%;
-      justify-content: center;
     }
     .display small {
       top: 12px;
       left: 14px;
-      font-size: 12px;
+      font-size: 11px;
     }
     h1 {
-      font-size: 29px;
+      font-size: 26px;
     }
-    .summary p {
+    .summary-desc {
       text-wrap: pretty;
     }
-    .model {
-      margin: 8px 0 12px;
-    }
-    .metrics {
-      margin: 18px 0;
-      padding: 16px 0;
-    }
     .actions {
-      margin-top: 20px;
+      margin-top: 18px;
     }
     .actions .btn {
       flex: 1;
       gap: 6px;
-      padding: 0 9px;
+      padding: 0 10px;
     }
-    .specifications aside {
-      padding: 22px;
+    .param-grid {
+      grid-template-columns: 1fr;
     }
-    .related-grid {
-      gap: 12px;
+    .sku-tabs {
+      gap: 8px;
     }
-    .related .row {
-      gap: 4px;
-    }
-    .related h2 {
-      font-size: 23px;
-    }
-    .back {
+    .sku-tab {
+      padding: 8px 14px;
       font-size: 13px;
     }
-  }
-  @media (max-width: 360px) {
-    .related-grid {
-      grid-template-columns: 1fr;
+    .related-nav {
+      width: 34px;
+      height: 34px;
+    }
+    .related-carousel {
+      gap: 8px;
+    }
+    .related-slide {
+      flex: 0 0 232px;
+    }
+    .back {
+      font-size: 12.5px;
+      padding: 7px 13px;
     }
   }
 </style>

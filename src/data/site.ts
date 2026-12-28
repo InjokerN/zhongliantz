@@ -431,6 +431,8 @@ export interface Product {
     capacity: string;
     spec: string;
     scene: string;
+    image?: string;
+    specs?: [string, string][];
   }[];
 }
 export function productImage(p: Product): string {
@@ -548,9 +550,9 @@ export const products: Product[] = [
     status: 'published',
     image: '/p3.webp',
     specs: [
-      ['容积', '2,000 L'],
-      ['保温层', '50 mm'],
-      ['结构', '立式圆筒'],
+      ['容积范围', '2,000–10,000 L'],
+      ['保温层', '40–50 mm'],
+      ['结构', '立式圆筒 / 法兰定制'],
     ],
     type: 'tank',
     name: '不锈钢保温水箱',
@@ -570,6 +572,13 @@ export const products: Product[] = [
         capacity: '2 m³',
         spec: '50mm 聚氨酯发泡 + 彩钢外护',
         scene: '酒店与民宿集中热水',
+        image: '/p3.webp',
+        specs: [
+          ['容积', '2,000 L（2 m³）'],
+          ['保温层', '50 mm 聚氨酯发泡'],
+          ['外护材质', '彩钢板 / SUS304 定制'],
+          ['内胆材质', 'SUS304 食品级不锈钢'],
+        ],
       },
       {
         model: 'WT-5000F',
@@ -577,6 +586,13 @@ export const products: Product[] = [
         capacity: '5 m³',
         spec: 'SUS304 + 标准法兰接口',
         scene: '学校与医院热泵储热',
+        image: '/yitong/cylindrical-flange.webp',
+        specs: [
+          ['容积', '5,000 L（5 m³）'],
+          ['接口形式', '标准法兰接口'],
+          ['保温层', '50 mm 聚氨酯发泡'],
+          ['内胆材质', 'SUS304 食品级不锈钢'],
+        ],
       },
       {
         model: 'WT-10000R',
@@ -584,6 +600,13 @@ export const products: Product[] = [
         capacity: '10 m³',
         spec: '40–50mm 橡塑海绵 + 铝箔外护',
         scene: '园区与大型集中供热',
+        image: '/yitong/cylindrical-body.webp',
+        specs: [
+          ['容积', '10,000 L（10 m³）'],
+          ['保温层', '40–50 mm 橡塑海绵'],
+          ['外护材质', '铝箔 / 不锈钢外护'],
+          ['内胆材质', 'SUS304 食品级不锈钢'],
+        ],
       },
     ],
   },
@@ -596,7 +619,7 @@ export const products: Product[] = [
     status: 'published',
     image: '/p6.webp',
     specs: [
-      ['容积', '0.125–5000 m³'],
+      ['容积范围', '0.125–5,000 m³'],
       ['材质', 'SUS304 不锈钢'],
       ['结构', '模块全焊接拼装'],
     ],
@@ -620,6 +643,13 @@ export const products: Product[] = [
         capacity: '0.125–5000 m³ 定制',
         spec: 'SUS304 食品级全焊接拼装',
         scene: '住宅小区、学校与写字楼',
+        image: '/yitong/modular-rooftop.webp',
+        specs: [
+          ['容积范围', '0.125–5,000 m³ 定制'],
+          ['板材材质', 'SUS304 食品级不锈钢'],
+          ['拼装工艺', '现场全焊接模压板'],
+          ['适用场景', '住宅小区、学校与写字楼'],
+        ],
       },
       {
         model: 'WT-20000B',
@@ -627,6 +657,13 @@ export const products: Product[] = [
         capacity: '10–500 m³ 定制',
         spec: '40–50mm 聚氨酯或橡塑全保温',
         scene: '酒店、医院与热泵热水站',
+        image: '/yitong/modular-workshop.webp',
+        specs: [
+          ['容积范围', '10–500 m³ 定制'],
+          ['保温配置', '40–50 mm 聚氨酯/橡塑'],
+          ['板材材质', 'SUS304 食品级不锈钢'],
+          ['适用场景', '酒店、医院与热泵热水站'],
+        ],
       },
       {
         model: 'WT-30000F',
@@ -634,6 +671,13 @@ export const products: Product[] = [
         capacity: '18–1000 m³ 定制',
         spec: '环氧防腐槽钢底座 + 溢流透气滤网',
         scene: '建筑屋顶与地下消防储水',
+        image: '/yitong/modular-cutaway.webp',
+        specs: [
+          ['容积范围', '18–1,000 m³ 定制'],
+          ['底座结构', '环氧防腐槽钢底座'],
+          ['标配附件', '溢流透气滤网与检修人孔'],
+          ['适用场景', '建筑屋顶与地下消防储水'],
+        ],
       },
     ],
   },
@@ -646,9 +690,9 @@ export const products: Product[] = [
     status: 'published',
     image: '/yitong/horizontal-tank.webp',
     specs: [
-      ['容积', '2–10 m³'],
+      ['容积范围', '2–10 m³'],
       ['材质', 'SUS304 不锈钢'],
-      ['结构', '卧式加强支架'],
+      ['结构', '卧式带加强支架'],
     ],
     type: 'tank',
     name: '卧式不锈钢水箱',
@@ -667,6 +711,13 @@ export const products: Product[] = [
         capacity: '2 m³',
         spec: 'SUS304 筒体 + 加强不锈钢支架',
         scene: '小型机房与农饮储水',
+        image: '/yitong/horizontal-tank.webp',
+        specs: [
+          ['容积', '2 m³'],
+          ['罐体材质', 'SUS304 不锈钢'],
+          ['支撑结构', '卧式加强不锈钢支架'],
+          ['适用场景', '小型机房与农饮储水'],
+        ],
       },
       {
         model: 'WH-5000',
@@ -674,6 +725,13 @@ export const products: Product[] = [
         capacity: '5 m³',
         spec: 'SUS304 加厚板材 + 多路法兰接口',
         scene: '宾馆、工厂与清洗储水',
+        image: '/yitong/cylindrical-body.webp',
+        specs: [
+          ['容积', '5 m³'],
+          ['罐体材质', 'SUS304 加厚板材'],
+          ['接口配置', '多路标准法兰接口'],
+          ['适用场景', '宾馆、工厂与清洗储水'],
+        ],
       },
       {
         model: 'WH-10000',
@@ -681,6 +739,13 @@ export const products: Product[] = [
         capacity: '10 m³',
         spec: '加强不锈钢支架卧式储水罐',
         scene: '低层高机房与园区大容量储水',
+        image: '/yitong/cylindrical-manhole.webp',
+        specs: [
+          ['容积', '10 m³'],
+          ['罐体材质', 'SUS304 不锈钢'],
+          ['支撑结构', '重载加强卧式支架'],
+          ['适用场景', '低层高机房与园区大容量储水'],
+        ],
       },
     ],
   },
@@ -693,9 +758,9 @@ export const products: Product[] = [
     status: 'published',
     image: '/yitong/modular-rooftop.webp',
     specs: [
-      ['容积', '18–100 m³+'],
+      ['容积范围', '18–100 m³+'],
       ['材质', 'SUS304 不锈钢'],
-      ['用途', '高位/地下消防储水'],
+      ['底座', '环氧防腐槽钢底座'],
     ],
     type: 'tank',
     name: '不锈钢消防水箱',
@@ -714,6 +779,13 @@ export const products: Product[] = [
         capacity: '18 m³',
         spec: 'SUS304 模块拼装 + 溢流透气滤网',
         scene: '多层商业楼与办公建筑',
+        image: '/yitong/modular-rooftop.webp',
+        specs: [
+          ['容积', '18 m³'],
+          ['拼装方式', 'SUS304 模块全焊接'],
+          ['附件配置', '防虫溢流透气滤网'],
+          ['适用场景', '多层商业楼与办公建筑'],
+        ],
       },
       {
         model: 'WF-36000',
@@ -721,6 +793,13 @@ export const products: Product[] = [
         capacity: '36 m³',
         spec: '加厚拉筋结构 + 环氧防腐槽钢底座',
         scene: '综合体、医院与高层住宅',
+        image: '/yitong/modular-cutaway.webp',
+        specs: [
+          ['容积', '36 m³'],
+          ['底座结构', '环氧防腐槽钢底座'],
+          ['结构加强', '内部加厚拉筋支撑'],
+          ['适用场景', '综合体、医院与高层住宅'],
+        ],
       },
       {
         model: 'WF-100000',
@@ -728,6 +807,13 @@ export const products: Product[] = [
         capacity: '100 m³+',
         spec: '现场全焊接拼装 + 定制消防管口',
         scene: '工业园区与大型物流基地',
+        image: '/yitong/modular-skeleton.webp',
+        specs: [
+          ['容积', '100 m³+'],
+          ['拼装方式', '现场全焊接模块化拼装'],
+          ['接口配置', '定制大口径消防管口'],
+          ['适用场景', '工业园区与大型物流基地'],
+        ],
       },
     ],
   },
@@ -740,9 +826,9 @@ export const products: Product[] = [
     status: 'published',
     image: '/yitong/cylindrical-flange.webp',
     specs: [
-      ['容积', '2–15 m³'],
-      ['接口', '标准法兰'],
-      ['结构', '立式圆形'],
+      ['容积范围', '2–15 m³'],
+      ['接口', '标准法兰定制'],
+      ['结构', '波纹加强筋圆筒'],
     ],
     type: 'tank',
     name: '圆形法兰不锈钢水箱',
@@ -761,6 +847,13 @@ export const products: Product[] = [
         capacity: '2 m³',
         spec: 'SUS304 立式圆筒 + 标准接口',
         scene: '民宿、别墅与小型商用',
+        image: '/yitong/cylindrical-flange.webp',
+        specs: [
+          ['容积', '2 m³'],
+          ['结构形式', '立式圆筒波纹加强'],
+          ['接口形式', '标准进出水接口'],
+          ['适用场景', '民宿、别墅与小型商用'],
+        ],
       },
       {
         model: 'WC-5000F',
@@ -768,6 +861,13 @@ export const products: Product[] = [
         capacity: '5 m³',
         spec: 'SUS304 加厚板材 + 标准法兰接口',
         scene: '酒店、学校与热泵机房',
+        image: '/yitong/cylindrical-manhole.webp',
+        specs: [
+          ['容积', '5 m³'],
+          ['板材材质', 'SUS304 加厚板材'],
+          ['接口形式', '标准法兰接口'],
+          ['适用场景', '酒店、学校与热泵机房'],
+        ],
       },
       {
         model: 'WC-15000F',
@@ -775,6 +875,13 @@ export const products: Product[] = [
         capacity: '15 m³',
         spec: '工程定制法兰布局 + 加强底座',
         scene: '厂房与集中热水站配套',
+        image: '/yitong/cylindrical-body.webp',
+        specs: [
+          ['容积', '15 m³'],
+          ['接口形式', '工程定制多向法兰'],
+          ['支撑结构', '加强承重底座'],
+          ['适用场景', '厂房与集中热水站配套'],
+        ],
       },
     ],
   },
