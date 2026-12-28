@@ -96,6 +96,9 @@ const initialScreen = miniProgramAssets.screens[0];
           </h1>
 
           <p class="hero-lead">{platformOverview.lead}</p>
+          <p class="hero-lead-extra">
+            依托集团自研热泵整机与工程交付积淀，打通厂商直供、旧机置换、一机一码原厂保修与全国安装师傅即时调度，让每一次交易与售后都透明可追溯。
+          </p>
 
           <div class="hero-left-cards">
             <div class="screen-meta-card">
@@ -103,7 +106,6 @@ const initialScreen = miniProgramAssets.screens[0];
                 <span class="meta-badge" data-screen-badge>
                   {initialScreen.badge}
                 </span>
-                <span class="meta-sync-tag">实机联动</span>
               </div>
               <h2 class="meta-title" data-screen-title>
                 {initialScreen.title}
@@ -131,7 +133,6 @@ const initialScreen = miniProgramAssets.screens[0];
               <div class="hero-qr-copy">
                 <div class="hero-qr-title-row">
                   <strong>微信扫一扫</strong>
-                  <span class="hero-qr-action">点击放大</span>
                 </div>
                 <span>打开热泵侠官方小程序</span>
                 <em>买卖 · 换新 · 保修 · 接单</em>
@@ -504,23 +505,27 @@ const initialScreen = miniProgramAssets.screens[0];
                 height="720"
                 loading="lazy"
               />
-              <div class="stage-overlay-pill is-top-left is-blue">
-                <ShieldCheck size={13} aria-hidden="true" />
-                <span>{warrantyData.badges[0]}</span>
+              <div class="stage-overlay-group is-top-left">
+                <div class="stage-overlay-pill is-blue">
+                  <ShieldCheck size={13} aria-hidden="true" />
+                  <span>{warrantyData.badges[0]}</span>
+                </div>
+                <div class="stage-overlay-pill is-blue">
+                  <span>{warrantyData.badges[1]}</span>
+                </div>
               </div>
-              <div class="stage-overlay-pill is-bottom-right is-blue">
-                <span>{warrantyData.badges[1]}</span>
+              <div class="stage-overlay-bottom-scrim">
+                <div class="stage-badge-bar is-warranty-overlay">
+                  {warrantyData.serviceNodes.map((node, idx) => (
+                    <>
+                      <span class="stage-overlay-node">{node}</span>
+                      {idx < warrantyData.serviceNodes.length - 1 && (
+                        <span class="node-dot is-light" aria-hidden="true">·</span>
+                      )}
+                    </>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div class="stage-badge-bar is-warranty-nodes">
-              {warrantyData.serviceNodes.map((node, idx) => (
-                <>
-                  <span class="stage-badge-chip is-blue">{node}</span>
-                  {idx < warrantyData.serviceNodes.length - 1 && (
-                    <span class="node-dot" aria-hidden="true">·</span>
-                  )}
-                </>
-              ))}
             </div>
           </div>
         </div>
@@ -1679,11 +1684,18 @@ const initialScreen = miniProgramAssets.screens[0];
     margin-inline: 0.14em;
   }
   .hero-lead {
-    margin-top: 12px;
-    font-size: clamp(14.5px, 1.02vw, 16px);
+    margin-top: 16px;
+    font-size: clamp(15px, 1.06vw, 16.5px);
     line-height: 1.72;
-    color: #4b5563;
+    color: #374151;
     max-width: 44em;
+  }
+  .hero-lead-extra {
+    margin-top: 10px;
+    font-size: clamp(13.5px, 0.96vw, 15px);
+    line-height: 1.68;
+    color: #6b7280;
+    max-width: 42em;
   }
 
   .hero-left-cards {
@@ -1691,7 +1703,8 @@ const initialScreen = miniProgramAssets.screens[0];
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
     align-items: stretch;
-    margin-top: 22px;
+    margin-top: 24px;
+    max-width: min(100%, 640px);
   }
 
   /* 右侧一体化手机实机展台（垂直界面导览 + 手机边缘停靠） */
@@ -1708,10 +1721,10 @@ const initialScreen = miniProgramAssets.screens[0];
   }
   .phone-stage-shell {
     display: grid;
-    grid-template-columns: clamp(138px, 10.6vw, 158px) auto;
-    gap: clamp(12px, 1.25vw, 18px);
+    grid-template-columns: clamp(108px, 8.6vw, 124px) auto;
+    gap: clamp(10px, 1.05vw, 14px);
     align-items: stretch;
-    padding: clamp(14px, 1.3vw, 18px);
+    padding: clamp(12px, 1.15vw, 16px);
     border-radius: 26px;
     background: linear-gradient(
       145deg,
@@ -1760,7 +1773,7 @@ const initialScreen = miniProgramAssets.screens[0];
   }
   .phone-bezel {
     position: relative;
-    width: clamp(264px, min(19.5vw, 32svh), 302px);
+    width: clamp(286px, min(22.5vw, 35svh), 336px);
     padding: 8px 10px 10px;
     border-radius: 34px;
     background: linear-gradient(160deg, #273446 0%, #111b28 55%, #2a1d18 100%);
@@ -1812,7 +1825,7 @@ const initialScreen = miniProgramAssets.screens[0];
     gap: 3px;
     width: 100%;
     text-align: left;
-    padding: 11px 13px;
+    padding: 9px 10px;
     border-radius: 12px;
     color: var(--ink);
     background: #ffffff;
@@ -1987,6 +2000,7 @@ const initialScreen = miniProgramAssets.screens[0];
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+    max-width: min(100%, 640px);
   }
   .hero-pillar {
     display: flex;
@@ -2291,7 +2305,7 @@ const initialScreen = miniProgramAssets.screens[0];
   .warranty-split-grid {
     margin-top: clamp(22px, 2.6vw, 32px);
     display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
     gap: var(--gap);
     align-items: stretch;
   }
@@ -2351,6 +2365,46 @@ const initialScreen = miniProgramAssets.screens[0];
   .stage-overlay-pill.is-top-left {
     top: 12px;
     left: 12px;
+  }
+  .stage-overlay-group {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    z-index: 2;
+  }
+  .stage-overlay-group.is-top-left {
+    top: 12px;
+    left: 12px;
+  }
+  .stage-overlay-group .stage-overlay-pill {
+    position: static;
+  }
+  .stage-overlay-bottom-scrim {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 36px 16px 14px;
+    background: linear-gradient(180deg, transparent 0%, rgba(11, 28, 46, 0.72) 100%);
+    z-index: 2;
+  }
+  .stage-badge-bar.is-warranty-overlay {
+    padding: 0;
+    background: transparent;
+    border-top: 0;
+    justify-content: center;
+    gap: 10px;
+  }
+  .stage-overlay-node {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 4px rgba(11, 28, 46, 0.45);
+  }
+  .node-dot.is-light {
+    color: rgba(255, 255, 255, 0.72);
+    font-weight: 700;
   }
   .stage-overlay-pill.is-bottom-right {
     bottom: 12px;
@@ -2520,14 +2574,7 @@ const initialScreen = miniProgramAssets.screens[0];
      M4: 热泵界“货拉拉” —— 同城调度图 + 橙色顶栏调度大厅
      ========================================================= */
   .dispatch-section {
-    background: linear-gradient(
-      155deg,
-      #fff4ea 0%,
-      #fffaf5 50%,
-      #f1f7fd 100%
-    );
-    border-top: 1px solid var(--rpx-orange-border);
-    border-bottom: 1px solid var(--rpx-orange-border);
+    background: #ffffff;
     scroll-margin-top: calc(var(--header-height) + 12px);
   }
   .dispatch-head {
@@ -2812,8 +2859,14 @@ const initialScreen = miniProgramAssets.screens[0];
     scroll-margin-top: calc(var(--header-height) + 12px);
   }
   .partner-section {
-    border-top: 1px solid var(--rpx-warm-line);
-    border-bottom: 1px solid var(--rpx-warm-line);
+    background: linear-gradient(
+      155deg,
+      #fff4ea 0%,
+      #fffaf5 50%,
+      #f1f7fd 100%
+    );
+    border-top: 1px solid var(--rpx-orange-border);
+    border-bottom: 1px solid var(--rpx-orange-border);
   }
   .sales-section {
     background: #ffffff;
@@ -2840,8 +2893,8 @@ const initialScreen = miniProgramAssets.screens[0];
   .partner-grid {
     margin-top: clamp(24px, 2.8vw, 34px);
     display: grid;
-    grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.88fr);
-    gap: var(--gap);
+    grid-template-columns: minmax(0, 1.46fr) minmax(0, 0.78fr);
+    gap: clamp(28px, 3.4vw, 52px);
     align-items: stretch;
   }
   .partner-stage-card {
@@ -3019,8 +3072,8 @@ const initialScreen = miniProgramAssets.screens[0];
   .sales-grid {
     margin-top: clamp(24px, 2.8vw, 34px);
     display: grid;
-    grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.88fr);
-    gap: var(--gap);
+    grid-template-columns: minmax(0, 1.46fr) minmax(0, 0.78fr);
+    gap: clamp(28px, 3.4vw, 52px);
     align-items: stretch;
   }
   .sales-right-col {

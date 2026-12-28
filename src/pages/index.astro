@@ -9,8 +9,6 @@ import { categories, categoryPath, companiesFor } from '../data/site';
 import { heroSlides } from '../data/home';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowDown from 'lucide-astro/ArrowDown';
-import ChevronLeft from 'lucide-astro/ChevronLeft';
-import ChevronRight from 'lucide-astro/ChevronRight';
 ---
 
 <BaseLayout page="home">
@@ -105,14 +103,6 @@ import ChevronRight from 'lucide-astro/ChevronRight';
     </div>
 
     <div class="hero-controls" aria-label="切换首页轮播">
-      <button
-        type="button"
-        class="hero-arrow"
-        data-hero-prev
-        aria-label="上一张轮播"
-      >
-        <ChevronLeft size={18} aria-hidden="true" />
-      </button>
       <div class="hero-dots" role="tablist" aria-label="轮播指示器">
         {heroSlides.map((slide, idx) => (
           <button
@@ -126,20 +116,9 @@ import ChevronRight from 'lucide-astro/ChevronRight';
             data-hero-dot={idx}
             aria-selected={idx === 0 ? 'true' : 'false'}
             aria-label={`切换到第 ${idx + 1} 张：${slide.label}`}
-          >
-            <span class="dot-num" aria-hidden="true">0{idx + 1}</span>
-            <span class="dot-label">{slide.label}</span>
-          </button>
+          ></button>
         ))}
       </div>
-      <button
-        type="button"
-        class="hero-arrow"
-        data-hero-next
-        aria-label="下一张轮播"
-      >
-        <ChevronRight size={18} aria-hidden="true" />
-      </button>
     </div>
   </section>
   <Group />
@@ -198,8 +177,6 @@ import ChevronRight from 'lucide-astro/ChevronRight';
     const dots = Array.from(
       carousel.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'),
     );
-    const prevBtn = carousel.querySelector<HTMLButtonElement>('[data-hero-prev]');
-    const nextBtn = carousel.querySelector<HTMLButtonElement>('[data-hero-next]');
     let current = 0;
     let timer: number | undefined;
 
@@ -238,14 +215,6 @@ import ChevronRight from 'lucide-astro/ChevronRight';
         goTo(i);
         startAuto();
       });
-    });
-    prevBtn?.addEventListener('click', () => {
-      goTo(current - 1);
-      startAuto();
-    });
-    nextBtn?.addEventListener('click', () => {
-      goTo(current + 1);
-      startAuto();
     });
     carousel.addEventListener('mouseenter', stopAuto);
     carousel.addEventListener('mouseleave', startAuto);
@@ -425,7 +394,7 @@ import ChevronRight from 'lucide-astro/ChevronRight';
     background: white;
   }
 
-  /* 轮播切换控制条（低干扰悬浮于底部边缘，不挤占 .hero-actions） */
+  /* 轮播切换控制条（极简拉宽圆点指示器，悬浮于底部边缘） */
   .hero-controls {
     position: absolute;
     left: 50%;
@@ -434,61 +403,37 @@ import ChevronRight from 'lucide-astro/ChevronRight';
     z-index: 4;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 8px;
+    padding: 6px 10px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(17, 35, 54, 0.12);
-    box-shadow: 0 8px 24px rgba(17, 35, 54, 0.12);
-    backdrop-filter: blur(10px);
-  }
-  .hero-arrow {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    color: var(--ink);
-    background: transparent;
-  }
-  .hero-arrow:hover {
-    background: var(--soft);
-    color: var(--accent);
+    background: rgba(17, 35, 54, 0.24);
+    backdrop-filter: blur(8px);
   }
   .hero-dots {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
   .hero-dot {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
+    width: 10px;
+    height: 10px;
     border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--gray);
-    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.48);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition:
+      width 0.28s ease,
+      background-color 0.28s ease;
   }
   .hero-dot:hover {
-    color: var(--ink);
-    background: rgba(17, 35, 54, 0.05);
+    background: rgba(255, 255, 255, 0.8);
   }
   .hero-dot.is-active {
-    background: var(--accent);
-    color: #ffffff;
+    width: 34px;
+    background: #ffffff;
   }
   .hero-dot.is-orange.is-active {
-    background: #f25c05;
-    color: #ffffff;
-  }
-  .dot-num {
-    font:
-      700 11px/1 ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Consolas,
-      monospace;
-    opacity: 0.85;
+    background: #ff7a1a;
   }
 
   /* Extend the empty lake on wide monitors while keeping the equipment proportional. */
@@ -575,10 +520,7 @@ import ChevronRight from 'lucide-astro/ChevronRight';
       }
       .hero-controls {
         bottom: 8px;
-        padding: 3px 6px;
-      }
-      .dot-label {
-        display: none;
+        padding: 5px 8px;
       }
     }
     @container (max-height:325px) {

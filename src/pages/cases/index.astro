@@ -407,15 +407,15 @@ const usedCategories = categories.filter((cat) =>
     padding-top: var(--pad);
   }
 
-  /* 单一全屏 Hero（非轮播） */
+  /* 单一全屏 Hero（非轮播 · 浅色遮罩 + 浅色极简 4 列数据条） */
   .cases-hero {
     position: relative;
     height: calc(100vh - var(--header-height));
     height: calc(100dvh - var(--header-height));
     min-height: 560px;
     overflow: hidden;
-    background: #0b1929;
-    color: #ffffff;
+    background: #f3f7fb;
+    color: var(--ink);
     display: flex;
     align-items: stretch;
   }
@@ -432,17 +432,17 @@ const usedCategories = categories.filter((cat) =>
     inset: 0;
     background:
       linear-gradient(
-        95deg,
-        rgba(8, 22, 38, 0.92) 0%,
-        rgba(10, 29, 49, 0.74) 45%,
-        rgba(10, 29, 49, 0.25) 78%,
-        rgba(10, 29, 49, 0.14) 100%
+        96deg,
+        rgba(246, 250, 254, 0.96) 0%,
+        rgba(246, 250, 254, 0.88) 42%,
+        rgba(246, 250, 254, 0.34) 70%,
+        rgba(246, 250, 254, 0.06) 100%
       ),
       linear-gradient(
         180deg,
-        rgba(8, 22, 38, 0.24) 0%,
-        rgba(8, 22, 38, 0) 40%,
-        rgba(8, 22, 38, 0.65) 100%
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0) 35%,
+        rgba(246, 250, 254, 0.86) 100%
       );
   }
   .cases-hero-inner {
@@ -464,13 +464,13 @@ const usedCategories = categories.filter((cat) =>
     align-items: center;
     padding: 5px 14px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(4, 113, 188, 0.2);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     font-size: 13px;
     font-weight: 600;
-    color: #e6f2ff;
+    color: var(--accent-dark);
     letter-spacing: 0.04em;
   }
   .cases-hero-copy h1 {
@@ -478,7 +478,7 @@ const usedCategories = categories.filter((cat) =>
     font-size: clamp(32px, 3.8vw, 54px);
     line-height: 1.18;
     font-weight: 700;
-    color: #ffffff;
+    color: #112336;
     text-wrap: balance;
   }
   .cases-hero-desc {
@@ -486,7 +486,7 @@ const usedCategories = categories.filter((cat) =>
     max-width: 40em;
     font-size: clamp(15px, 1.15vw, 17.5px);
     line-height: 1.75;
-    color: rgba(235, 243, 252, 0.92);
+    color: #3f5062;
   }
   .cases-hero-actions {
     margin-top: 26px;
@@ -503,59 +503,60 @@ const usedCategories = categories.filter((cat) =>
     gap: 8px;
   }
   .cases-btn-ghost {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.42);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(17, 35, 54, 0.16);
+    color: #112336;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
   .cases-btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.22);
-    border-color: #ffffff;
-    color: #ffffff;
+    background: #f5faff;
+    border-color: var(--accent);
+    color: var(--accent);
   }
   .cases-hero-stats {
     margin: 0;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    background: rgba(9, 23, 39, 0.68);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(17, 35, 54, 0.09);
+    border-radius: 12px;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 28px rgba(17, 35, 54, 0.06);
     overflow: hidden;
   }
   .cases-stat {
-    padding: 16px 22px;
+    padding: 13px 20px;
     display: flex;
     flex-direction: column-reverse;
-    gap: 4px;
-    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    gap: 3px;
+    border-right: 1px solid rgba(17, 35, 54, 0.08);
   }
   .cases-stat:last-child {
     border-right: 0;
   }
   .cases-stat dt {
-    font-size: 13px;
-    color: rgba(214, 228, 244, 0.86);
+    font-size: 12.5px;
+    color: #4f6072;
   }
   .cases-stat dd {
     margin: 0;
     display: inline-flex;
     align-items: baseline;
     gap: 3px;
-    color: #ffffff;
+    color: #112336;
   }
   .cases-stat dd strong {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: clamp(24px, 2vw, 30px);
+    font-size: clamp(22px, 1.8vw, 28px);
     line-height: 1.05;
-    color: #7cc4fa;
+    color: var(--accent);
   }
   .cases-stat dd span {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
-    color: rgba(235, 243, 252, 0.92);
+    color: #3f5062;
   }
 
   .section-head {
@@ -1192,7 +1193,7 @@ const usedCategories = categories.filter((cat) =>
       border-right: 0;
     }
     .cases-stat:nth-child(-n + 2) {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom: 1px solid rgba(17, 35, 54, 0.08);
     }
   }
   @media (max-width: 740px) {

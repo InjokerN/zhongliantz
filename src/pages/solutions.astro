@@ -10,8 +10,6 @@ import {
 } from '../data/site';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import ArrowRight from 'lucide-astro/ArrowRight';
-import ChevronLeft from 'lucide-astro/ChevronLeft';
-import ChevronRight from 'lucide-astro/ChevronRight';
 
 const deliverySteps = [
   [
@@ -146,65 +144,49 @@ const architecturePillars = [
       })}
     </div>
 
-    <div class="sol-hero-dock">
-      <div class="wrap sol-dock-inner">
-        <div class="sol-dock-overview">
-          <dl class="sol-dock-stats" aria-label="解决方案体系关键指标">
-            {overviewStats.map((stat) => (
-              <div class="sol-dock-stat" data-overview-stat>
-                <dt>{stat.label}</dt>
-                <dd>
-                  <strong>{stat.value}</strong>
-                  <span>{stat.unit}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <div class="sol-dock-pillars" aria-label="三层协同架构支柱">
-            {architecturePillars.map((pillar) => (
-              <a
-                class="sol-pillar-pill"
-                href={pillar.href}
-                data-overview-pillar
-              >
-                {pillar.title}
-              </a>
-            ))}
-          </div>
+    <div class="sol-hero-bottom">
+      <div class="wrap sol-tabs-wrap">
+        <div class="sol-tabs" role="tablist" aria-label="切换解决方案场景">
+          {scenes.map((s, i) => (
+            <button
+              type="button"
+              class={`sol-tab${i === 0 ? ' is-active' : ''}`}
+              role="tab"
+              data-sol-dot={String(i)}
+              aria-selected={i === 0 ? 'true' : 'false'}
+            >
+              <span class="sol-tab-name">{s.name}</span>
+              <span class="sol-tab-bar" aria-hidden="true" />
+            </button>
+          ))}
         </div>
+      </div>
 
-        <div class="sol-dock-controls">
-          <div class="sol-tabs" role="tablist" aria-label="切换解决方案场景">
-            {scenes.map((s, i) => (
-              <button
-                type="button"
-                class={`sol-tab${i === 0 ? ' is-active' : ''}`}
-                role="tab"
-                data-sol-dot={String(i)}
-                aria-selected={i === 0 ? 'true' : 'false'}
-              >
-                <span class="sol-tab-name">{s.name}</span>
-                <span class="sol-tab-bar" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-          <div class="sol-arrows">
-            <button
-              type="button"
-              class="sol-arrow"
-              data-sol-prev
-              aria-label="上一张方案"
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class="sol-arrow"
-              data-sol-next
-              aria-label="下一张方案"
-            >
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
+      <div class="sol-hero-dock">
+        <div class="wrap sol-dock-inner">
+          <div class="sol-dock-overview">
+            <dl class="sol-dock-stats" aria-label="解决方案体系关键指标">
+              {overviewStats.map((stat) => (
+                <div class="sol-dock-stat" data-overview-stat>
+                  <dt>{stat.label}</dt>
+                  <dd>
+                    <strong>{stat.value}</strong>
+                    <span>{stat.unit}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div class="sol-dock-pillars" aria-label="三层协同架构支柱">
+              {architecturePillars.map((pillar) => (
+                <a
+                  class="sol-pillar-pill"
+                  href={pillar.href}
+                  data-overview-pillar
+                >
+                  {pillar.title}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -349,8 +331,6 @@ const architecturePillars = [
     const tabs = Array.from(
       heroEl.querySelectorAll<HTMLButtonElement>('[data-sol-dot]'),
     );
-    const prevBtn = heroEl.querySelector<HTMLButtonElement>('[data-sol-prev]');
-    const nextBtn = heroEl.querySelector<HTMLButtonElement>('[data-sol-next]');
     let current = 0;
     let timer = 0;
 
@@ -389,14 +369,6 @@ const architecturePillars = [
         showSlide(i);
         startAuto();
       });
-    });
-    prevBtn?.addEventListener('click', () => {
-      showSlide(current - 1);
-      startAuto();
-    });
-    nextBtn?.addEventListener('click', () => {
-      showSlide(current + 1);
-      startAuto();
     });
 
     heroEl.addEventListener('mouseenter', stopAuto);
@@ -555,15 +527,15 @@ const architecturePillars = [
     padding-top: var(--pad);
   }
 
-  /* 1. 全屏 4 图方案轮播 Hero（融合总览指标与架构支柱） */
+  /* 1. 全屏 4 图方案轮播 Hero（浅色遮罩 + 简约细线切换 + 浅色单行底条） */
   .solutions-hero {
     position: relative;
     height: calc(100vh - var(--header-height));
     height: calc(100dvh - var(--header-height));
     min-height: 580px;
     overflow: hidden;
-    background: #0b1929;
-    color: #ffffff;
+    background: #f3f7fb;
+    color: var(--ink);
   }
   .sol-slides {
     position: relative;
@@ -601,23 +573,23 @@ const architecturePillars = [
     inset: 0;
     background:
       linear-gradient(
-        95deg,
-        rgba(8, 22, 38, 0.9) 0%,
-        rgba(10, 29, 49, 0.72) 44%,
-        rgba(10, 29, 49, 0.24) 76%,
-        rgba(10, 29, 49, 0.12) 100%
+        96deg,
+        rgba(246, 250, 254, 0.96) 0%,
+        rgba(246, 250, 254, 0.88) 40%,
+        rgba(246, 250, 254, 0.36) 68%,
+        rgba(246, 250, 254, 0.06) 100%
       ),
       linear-gradient(
         180deg,
-        rgba(8, 22, 38, 0.28) 0%,
-        rgba(8, 22, 38, 0) 35%,
-        rgba(8, 22, 38, 0.72) 100%
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0) 28%,
+        rgba(246, 250, 254, 0.88) 100%
       );
   }
   .sol-slide-inner {
     position: relative;
     z-index: 2;
-    padding-bottom: clamp(132px, 16vh, 176px);
+    padding-bottom: clamp(120px, 14vh, 156px);
   }
   .sol-slide-copy {
     max-width: 660px;
@@ -627,13 +599,13 @@ const architecturePillars = [
     align-items: center;
     padding: 5px 14px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(4, 113, 188, 0.2);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     font-size: 13px;
     font-weight: 600;
-    color: #e6f2ff;
+    color: var(--accent-dark);
     letter-spacing: 0.04em;
   }
   .sol-slide-title {
@@ -641,7 +613,7 @@ const architecturePillars = [
     font-size: clamp(32px, 3.6vw, 52px);
     line-height: 1.18;
     font-weight: 700;
-    color: #ffffff;
+    color: #112336;
     letter-spacing: 0.01em;
     text-wrap: balance;
   }
@@ -650,7 +622,7 @@ const architecturePillars = [
     max-width: 38em;
     font-size: clamp(15px, 1.15vw, 17.5px);
     line-height: 1.7;
-    color: rgba(235, 243, 252, 0.92);
+    color: #3f5062;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -668,15 +640,15 @@ const architecturePillars = [
     gap: 6px;
     padding: 6px 12px;
     border-radius: 8px;
-    background: rgba(11, 28, 46, 0.56);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(4, 113, 188, 0.16);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     font-size: 13px;
-    color: #f0f6fc;
+    color: #3f5062;
   }
   .sol-highlight-pill b {
-    color: #7cc4fa;
+    color: var(--accent);
     font-weight: 600;
   }
   .sol-slide-actions {
@@ -694,45 +666,93 @@ const architecturePillars = [
     gap: 8px;
   }
   .sol-btn-ghost {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.42);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(17, 35, 54, 0.16);
+    color: #112336;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
   .sol-btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.22);
-    border-color: #ffffff;
-    color: #ffffff;
+    background: #f5faff;
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
-  /* 底部深色玻璃态总览与切换坞 */
-  .sol-hero-dock {
+  /* 底部极简细线切换 + 浅色单行磨砂总览坞 */
+  .sol-hero-bottom {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 4;
-    background: rgba(9, 23, 39, 0.78);
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+  }
+  .sol-tabs-wrap {
+    padding-bottom: 12px;
+  }
+  .sol-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 560px;
+  }
+  .sol-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 4px 0 2px;
+    border: 0;
+    background: transparent;
+    color: #556677;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: color 0.2s;
+  }
+  .sol-tab:hover {
+    color: #112336;
+  }
+  .sol-tab.is-active {
+    color: var(--accent);
+  }
+  .sol-tab-name {
+    white-space: nowrap;
+  }
+  .sol-tab-bar {
+    position: relative;
+    width: 100%;
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(17, 35, 54, 0.14);
+    overflow: hidden;
+  }
+  .sol-tab.is-active .sol-tab-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+  }
+  .sol-hero-dock {
+    background: rgba(255, 255, 255, 0.88);
+    border-top: 1px solid rgba(17, 35, 54, 0.08);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
   .sol-dock-inner {
     padding-top: 12px;
     padding-bottom: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
   }
   .sol-dock-overview {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px 24px;
+    gap: 12px 24px;
     flex-wrap: wrap;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding-right: clamp(0px, calc(1640px - 100vw), 116px);
   }
   .sol-dock-stats {
     margin: 0;
@@ -744,11 +764,11 @@ const architecturePillars = [
   .sol-dock-stat {
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: 6px;
   }
   .sol-dock-stat dt {
     font-size: 12.5px;
-    color: rgba(214, 228, 244, 0.85);
+    color: #4f6072;
     order: 2;
   }
   .sol-dock-stat dd {
@@ -757,18 +777,18 @@ const architecturePillars = [
     align-items: baseline;
     gap: 2px;
     order: 1;
-    color: #ffffff;
+    color: #112336;
   }
   .sol-dock-stat dd strong {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 20px;
     line-height: 1;
-    color: #7cc4fa;
+    color: var(--accent);
   }
   .sol-dock-stat dd span {
     font-size: 12px;
     font-weight: 600;
-    color: rgba(235, 243, 252, 0.9);
+    color: #3f5062;
   }
   .sol-dock-pillars {
     display: flex;
@@ -781,90 +801,17 @@ const architecturePillars = [
     align-items: center;
     padding: 4px 12px;
     border-radius: 999px;
-    background: rgba(4, 113, 188, 0.24);
-    border: 1px solid rgba(124, 196, 250, 0.35);
-    color: #e6f3ff;
+    background: rgba(4, 113, 188, 0.08);
+    border: 1px solid rgba(4, 113, 188, 0.18);
+    color: var(--accent-dark);
     font-size: 12.5px;
     font-weight: 600;
     white-space: nowrap;
     transition: background-color 0.2s, border-color 0.2s;
   }
   .sol-pillar-pill:hover {
-    background: rgba(4, 113, 188, 0.48);
-    border-color: rgba(124, 196, 250, 0.72);
-  }
-  .sol-dock-controls {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 24px;
-  }
-  .sol-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    flex: 1;
-    max-width: 720px;
-  }
-  .sol-tab {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 4px 0 6px;
-    border: 0;
-    background: transparent;
-    color: rgba(214, 228, 244, 0.72);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    text-align: left;
-    transition: color 0.2s;
-  }
-  .sol-tab:hover,
-  .sol-tab.is-active {
-    color: #ffffff;
-  }
-  .sol-tab-name {
-    white-space: nowrap;
-  }
-  .sol-tab-bar {
-    position: relative;
-    width: 100%;
-    height: 2px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.2);
-    overflow: hidden;
-  }
-  .sol-tab.is-active .sol-tab-bar::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: #5cb6ff;
-  }
-  .sol-arrows {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-  .sol-arrow {
-    width: 34px;
-    height: 34px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background-color 0.2s, border-color 0.2s;
-  }
-  .sol-arrow:hover {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(4, 113, 188, 0.15);
+    border-color: rgba(4, 113, 188, 0.36);
   }
 
   /* 2. 中部双栏场景导览区（浅灰全宽通栏 · 窄导航 + 宽大舒展案例卡） */
@@ -1110,8 +1057,13 @@ const architecturePillars = [
       padding-top: 52px;
       padding-bottom: 32px;
     }
-    .sol-hero-dock {
+    .sol-hero-bottom {
       position: relative;
+    }
+    .sol-tabs-wrap {
+      padding-top: 12px;
+      padding-bottom: 10px;
+      background: rgba(246, 250, 254, 0.92);
     }
     .sol-dock-overview {
       flex-direction: column;

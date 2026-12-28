@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ProductCard from '../../../components/ProductCard.astro';
 import HomeInquiry from '../../../components/HomeInquiry.astro';
 import {
   articles,
@@ -10,14 +9,20 @@ import {
   brand,
   companyDetailPath,
   productFirms,
+  productImage,
+  productPath,
   products,
   type Product,
 } from '../../../data/site';
 import ArrowLeft from 'lucide-astro/ArrowLeft';
+import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Building2 from 'lucide-astro/Building2';
+import Check from 'lucide-astro/Check';
 import ChevronRight from 'lucide-astro/ChevronRight';
 import Clock from 'lucide-astro/Clock';
 import Info from 'lucide-astro/Info';
+import ListTree from 'lucide-astro/ListTree';
 
 export function getStaticPaths() {
   return articles.map((article) => {
@@ -27,7 +32,11 @@ export function getStaticPaths() {
     }
     return {
       params: { id: company.id, slug: article.slug },
-      props: { article, companyName: company.name, companyPath: companyDetailPath(company) },
+      props: {
+        article,
+        companyName: company.name,
+        companyPath: companyDetailPath(company),
+      },
     };
   });
 }
@@ -43,8 +52,20 @@ const relatedProducts = article.relatedProductIds
   .map((id) => products.find((p) => p.id === id))
   .filter((p): p is Product => Boolean(p));
 
+const isCutaway = article.cover.includes('modular-cutaway');
 const contactItem = `${companyName}水箱选型咨询：${article.title}`;
 const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=${encodeURIComponent(contactItem)}`;
+
+function splitBullet(text: string): { title: string; body: string } {
+  const idx = text.indexOf('：');
+  if (idx > 0 && idx < text.length - 1) {
+    return {
+      title: text.slice(0, idx).trim(),
+      body: text.slice(idx + 1).trim(),
+    };
+  }
+  return { title: '', body: text };
+}
 ---
 
 <BaseLayout
@@ -53,122 +74,213 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
   description={article.summary}
 >
   <section class="article-hero">
-    <div class="wrap narrow">
-      <nav class="crumbs" aria-label="面包屑">
-        <a href="/">首页</a>
-        <ChevronRight size={14} aria-hidden="true" />
-        <a href="/about/">关于我们</a>
-        <ChevronRight size={14} aria-hidden="true" />
-        <a href={companyPath}>{companyName}</a>
-        <ChevronRight size={14} aria-hidden="true" />
-        <span aria-current="page">技术专栏</span>
-      </nav>
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <nav class="crumbs" aria-label="面包屑">
+            <a href="/">首页</a>
+            <ChevronRight size={14} aria-hidden="true" />
+            <a href="/about/">关于我们</a>
+            <ChevronRight size={14} aria-hidden="true" />
+            <a href={companyPath}>{companyName}</a>
+            <ChevronRight size={14} aria-hidden="true" />
+            <span aria-current="page">技术专栏</span>
+          </nav>
 
-      <div class="article-meta">
-        <span class="cat-pill">{article.category}</span>
-        <span class="meta-item">发布口径：{article.publishedAt}</span>
-        <span class="meta-item">
-          <Clock size={14} aria-hidden="true" />
-          阅读时长：{article.readingTime}
-        </span>
+          <div class="article-badges">
+            <span class="cat-pill">{article.category}</span>
+            <span class="firm-pill">
+              <Building2 size={13} aria-hidden="true" />
+              {companyName}
+            </span>
+          </div>
+
+          <h1>{article.title}</h1>
+          <p class="article-lead">{article.summary}</p>
+
+          <div class="article-meta-bar">
+            <span class="meta-item">发布口径：{article.publishedAt}</span>
+            <span class="meta-divider" aria-hidden="true"></span>
+            <span class="meta-item">
+              <Clock size={14} aria-hidden="true" />
+              阅读时长：{article.readingTime}
+            </span>
+          </div>
+
+          <div class="hero-actions">
+            <a
+              class="btn"
+              href={contactHref}
+              data-open-contact
+              data-topic="产品选型"
+              data-item={contactItem}
+            >
+              预约水箱选型
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+            <a class="btn outline" href={`${companyPath}#articles`}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              返回{companyName}
+            </a>
+          </div>
+        </div>
+
+        <figure class:list={['hero-cover', { 'is-contain': isCutaway }]}>
+          <img
+            src={article.cover}
+            alt={article.title}
+            width="1200"
+            height="800"
+          />
+        </figure>
       </div>
-
-      <h1>{article.title}</h1>
-      <p class="article-lead">{article.summary}</p>
     </div>
   </section>
 
-  <section class="section article-main">
-    <div class="wrap narrow">
-      <figure class="cover-frame">
-        <img
-          src={article.cover}
-          alt={article.title}
-          width="1200"
-          height="800"
-        />
-      </figure>
+  <section class="section article-workspace">
+    <div class="wrap">
+      <div class="workspace-grid">
+        <div class="article-main-col">
+          {article.sections.map((section, sIdx) => (
+            <article id={`sec-${sIdx}`} class="article-section-card">
+              <header class="section-card-head">
+                <span class="head-bar" aria-hidden="true"></span>
+                <h2>{section.heading}</h2>
+              </header>
 
-      <div class="prose">
-        {article.sections.map((section) => (
-          <section class="prose-section">
-            <h2>{section.heading}</h2>
-            {section.paragraphs.map((para) => (
-              <p>{para}</p>
-            ))}
-            {section.bullets && section.bullets.length > 0 && (
-              <ul>
-                {section.bullets.map((item) => (
-                  <li>{item}</li>
+              <div class="section-paragraphs">
+                {section.paragraphs.map((para) => (
+                  <p>{para}</p>
                 ))}
-              </ul>
-            )}
-          </section>
-        ))}
+              </div>
+
+              {section.bullets && section.bullets.length > 0 && (
+                <ul class="bullet-card-grid">
+                  {section.bullets.map((item) => {
+                    const { title, body } = splitBullet(item);
+                    return (
+                      <li class="bullet-card">
+                        <span class="bullet-badge" aria-hidden="true">
+                          <Check size={14} />
+                        </span>
+                        <div class="bullet-copy">
+                          {title && <strong>{title}</strong>}
+                          <span>{body}</span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </article>
+          ))}
+        </div>
+
+        <aside class="article-aside" aria-label="文章辅助导览与推荐">
+          <div class="aside-card toc-card">
+            <div class="aside-card-title">
+              <ListTree size={16} aria-hidden="true" />
+              <span>本文目录</span>
+            </div>
+            <nav class="toc-list" aria-label="文章章节目录">
+              {article.sections.map((section, sIdx) => (
+                <a href={`#sec-${sIdx}`} class="toc-link">
+                  <span>{section.heading}</span>
+                  <ChevronRight size={14} aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          {relatedProducts.length > 0 && (
+            <div class="aside-card related-card">
+              <div class="aside-card-title">
+                <span>关联设备推荐</span>
+              </div>
+              <div class="related-mini-list">
+                {relatedProducts.map((p) => (
+                  <a class="related-mini-item" href={productPath(p.id)}>
+                    <div class="mini-thumb">
+                      <img
+                        src={productImage(p)}
+                        alt={p.name}
+                        width="160"
+                        height="160"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="mini-info">
+                      <strong>{p.name}</strong>
+                      <span>{p.model}</span>
+                    </div>
+                    <ArrowRight size={15} class="mini-arrow" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div class="aside-card support-card">
+            <strong>工程选型支持</strong>
+            <p>
+              结合项目容积、安装环境与保温需求，获取{companyName}针对性选型建议与参数对接。
+            </p>
+            <div class="support-actions">
+              <a
+                class="btn"
+                href={contactHref}
+                data-open-contact
+                data-topic="产品选型"
+                data-item={contactItem}
+              >
+                发起选型咨询
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+              <a class="support-back-link" href={`${companyPath}#articles`}>
+                返回{companyName}主页
+                <ArrowRight size={14} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </aside>
       </div>
 
-      <aside class="notice-card" role="note">
+      <aside class="notice-strip" role="note">
         <Info size={18} aria-hidden="true" />
-        <div>
-          <strong>说明提示</strong>
+        <div class="notice-copy">
+          <strong>技术参考声明</strong>
           <p>{article.notice}</p>
         </div>
       </aside>
-
-      <div class="article-actions">
-        <a class="btn outline" href={`${companyPath}#articles`}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          返回{companyName}
-        </a>
-        <a
-          class="btn"
-          href={contactHref}
-          data-open-contact
-          data-topic="产品选型"
-          data-item={contactItem}
-        >
-          预约水箱选型 <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      </div>
     </div>
   </section>
-
-  {relatedProducts.length > 0 && (
-    <section class="soft section">
-      <div class="wrap">
-        <div class="related-head">
-          <h2>关联水箱产品推荐</h2>
-          <p>结合本文技术要点，快速了解{companyName}对应储水与缓冲容器产品。</p>
-        </div>
-        <div class="product-grid">
-          {relatedProducts.map((product) => (
-            <ProductCard product={product} />
-          ))}
-        </div>
-      </div>
-    </section>
-  )}
 
   <HomeInquiry />
 </BaseLayout>
 
 <style>
-  .narrow {
-    max-width: 900px;
-  }
   .article-hero {
-    background: linear-gradient(135deg, #f3f8fc 0%, #eaf3fa 100%);
+    background: linear-gradient(155deg, #f3f9ff 0%, #fafdff 55%, #ffffff 100%);
     border-bottom: 1px solid var(--line);
-    padding: clamp(28px, 3vw, 44px) 0 clamp(30px, 3.4vw, 48px);
+    padding: clamp(32px, 3.6vw, 52px) 0;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: center;
+  }
+  .hero-copy {
+    min-width: 0;
   }
   .crumbs {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--gray);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
   .crumbs a:hover {
     color: var(--accent);
@@ -177,11 +289,11 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
     color: var(--ink);
     font-weight: 500;
   }
-  .article-meta {
+  .article-badges {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 18px;
+    gap: 10px;
     margin-bottom: 14px;
   }
   .cat-pill {
@@ -195,138 +307,400 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
     background: var(--accent-tint);
     border: 1px solid var(--accent-border);
   }
-  .meta-item {
+  .firm-pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 13.5px;
-    color: var(--gray);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+    background: #ffffff;
+    border: 1px solid var(--line);
+  }
+  .firm-pill :global(svg) {
+    color: var(--accent);
   }
   .article-hero h1 {
-    font-size: clamp(28px, 3vw, 42px);
+    font-size: clamp(28px, 2.8vw, 40px);
     line-height: 1.24;
+    letter-spacing: -0.02em;
     color: var(--ink);
   }
   .article-lead {
     margin-top: 14px;
-    font-size: clamp(15px, 1.15vw, 17px);
+    font-size: clamp(15px, 1.1vw, 16.5px);
     line-height: 1.8;
     color: #3f4a57;
+    max-width: 40em;
   }
-  .article-main {
-    padding-top: clamp(32px, 3.5vw, 52px);
-  }
-  .cover-frame {
-    margin: 0 0 clamp(28px, 3vw, 42px);
-    border-radius: 14px;
-    overflow: hidden;
+  .article-meta-bar {
+    margin-top: 18px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.85);
     border: 1px solid var(--line);
-    background: var(--soft);
   }
-  .cover-frame img {
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    color: var(--gray);
+  }
+  .meta-divider {
+    width: 1px;
+    height: 13px;
+    background: var(--line);
+  }
+  .hero-actions {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hero-cover {
+    margin: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--accent-border);
+    background: #ffffff;
+    box-shadow: 0 18px 42px rgba(4, 113, 188, 0.1);
+    aspect-ratio: 3 / 2;
+  }
+  .hero-cover img {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 3 / 2;
+    height: 100%;
     object-fit: cover;
   }
-  .prose {
+  .hero-cover.is-contain {
+    background: #f8fbff;
+    padding: 12px;
+  }
+  .hero-cover.is-contain img {
+    object-fit: contain;
+  }
+
+  /* 主体宽屏双栏工作区 */
+  .article-workspace {
+    background: #f6f9fd;
+    padding: clamp(36px, 4vw, 60px) 0 clamp(44px, 4.6vw, 72px);
+  }
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(290px, 24vw, 350px);
+    gap: clamp(28px, 3vw, 44px);
+    align-items: start;
+  }
+
+  /* 左侧主内容卡片 */
+  .article-main-col {
     display: flex;
     flex-direction: column;
-    gap: clamp(24px, 2.8vw, 36px);
+    gap: clamp(20px, 2.2vw, 28px);
+    min-width: 0;
   }
-  .prose-section h2 {
-    font-size: clamp(20px, 1.8vw, 25px);
+  .article-section-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(24px, 2.6vw, 34px);
+    box-shadow: 0 6px 24px rgba(17, 35, 54, 0.04);
+    scroll-margin-top: calc(var(--header-height) + 24px);
+  }
+  .section-card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .head-bar {
+    width: 4px;
+    height: 22px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--accent) 0%, #3fa9f5 100%);
+    flex-shrink: 0;
+  }
+  .section-card-head h2 {
+    font-size: clamp(20px, 1.6vw, 24px);
     line-height: 1.35;
     color: var(--ink);
-    margin-bottom: 12px;
   }
-  .prose-section p {
+  .section-paragraphs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .section-paragraphs p {
     font-size: 15.5px;
-    line-height: 1.9;
+    line-height: 1.88;
     color: #2f3944;
-    margin-bottom: 12px;
+    max-width: 58em;
   }
-  .prose-section p:last-child {
-    margin-bottom: 0;
-  }
-  .prose-section ul {
-    margin: 0;
-    padding-left: 20px;
+
+  /* 2 列视觉要点卡片网格 */
+  .bullet-card-grid {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 0;
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .bullet-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 13px;
+    background: #f4f8fd;
+    border: 1px solid #e1ecf8;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  }
+  .bullet-card:hover {
+    background: #ffffff;
+    border-color: var(--accent-border);
+    box-shadow: 0 8px 20px rgba(4, 113, 188, 0.08);
+  }
+  .bullet-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .bullet-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .bullet-copy strong {
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .bullet-copy span {
+    font-size: 14px;
+    line-height: 1.72;
+    color: #3f4a57;
+  }
+
+  /* 右侧粘性辅助栏 */
+  .article-aside {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .aside-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(17, 35, 54, 0.04);
+  }
+  .aside-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .aside-card-title :global(svg) {
+    color: var(--accent);
+  }
+  .toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .toc-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #3f4a57;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .toc-link:hover {
+    background: var(--accent-tint);
+    color: var(--accent-dark);
+  }
+  .toc-link :global(svg) {
+    flex-shrink: 0;
+    opacity: 0.55;
+  }
+
+  .related-mini-list {
+    display: flex;
+    flex-direction: column;
     gap: 10px;
   }
-  .prose-section li {
-    font-size: 15px;
-    line-height: 1.8;
-    color: #2f3944;
-  }
-  .notice-card {
-    margin-top: clamp(28px, 3vw, 40px);
-    padding: 18px 20px;
+  .related-mini-item {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
     border-radius: 12px;
-    background: var(--soft);
+    background: #f8fbff;
+    border: 1px solid var(--line);
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  }
+  .related-mini-item:hover {
+    background: #ffffff;
+    border-color: var(--accent-border);
+    box-shadow: 0 6px 14px rgba(4, 113, 188, 0.08);
+  }
+  .mini-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--line);
+  }
+  .mini-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .mini-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .mini-info strong {
+    font-size: 13.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mini-info span {
+    font-size: 12px;
+    color: var(--gray);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .related-mini-item :global(.mini-arrow) {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .support-card {
+    background: linear-gradient(155deg, #eef6ff 0%, #f8fbff 100%);
+    border-color: var(--accent-border);
+  }
+  .support-card > strong {
+    display: block;
+    font-size: 15.5px;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .support-card > p {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #3f4a57;
+  }
+  .support-actions {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .support-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .support-back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    padding: 4px 0;
+  }
+  .support-back-link:hover {
+    color: var(--accent);
+  }
+
+  /* 底部技术参考声明条 */
+  .notice-strip {
+    margin-top: clamp(28px, 3vw, 40px);
+    padding: 18px 22px;
+    border-radius: 14px;
+    background: #edf4fc;
     border: 1px solid var(--accent-border);
     display: flex;
     align-items: flex-start;
     gap: 12px;
   }
-  .notice-card :global(svg) {
+  .notice-strip :global(svg) {
     color: var(--accent);
     flex-shrink: 0;
     margin-top: 2px;
   }
-  .notice-card strong {
+  .notice-copy strong {
     display: block;
     font-size: 14px;
     color: var(--accent-dark);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
-  .notice-card p {
+  .notice-copy p {
     font-size: 13.5px;
     line-height: 1.7;
     color: #3f4a57;
   }
-  .article-actions {
-    margin-top: 28px;
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .related-head {
-    margin-bottom: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .related-head h2 {
-    font-size: clamp(22px, 2vw, 30px);
-    color: var(--ink);
-  }
-  .related-head p {
-    font-size: 14.5px;
-    color: var(--gray);
-  }
-  .product-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--gap);
-  }
-  @media (max-width: 1080px) {
-    .product-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 640px) {
-    .product-grid {
+
+  @media (max-width: 1024px) {
+    .hero-grid {
       grid-template-columns: 1fr;
     }
-    .article-actions .btn {
+    .workspace-grid {
+      grid-template-columns: 1fr;
+    }
+    .article-aside {
+      position: static;
+    }
+  }
+  @media (max-width: 680px) {
+    .bullet-card-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-actions .btn {
       width: 100%;
+      justify-content: center;
     }
   }
 </style>
