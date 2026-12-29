@@ -25,7 +25,7 @@ import PackageCheck from 'lucide-astro/PackageCheck';
 
 const heroMetrics = [
   { icon: Clock, title: '快速响应', sub: '专人对接选型报价' },
-  { icon: ShieldCheck, title: '原厂直保', sub: '一机一码全周期兜底' },
+  { icon: ShieldCheck, title: '原厂直保', sub: '一机一码全周期追溯' },
   { icon: MapPin, title: '同城履约', sub: '认证师傅就近上门' },
   { icon: PackageCheck, title: '备件直调', sub: '核心配件源头保障' },
 ] as const;
@@ -64,16 +64,16 @@ const serviceArticles = articles.map((a) => ({
           <span class="service-status-dot" aria-hidden="true"></span>
           全周期工程服务保障
         </span>
-        <h1>服务支持：从方案选型到终身护航</h1>
+        <h1>服务支持：从方案选型到全周期运维</h1>
         <p class="service-hero-lead">
           围绕工商业与户用热泵全生命周期，提供售前技术选型、系统配套协同、原厂直保与同城售后履约的一站式对接支持。
         </p>
         <div class="service-hero-actions">
           <a
             class="btn service-btn-primary"
-            href="/contact/?topic=技术选型"
+            href="/contact/?topic=产品选型"
             data-open-contact
-            data-topic="技术选型"
+            data-topic="产品选型"
           >
             预约选型与勘测
             <ArrowRight size={17} aria-hidden="true" />

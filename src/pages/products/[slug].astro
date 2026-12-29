@@ -116,7 +116,6 @@ const firmsPayload = JSON.stringify(
               alt={initialSlide.caption}
               fetchpriority="high"
             />
-            {p.status === 'sample' && <small>示例产品</small>}
             <figcaption id="product-gallery-caption">{initialSlide.caption}</figcaption>
           </figure>
           <div class="gallery-thumbs" role="group" aria-label="产品多图切换">
@@ -156,7 +155,6 @@ const firmsPayload = JSON.stringify(
             alt={p.name + '示意图'}
             fetchpriority="high"
           />
-          {p.status === 'sample' && <small>示例产品</small>}
         </div>
       )}
       <div class="summary">
@@ -486,7 +484,7 @@ const firmsPayload = JSON.stringify(
           {(p.status === 'sample' || (p.documents && p.documents.length > 0)) && (
             <div class="specs-foot">
               {p.status === 'sample' && (
-                <p class="notice">型号及参数仅供模板展示，不作为选型、报价或供货依据。</p>
+                <p class="notice">以上型号与参数仅供初步选型参考，实际配置与供货请结合现场工况与最新技术资料确认。</p>
               )}
               {p.documents?.map((doc) => (
                 <a class="document link" href={doc.href}>
@@ -602,7 +600,7 @@ const firmsPayload = JSON.stringify(
           {(p.status === 'sample' || (p.documents && p.documents.length > 0)) && (
             <div class="specs-foot">
               {p.status === 'sample' && (
-                <p class="notice">型号及参数仅供模板展示，不作为选型、报价或供货依据。</p>
+                <p class="notice">以上型号与参数仅供初步选型参考，实际配置与供货请结合现场工况与最新技术资料确认。</p>
               )}
               {p.documents?.map((doc) => (
                 <a class="document link" href={doc.href}>
@@ -681,7 +679,7 @@ const firmsPayload = JSON.stringify(
             <div class="specs-foot">
               {p.status === 'sample' && (
                 <p class="notice">
-                  型号及参数仅供模板展示，不作为选型、报价或供货依据。
+                  以上型号与参数仅供初步选型参考，实际配置与供货请结合现场工况与最新技术资料确认。
                 </p>
               )}
               {p.documents?.map((doc) => (

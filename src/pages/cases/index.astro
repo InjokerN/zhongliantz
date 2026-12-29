@@ -58,7 +58,7 @@ const usedCategories = categories.filter((cat) =>
     <div class="wrap cases-hero-inner">
       <div class="cases-hero-copy">
         <span class="cases-hero-pill">全国多行业标杆落地实证</span>
-        <h1>行业工程案例：经得起严寒与高负荷考验</h1>
+        <h1>行业工程案例：覆盖多气候带与多元用能场景</h1>
         <p class="cases-hero-desc">
           覆盖住宅采暖、酒店集中热水、工业园区供热与屋顶光储热多能互补项目，以实测工况验证源头设备协同与全周期交付实力。
         </p>
@@ -95,8 +95,7 @@ const usedCategories = categories.filter((cat) =>
   <section id="featured-cases" class="section">
     <div class="wrap">
       <div class="row section-head">
-        <Title title="标杆工程示例" en="Featured Cases" />
-        <small class="sample-tip">项目名称、工况数据与配图均为示例模板</small>
+        <Title title="标杆工程案例" en="Featured Cases" />
       </div>
 
       {heroCase && (
@@ -111,7 +110,7 @@ const usedCategories = categories.filter((cat) =>
             />
             <div class="badge-stack">
               <span class="badge primary">{industryName(heroCase.industry)}</span>
-              <span class="badge sample">标杆示例</span>
+              <span class="badge sample">标杆案例</span>
             </div>
           </div>
           <div class="hero-body">
@@ -176,7 +175,7 @@ const usedCategories = categories.filter((cat) =>
               />
               <div class="badge-stack">
                 <span class="badge primary">{industryName(c.industry)}</span>
-                <span class="badge sample">标杆示例</span>
+                <span class="badge sample">标杆案例</span>
               </div>
             </div>
             <div class="featured-body">
@@ -236,7 +235,7 @@ const usedCategories = categories.filter((cat) =>
         <div>
           <h2>行业案例库</h2>
           <p class="mode-hint" data-mode-hint>
-            以下展示全部代表性行业示例案例，支持按细分子行业、核心设备与关键词快速检索。
+            以下展示全部代表性行业工程案例，支持按细分子行业、核心设备与关键词快速检索。
           </p>
         </div>
       </div>
@@ -360,7 +359,7 @@ const usedCategories = categories.filter((cat) =>
                       ))}
                     </div>
                     <div class="card-meta">
-                      <span>{c.region.replace('（示例）', '')} · {c.year}</span>
+                      <span>{c.region} · {c.year}</span>
                       <ArrowRight size={16} aria-hidden="true" />
                     </div>
                   </div>

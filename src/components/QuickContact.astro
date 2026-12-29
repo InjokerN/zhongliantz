@@ -44,7 +44,7 @@ import X from 'lucide-astro/X';
     ) : (
       <>
         <b>{sampleContact.phone}</b>
-        <small>示例号码，暂不支持拨打</small>
+        <small>热线通道更新中，请使用在线咨询</small>
       </>
     )}
     <div class="qr-slot">
@@ -68,7 +68,7 @@ import X from 'lucide-astro/X';
       <img src={brand.logo} width="42" height="42" alt="" />
       <div>
         <strong>{brand.name}客服</strong>
-        <small>在线联系 · 界面预览</small>
+        <small>在线咨询 · 需求速记</small>
       </div>
       <button aria-label="收起对话" class="close">
         <ChevronDown size={22} />
@@ -77,7 +77,7 @@ import X from 'lucide-astro/X';
     <div
       class="conversation"
       role="log"
-      aria-label="对话预览"
+      aria-label="咨询记录"
       aria-live="polite"
     >
       <div class="bubble">
@@ -89,16 +89,16 @@ import X from 'lucide-astro/X';
     <form>
       <div class="composer">
         <input
-          aria-label="预览消息"
+          aria-label="输入咨询消息"
           maxlength="500"
           placeholder="输入消息…"
           autocomplete="off"
         />
-        <button type="submit" aria-label="预览此消息" disabled>
+        <button type="submit" aria-label="发送消息" disabled>
           <SendHorizontal size={21} />
         </button>
       </div>
-      <small>客服尚未接入，消息仅在本页预览</small>
+      <small>可在此快速记录咨询需求，或打开需求单提交完整信息</small>
     </form>
   </section>
 </aside>

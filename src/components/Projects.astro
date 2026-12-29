@@ -16,7 +16,6 @@ const featured = projects.slice(0, 3);
       link="/cases/"
       label="查看全部案例"
     />
-    <small>项目名称、图片与配置均为示例</small>
   </div>
   <div class="gallery" data-enter>
     {featured.map((p, i) => (
@@ -65,7 +64,7 @@ const featured = projects.slice(0, 3);
         loading="lazy"
       />
       <div class="detail">
-        <div class="eyebrow">工程案例示例</div>
+        <div class="eyebrow">工程案例</div>
         <h3 id={'project-' + i}>{p.name}</h3>
         <p>{p.detail}</p>
         <h4>设备配置</h4>

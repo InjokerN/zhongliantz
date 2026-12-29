@@ -78,10 +78,13 @@ const rewriteHtml = (content) => {
   if (siteOrigin) {
     const escapedOrigin = siteOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const originRe = new RegExp(
-      `content=("|')${escapedOrigin}(?!${escapedBase}(?:/|$))(/[^"']*)\\1`,
+      `\\b(content|href)=("|')${escapedOrigin}(?!${escapedBase}(?:/|$))(/[^"']*)\\2`,
       'g',
     );
-    next = next.replace(originRe, (_, quote, p) => `content=${quote}${siteOrigin}${base}${p}${quote}`);
+    next = next.replace(
+      originRe,
+      (_, attr, quote, p) => `${attr}=${quote}${siteOrigin}${base}${p}${quote}`,
+    );
   }
   return next;
 };

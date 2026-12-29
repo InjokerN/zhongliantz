@@ -8,11 +8,12 @@ import ContactModal from '../components/ContactModal.astro';
 import ScrollIndicator from '../components/ScrollIndicator.astro';
 
 interface Props {
-  page: Page;
+  page?: Page;
   title?: string;
   description?: string;
   shareImage?: string;
   showInquiry?: boolean;
+  noindex?: boolean;
 }
 
 const {
@@ -21,14 +22,31 @@ const {
   description,
   shareImage = '/cover-1440.webp',
   showInquiry = false,
+  noindex = false,
 } = Astro.props;
-const info = pages[page];
+const info = page ? pages[page] : undefined;
 const pageTitle =
   title ??
   (page === 'home'
     ? brand.name + '｜' + brand.endorsement
-    : info.name + ' | ' + brand.name);
-const pageDesc = description ?? info.desc;
+    : info
+      ? info.name + ' | ' + brand.name
+      : brand.name);
+const pageDesc = description ?? info?.desc ?? '';
+const siteBasePath = Astro.site ? Astro.site.pathname.replace(/\/+$/, '') : '';
+const resolveSiteUrl = (value: string) => {
+  if (!Astro.site) return undefined;
+  if (/^https?:\/\//i.test(value)) return value;
+  const clean = value.startsWith('/') ? value : '/' + value;
+  const fullPath =
+    siteBasePath &&
+    (clean === siteBasePath || clean.startsWith(siteBasePath + '/'))
+      ? clean
+      : siteBasePath + clean;
+  return Astro.site.origin + fullPath;
+};
+const ogImageUrl = resolveSiteUrl(shareImage);
+const canonicalUrl = resolveSiteUrl(Astro.url.pathname);
 ---
 
 <!doctype html>
@@ -40,19 +58,9 @@ const pageDesc = description ?? info.desc;
     <meta name="description" content={pageDesc} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />
-    {!Astro.site && <meta name="robots" content="noindex" />}
-    {Astro.site && (
-      <meta
-        property="og:image"
-        content={new URL(shareImage, Astro.site).href}
-      />
-    )}
-    {Astro.site && (
-      <link
-        rel="canonical"
-        href={new URL(Astro.url.pathname, Astro.site).href}
-      />
-    )}
+    {noindex && <meta name="robots" content="noindex" />}
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/png" href={brand.favicon} />
   </head>
   <body id="top">

@@ -153,9 +153,9 @@ export const miniProgramAssets = {
     {
       id: 'mall',
       label: '双源商城',
-      badge: '自产 + 同行囤货',
-      title: '自有 5 企与同行优品直供',
-      caption: '涵盖梅森尼尔、壹筒江湖、壹泵水泵及优选同行现货。',
+      badge: '自产 + 行业严选现货',
+      title: '自有 5 企与行业优品直供',
+      caption: '涵盖梅森尼尔、众联智水、壹筒江湖、壹泵江湖、众联智电及行业严选现货。',
       src: '/platform/screen-mall.webp',
       width: 414,
       height: 780,
@@ -187,22 +187,22 @@ export const platformOverview = {
   eyebrow: '众联投资集团旗舰生态 · 微信小程序已上线',
   titleLead: '热泵侠',
   titleMain: '能源与水系统一站式产业平台',
-  lead: '依托集团五大实业制造底座，以「热泵侠」微信小程序为中枢，一站贯通自产直供、同行囤货、以旧换新、官方保修、同城师傅接单及合伙人与兼职入驻。',
+  lead: '依托集团五大实业制造底座，以「热泵侠」微信小程序为中枢，一站贯通自产直供、行业严选现货集采、以旧换新、官方保修、同城师傅接单及合伙人与兼职入驻。',
   highlights: [
-    { label: '货盘格局', value: '自产 + 同行囤货', href: '#supply' },
+    { label: '货盘格局', value: '自产 + 行业严选现货', href: '#supply' },
     { label: '服务保障', value: '以旧换新 · 官方保修', href: '#trust' },
-    { label: '本地履约', value: '货拉拉式师傅接单', href: '#dispatch' },
+    { label: '本地履约', value: '同城即时派单抢单', href: '#dispatch' },
     { label: '共赢入驻', value: '合伙人 · 兼职 · 师傅', href: '#role-partner' },
   ] satisfies HeroPillar[],
 };
 
 export const peerSourcing = {
-  kicker: '同行优品囤货仓',
-  badge: '严选囤货 · 现货售卖',
-  title: '同行优秀产品集中囤货售卖',
+  kicker: '行业优品中心仓',
+  badge: '严选集采 · 现货直供',
+  title: '行业优选品牌集中备货直供',
   image: '/platform/supply-warehouse.webp',
   intro:
-    '严选暖通与水系统口碑品牌及高频工程辅材，由热泵侠集中集采囤货、现货直发，整套项目一次配齐。',
+    '严选暖通与水系统口碑品牌及高频工程辅材，由热泵侠中心仓集中备货、现货直发，整套项目一次配齐。',
   pillars: [
     {
       title: '口碑品牌主机互补',
@@ -210,19 +210,19 @@ export const peerSourcing = {
     },
     {
       title: '工程辅材集中备货',
-      detail: '末端换热、阀件保温与水处理配件提前囤货，省去多头采购。',
+      detail: '末端换热、阀件保温与水处理配件中心仓集中备货，省去多头采购。',
     },
     {
       title: '现货直发售后协同',
       detail: '统一质检入仓，并直连本地认证师傅网络完成安装与维保。',
     },
   ] satisfies PeerStockPillar[],
-  chips: ['口碑品牌严选', '平台集中囤货', '售后全国协同'],
+  chips: ['口碑品牌严选', '平台统一备货', '售后全国协同'],
   ctaLabel: '扫码逛双源商城',
   qrTitle: '微信扫码逛「热泵侠」双源商城',
   secondaryLabel: '同行供货 / 入仓合作',
   ctaTopic: '渠道合作',
-  ctaItem: '热泵侠同行优品囤货入仓合作',
+  ctaItem: '热泵侠行业优品中心仓入仓合作',
 };
 
 export const tradeInData = {
@@ -246,7 +246,7 @@ export const tradeInData = {
 
 export const warrantyData = {
   badge: '官方全周期保障',
-  title: '官方保修：一机一码，源头原厂全程兜底',
+  title: '官方保修：一机一码，源头原厂规范联保',
   lead: '把原厂制造实力与同城师傅响应网络拧成一股绳，每台设备皆有透明售后闭环。',
   image: '/platform/warranty-visual.webp',
   imageAlt: '热泵侠官方保修与一机一码溯源服务实景',
@@ -256,21 +256,21 @@ export const warrantyData = {
     { title: '一机一码电子保修', desc: '订单与完工记录自动归档。' },
     { title: '小程序一键报修', desc: '直连对应型号与装机档案。' },
     { title: '同城师傅就近上门', desc: '本地认证网络快速响应。' },
-    { title: '原厂囤货仓备件', desc: '核心配件直调维修高效。' },
+    { title: '中心仓常备配件', desc: '核心配件直调维修高效。' },
   ] satisfies WarrantyGuarantee[],
   note: '具体质保范围与联保条款以小程序订单及随附保修凭证为准。',
   qrTitle: '微信扫码体验「安装报修」服务',
 };
 
 export const dispatchNetwork = {
-  eyebrow: 'WIN-WIN ECOSYSTEM 03 / 03 · 热泵界「货拉拉」',
+  eyebrow: 'WIN-WIN ECOSYSTEM 03 / 03 · 同城即时服务网',
   badge: '同城即时调度',
   title: '师傅入驻与接单：让本地好手艺，随时有单可接',
-  lead: '小程序内置暖通水电「本地即时接单大厅」，像货拉拉一样按区域与技能精准派单，安装、换新与保修工单就近抢单、透明结算。',
+  lead: '小程序内置暖通水电「本地即时接单大厅」，按区域定位与专业技能精准派单，安装、换新与保修工单就近抢单、透明结算。',
   image: '/platform/dispatch-network.webp',
   features: [
     { title: 'LBS 同城派单抢单', desc: '按区域与工种精准推送，就近接单不空跑。' },
-    { title: '三类高需求真单源', desc: '商城安装、以旧换新拆装、官方保修单不断。' },
+    { title: '三类高需求真单源', desc: '覆盖商城安装、以旧换新拆装与官方保修多类真实工单。' },
     { title: '完工验收透明结算', desc: '标准节点清晰，服务费直入「师傅中心」。' },
     { title: '原厂规范与技术赋能', desc: '开放安装工艺指导与区域技术交流支持。' },
   ] satisfies DispatchFeature[],
@@ -333,8 +333,8 @@ export const partnerProgram: PartnerProgram = {
       desc: '自有五企主力机型与同行口碑爆品同单采购，主机、水泵、水箱与辅材一次配齐。',
     },
     {
-      title: '共享囤货仓轻资产',
-      desc: '依托平台集中备货与现货直发，按项目节奏分批提货，大幅降低自身囤货压资。',
+      title: '共享中心仓轻资产',
+      desc: '依托平台集中备货与现货直发，按项目节奏分批提货，大幅降低自身备货压资。',
     },
     {
       title: '全国售后协同交付',
@@ -360,10 +360,10 @@ export const partnerProgram: PartnerProgram = {
 export const salesProgram: SalesProgram = {
   id: 'role-sales',
   eyebrow: 'WIN-WIN ECOSYSTEM 02 / 03 · 兼职销售入驻',
-  badge: '零成本轻创业',
-  title: '兼职销售入驻：0 囤货 0 垫资，人脉变现轻松增收',
-  headlineBenefit: '0 囤货、0 垫资，分享报备成交即享佣金',
-  lead: '适合暖通从业者、水电工长、社区团长及行业人脉资源方，无需备货与垫资，在小程序转发爆品或报备工程线索即可轻松增收。',
+  badge: '轻资产推广合作',
+  title: '兼职销售入驻：免囤货免垫资，资源变现灵活增收',
+  headlineBenefit: '免囤货、免垫资，分享报备按成交结算佣金',
+  lead: '适合暖通从业者、水电工长、社区团长及行业人脉资源方，无需备货与垫资，在小程序转发爆品或报备工程线索，按成交核销结算推广收益。',
   visualImage: '/platform/sales-center-visual.webp',
   visualAlt: '热泵侠兼职销售中心实景与分佣体系展示',
   audiences: [
@@ -375,19 +375,19 @@ export const salesProgram: SalesProgram = {
   ],
   advantages: [
     {
-      tag: '零门槛起步',
-      title: '0 囤货 0 垫资，一部手机推广全平台',
+      tag: '轻资产起步',
+      title: '免囤货免垫资，一部手机对接全平台',
       desc: '无需租仓进货与资金周转，一键转发爆品海报或以旧换新链接，系统自动锁客归属清晰。',
     },
     {
-      tag: '全流程兜底',
-      title: '选型、物流、安装与官方保修平台全包',
-      desc: '家用采暖与商用工程线索快速提报，平台专员协助选型报价，发货施工与售后全程无忧。',
+      tag: '全流程协同',
+      title: '选型、物流、安装与售后由平台协同承接',
+      desc: '家用采暖与商用工程线索快速提报，平台专员协助选型报价，发货、施工与售后全程协同跟进。',
     },
     {
       tag: '阳光结算',
-      title: '销售中心实时对账，成交核销即可提现',
-      desc: '每笔推广订单进度与预计佣金透明可查，订单签收完工后佣金自动入账，随时发起提现。',
+      title: '销售中心实时对账，成交核销按规结算',
+      desc: '每笔推广订单进度与预计佣金透明可查，订单签收完工后佣金自动入账，按平台规则申请提现。',
     },
   ],
   steps: ['扫码进入「我要赚钱」', '实名开通「销售中心」', '分享报备成交提现'],
@@ -411,7 +411,7 @@ export const channelMatrix: ChannelMatrixItem[] = [
     id: 'miniprogram',
     name: '热泵侠小程序',
     role: '核心交易与同城调度中枢',
-    desc: '承载自产与同行囤货售卖、以旧换新、安装报修、师傅接单及合伙人会员商城。',
+    desc: '承载自产与行业严选现货售卖、以旧换新、安装报修、师傅接单及合伙人会员商城。',
     statusLabel: '已上线',
     status: 'published',
     highlight: true,
@@ -437,7 +437,7 @@ export const channelMatrix: ChannelMatrixItem[] = [
     name: '官方公众号',
     role: '品牌宣发与生态动态阵地',
     desc: '持续输出新品发布、工程案例拆解、换新资讯与安装实操干货。',
-    statusLabel: '筹备中',
-    status: 'planned',
+    statusLabel: '已上线',
+    status: 'published',
   },
 ];

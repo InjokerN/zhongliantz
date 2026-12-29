@@ -80,12 +80,7 @@ const { showInquiry = false } = Astro.props;
         <a href="/contact/?topic=售后服务">售后服务</a>
       </div>
       <div class="reach">
-        <b>
-          联系我们{' '}
-          {(!contact.phone || !contact.email || !contact.address) && (
-            <small>示例资料</small>
-          )}
-        </b>
+        <b>联系我们</b>
         <span>
           <Phone size={16} />
           {contact.phone ? (

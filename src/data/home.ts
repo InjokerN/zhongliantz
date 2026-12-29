@@ -48,7 +48,7 @@ export const heroSlides: HeroSlide[] = [
     titleLine1: '热泵侠产业平台',
     titleLine2Prefix: '买卖换修与',
     titleAccent: '同城师傅接单',
-    descLine1: '自产直供 + 同行优品囤货，集成以旧换新与官方保修，',
+    descLine1: '自产直供 + 行业严选现货，集成以旧换新与官方保修，',
     descLine2: '开放兼职销售、认证师傅抢单与合伙人批采入驻。',
     theme: 'orange',
     wideImage: '/hero-repengxia.webp',
@@ -80,7 +80,7 @@ export const heroSlides: HeroSlide[] = [
 export const stats = [
   [String(companies.length), '家', '企业与平台'],
   [String(categories.length), '类', '产品系列'],
-  [String(products.length), '款', '示例产品'],
+  [String(products.length), '款', '产品机型'],
   [String(scenes.length), '种', '应用场景'],
 ];
 // 模板展示，按模块确认后再换成经过授权的真实内容。

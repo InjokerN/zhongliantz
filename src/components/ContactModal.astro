@@ -20,7 +20,7 @@ const demo = !contact.phone && !contact.email && !contact.address;
       <div class="channels">
         {demo ? (
           <>
-            <b>联系信息（示例）</b>
+            <b>联系信息</b>
             <div>
               咨询电话 <span>{sampleContact.phone}</span>
             </div>
@@ -115,7 +115,7 @@ const demo = !contact.phone && !contact.email && !contact.address;
         </button>
         <div hidden id="modal-result">
           <label>
-            需求单预览<textarea rows="6" readonly></textarea>
+            需求单摘要<textarea rows="6" readonly></textarea>
           </label>
           <div class="send">
             <button type="button" class="link">

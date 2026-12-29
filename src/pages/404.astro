@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArrowRight from 'lucide-astro/ArrowRight';
+
+const quickLinks = [
+  { label: '产业平台', href: '/platform/' },
+  { label: '行业方案', href: '/solutions/' },
+  { label: '行业案例', href: '/cases/' },
+  { label: '服务支持', href: '/service/' },
+  { label: '关于我们', href: '/about/' },
+];
+---
+
+<BaseLayout
+  title="页面未找到 | 众联投资集团"
+  description="您访问的页面不存在或已迁移，可返回众联投资集团首页、浏览产品中心或联系我们。"
+  noindex={true}
+  showInquiry={false}
+>
+  <section class="not-found-section">
+    <div class="wrap">
+      <div class="not-found-card">
+        <div class="error-code" aria-hidden="true">404</div>
+        <h1>抱歉，您访问的页面未找到</h1>
+        <p class="error-desc">
+          该地址可能已变更、移动或输入有误。您可以返回集团首页继续浏览，或通过下方常用入口快速直达目标内容。
+        </p>
+
+        <div class="error-actions">
+          <a class="btn" href="/">
+            返回首页 <ArrowRight size={17} aria-hidden="true" />
+          </a>
+          <a class="btn outline" href="/products/">浏览产品中心</a>
+          <a class="btn outline" href="/contact/">联系我们</a>
+        </div>
+
+        <nav class="quick-links" aria-label="快捷入口">
+          <span class="quick-label">快捷入口</span>
+          <div class="quick-list">
+            {quickLinks.map((item) => (
+              <a class="quick-link" href={item.href}>
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </nav>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found-section {
+    background: var(--soft);
+    padding: clamp(64px, 9vw, 128px) 0;
+    min-height: min(68vh, 720px);
+    display: flex;
+    align-items: center;
+  }
+
+  .not-found-card {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(36px, 6vw, 64px) clamp(24px, 5vw, 56px);
+    text-align: center;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.04);
+  }
+
+  .error-code {
+    display: inline-block;
+    font-size: clamp(64px, 11vw, 108px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+    background: var(--accent-tint);
+    padding: 10px 28px;
+    border-radius: 999px;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    margin: 0 0 14px;
+    font-size: clamp(24px, 3.4vw, 34px);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .error-desc {
+    margin: 0 auto 30px;
+    max-width: 520px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--gray);
+  }
+
+  .error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 34px;
+  }
+
+  .quick-links {
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .quick-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--gray);
+  }
+
+  .quick-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 20px;
+  }
+
+  .quick-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 4px 2px;
+    border-bottom: 1px solid transparent;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .quick-link:hover,
+  .quick-link:focus-visible {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+</style>

@@ -93,7 +93,7 @@ const SeriesIcon = seriesIcons[series.id] ?? Layers;
             </span>
             <div class="firm-badges">
               {firms.map((f) => (
-                <a class="firm-badge" href={'/companies/' + f.id + '/'}>
+                <a class="firm-badge" href={'/about/' + f.id + '/'}>
                   {f.name}
                 </a>
               ))}
@@ -225,8 +225,7 @@ const SeriesIcon = seriesIcons[series.id] ?? Layers;
 
     <div class="catalog-foot">
       <p class="note">
-        {items.some((p) => p.status === 'sample') &&
-          '产品、型号与参数均为示例，选型请以正式资料为准。'}
+        以上产品型号与参数仅供初步选型参考，正式工程配置请结合现场工况与最新技术资料核对。
         {firms.length > 1 &&
           (items.every((p) => p.companyIds?.length)
             ? '本系列涵盖' +

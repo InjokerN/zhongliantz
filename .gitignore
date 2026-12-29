@@ -3,9 +3,14 @@ node_modules/
 dist/
 tmp/
 .env
+.deploy-secret.local
 *.log
 backups/
 .mcp-trash/
 .taste-skill/
 .workbuddy/
 众联投资集团.png
+素材/
+.官网内容完善资料清单.ref/
+官网内容完善资料清单*.xlsx
+*.miora

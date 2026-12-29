@@ -137,7 +137,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
             <strong class="meta-value">
               {company.hideSampleNotice
                 ? `${items.length} 款主力产品`
-                : `${items.length} 款示例产品`}
+                : `${items.length} 款产品`}
             </strong>
           </div>
           <div class="meta-row meta-focus">
@@ -242,7 +242,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
                 <article class="sector-card" data-enter>
                   <div class="sector-top">
                     <span class="cat-en">{cat.en}</span>
-                    <span class="sector-count">{catCount} 款示例</span>
+                    <span class="sector-count">{catCount} 款产品</span>
                   </div>
                   <h3>{cat.name}</h3>
                   <div class="sector-usage">{cat.usage}</div>
@@ -290,7 +290,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
                   <div class="cat-group-title">
                     <h3>{cat.name}</h3>
                     <span class="cat-group-usage">{cat.usage}</span>
-                    <span class="cat-group-count">{catItems.length} 款示例</span>
+                    <span class="cat-group-count">{catItems.length} 款产品</span>
                   </div>
                   <a
                     class="link"
@@ -312,7 +312,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
 
       {!company.hideSampleNotice && (
         <p class="catalog-note">
-          以上产品、型号与参数均为示例展示，正式选型与供货配置请以项目核算及正式资料为准。
+          以上型号与参数仅供初步选型参考，正式工程配置与供货方案请以项目核算及最新技术资料为准。
         </p>
       )}
     </div>
@@ -516,7 +516,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('产品选型')}&item=
               <h3>{item.name}</h3>
               <p>{item.scope}</p>
               <span class="related-cta">
-                查看详情模板 <ArrowRight size={15} aria-hidden="true" />
+                查看详情 <ArrowRight size={15} aria-hidden="true" />
               </span>
             </div>
           </a>

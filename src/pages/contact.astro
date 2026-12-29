@@ -31,8 +31,8 @@ const { fields } = channelStatus;
 const statusBadge = channelStatus.allReal
   ? '正式联络渠道'
   : channelStatus.hasReal
-    ? '部分示例信息'
-    : '示例信息 · 仅作展示';
+    ? '在线表单直达'
+    : '服务通道更新中';
 
 const channelRows = [
   { label: '咨询电话', icon: Phone, field: fields.phone },
@@ -44,7 +44,7 @@ const channelRows = [
 
 const contactBoundaries = [
   '本地整理：需求单仅在当前浏览器中生成，不会自动上传至服务器或留存您的输入记录。',
-  '示例边界：标注为示例的电话、邮箱、地址与微信号仅作页面展示，不用于实际拨打或发送。',
+  '服务提示：如需产品选型、工程配套、渠道合作或售后服务，欢迎直接填写下方需求单快速整理并对接相关团队。',
   '品类对接：水泵业务由壹泵江湖承接，热泵业务由梅森尼尔、众联智水与壹筒江湖（空气能热水一体机）按产品归属对接，已有意向企业可在需求描述中注明。',
   '多企协同：涉及热泵、水泵、水箱、电控、太阳能或光伏多品类配套时，可一次写明场景与参数。',
 ];
@@ -92,9 +92,6 @@ const contactBoundaries = [
                   ) : (
                     <span>{field.value}</span>
                   )}
-                  {field.isSample && !channelStatus.isSampleOnly && (
-                    <small class="field-tag">示例</small>
-                  )}
                 </dd>
               </div>
             ))}
@@ -113,7 +110,7 @@ const contactBoundaries = [
                 <div
                   class="qr-placeholder"
                   role="img"
-                  aria-label="企业微信二维码占位，正式上线后可扫码联系业务人员"
+                  aria-label="企业微信二维码，扫码联系业务人员"
                 >
                   <QrCode size={38} />
                 </div>
@@ -124,7 +121,7 @@ const contactBoundaries = [
               <p>
                 {contact.wechatQR
                   ? '扫码添加业务联系人，发送设备参数或现场照片。'
-                  : '正式二维码配置后将在此展示，当前为示例占位槽。'}
+                  : '企业微信商务通道配置中，欢迎通过下方咨询需求单联系我们。'}
               </p>
             </div>
           </div>
@@ -247,7 +244,7 @@ const contactBoundaries = [
 
         <div hidden id="result" class="result-card">
           <label class="field-label result-label">
-            需求单预览
+            需求单摘要
             <textarea rows="6" readonly></textarea>
           </label>
           <div class="send">

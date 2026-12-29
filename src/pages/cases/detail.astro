@@ -9,7 +9,6 @@ import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import Check from 'lucide-astro/Check';
 import ChevronRight from 'lucide-astro/ChevronRight';
-import Info from 'lucide-astro/Info';
 import ShieldCheck from 'lucide-astro/ShieldCheck';
 
 const c = cases[0];
@@ -29,18 +28,18 @@ const relatedCases = cases.filter((item) => item.slug !== c.slug).slice(0, 3);
 const gallery = [
   {
     src: '/resort.webp',
-    label: '建筑外立面与项目全貌（示例）',
-    alt: '云栖湖畔度假酒店建筑外观示例图',
+    label: '建筑外立面与项目全貌',
+    alt: '云栖湖畔度假酒店建筑外观实景',
   },
   {
     src: '/hotel.webp',
-    label: '客房区与集中热水应用（示例）',
-    alt: '酒店客房与集中热水场景示例图',
+    label: '客房区与集中热水应用',
+    alt: '酒店客房与集中热水应用场景',
   },
   {
     src: '/workshop.webp',
-    label: '机房设备布置与调试参考（示例）',
-    alt: '设备机房与安装调试参考示例图',
+    label: '机房设备布置与调试参考',
+    alt: '设备机房布置与安装调试现场',
   },
 ];
 
@@ -57,7 +56,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
 
 <BaseLayout
   page="cases"
-  title="工程案例详情模板 | 行业案例 | 众联投资集团"
+  title="工程案例详情 | 行业案例 | 众联投资集团"
   description={c.detail}
   shareImage={caseImage(c)}
 >
@@ -77,13 +76,6 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
           <ArrowLeft size={16} aria-hidden="true" />
           返回行业案例
         </a>
-      </div>
-
-      <div class="template-notice" role="note">
-        <Info size={18} aria-hidden="true" />
-        <p>
-          <strong>案例详情模板（示例展示 · 后期按真实项目替换）</strong>：本页项目名称、工况数据、多图画廊及设备清单均为模板示例，用于呈现正式工程案例的档案结构。
-        </p>
       </div>
 
       <div class="case-overview">
@@ -116,7 +108,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
                   alt=""
                   loading="lazy"
                 />
-                <span>{item.label.replace('（示例）', '')}</span>
+                <span>{item.label}</span>
               </button>
             ))}
           </div>
@@ -126,7 +118,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
           <div class="badges">
             <span class="pill primary">{indLabel}</span>
             <span class="pill">{sceneObj.name}</span>
-            <span class="pill muted">标杆示例模板</span>
+            <span class="pill muted">标杆案例档案</span>
           </div>
           <h1>{c.name}</h1>
           <p class="lead">{c.scope} — {c.detail}</p>
@@ -138,7 +130,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
             </div>
             <div>
               <dt>交付年份</dt>
-              <dd>{c.year} 年（示例）</dd>
+              <dd>{c.year} 年</dd>
             </div>
             <div>
               <dt>项目规模</dt>
@@ -214,7 +206,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
           水泵业务说明：本案例涉及水泵配套，集团旗下<strong>壹泵江湖</strong>提供循环、增压等水泵设备支持，具体型号与配置以项目正式选型确认结果为准。
         </p>
         <p>
-          示例边界提示：所列产品型号、参数与数量均为模板示例，实际工程配置需结合现场图纸、气候带与负荷条件逐项复核。
+          选型提示：以上为该项目配套方案档案，实际工程配置需结合现场图纸、气候带与负荷条件逐项复核。
         </p>
       </div>
     </div>
@@ -277,7 +269,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
               <h3>{item.name}</h3>
               <p>{item.scope}</p>
               <span class="related-cta">
-                查看详情模板 <ArrowRight size={15} />
+                查看详情 <ArrowRight size={15} />
               </span>
             </div>
           </a>

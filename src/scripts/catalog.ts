@@ -174,10 +174,7 @@ function render() {
     );
   }
   const count = find('.result-count');
-  count.textContent =
-    '共 ' +
-    matches.length +
-    (count.dataset.demo === 'true' ? ' 款示例' : ' 款');
+  count.textContent = '共 ' + matches.length + ' 款';
   find('.empty').hidden = matches.length > 0;
   renderPages(pages);
 
