@@ -273,39 +273,64 @@ const demo = !contact.phone && !contact.email && !contact.address;
     grid-template-columns: 36% 1fr;
   }
   .aside {
-    background: var(--soft);
-    padding: clamp(24px, 3vw, 40px);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(155deg, #0d2b4e 0%, #0b4a82 62%, #0471bc 100%);
+    color: #ffffff;
+    padding: clamp(24px, 3vw, 38px);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 28px;
   }
+  .aside::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at 18% 12%,
+      rgba(255, 255, 255, 0.16) 0%,
+      transparent 52%
+    );
+    pointer-events: none;
+  }
+  .aside > * {
+    position: relative;
+    z-index: 1;
+  }
   .aside h2 {
     font-size: clamp(24px, 2vw, 32px);
     margin-bottom: 12px;
+    color: #ffffff;
   }
   .aside p {
     font-size: 15px;
     line-height: 1.7;
-    color: var(--gray);
+    color: rgba(255, 255, 255, 0.84);
   }
   .channels {
-    line-height: 2.1;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 14px 16px;
+    line-height: 2;
     overflow-wrap: anywhere;
-    font-size: 14px;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.92);
   }
   .channels b {
     display: block;
-    color: var(--ink);
+    color: #ffffff;
     margin-bottom: 6px;
   }
   .channels a,
   .channels span {
     margin-left: 10px;
-    color: var(--gray);
+    color: rgba(255, 255, 255, 0.96);
   }
   .channels a:hover {
-    color: var(--accent);
+    color: #ffffff;
+    text-decoration: underline;
   }
   .content {
     position: relative;
@@ -387,7 +412,7 @@ const demo = !contact.phone && !contact.email && !contact.address;
       grid-template-columns: 1fr;
     }
     .aside {
-      padding: 24px 24px 0;
+      padding: 22px 24px;
     }
     .channels {
       display: none;

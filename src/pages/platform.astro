@@ -46,24 +46,26 @@ const heroPillarIcons = [ShoppingBag, ShieldCheck, Wrench, Users];
 const warrantyIcons = [ShieldCheck, Smartphone, MapPin, Wrench];
 
 const initialScreen = miniProgramAssets.screens[0];
+
+const shortNavLabels: Record<string, string> = {
+  supply: '货盘',
+  trust: '换新',
+  warranty: '保修',
+  'role-partner': '合伙',
+  'role-sales': '销售',
+  dispatch: '师傅',
+  miniprogram: '扫码',
+};
+const platformNavItems = platformSideNav
+  .filter((item) => item.id !== 'hero')
+  .map((item) => ({
+    ...item,
+    shortLabel: shortNavLabels[item.id] ?? item.label.slice(0, 2),
+  }));
 ---
 
 <BaseLayout page="platform">
   <div class="platform-page">
-    <!-- 宽屏左侧零遮挡悬浮侧边导航栏（替代原冗余导览板块） -->
-    <nav class="platform-side-nav" aria-label="产业平台章节导览">
-      {platformSideNav.map((item, idx) => (
-        <a
-          class:list={['side-nav-item', idx === 0 && 'is-active']}
-          href={item.href}
-          data-side-link={item.id}
-        >
-          <span class="side-dot" aria-hidden="true"></span>
-          <span>{item.label}</span>
-        </a>
-      ))}
-    </nav>
-
     <!-- M1: 浅色高能旗舰 Hero（去重精简 + 真实小程序展台 + 点击二维码居中弹窗） -->
     <section id="hero" class="platform-hero">
       <div class="hero-backdrop" aria-hidden="true">
@@ -221,6 +223,25 @@ const initialScreen = miniProgramAssets.screens[0];
       </div>
     </section>
 
+    <div class="wrap platform-shell">
+      <aside class="platform-rail" aria-label="产业平台章节导览">
+        <div class="rail-label">平台导览</div>
+        <nav class="rail-nav" aria-label="产业平台竖向导航">
+          {platformNavItems.map((item, i) => (
+            <a
+              href={item.href}
+              data-side-link={item.id}
+              aria-current={i === 0 ? 'true' : undefined}
+            >
+              <span class="rail-text">
+                <strong>{item.label}</strong>
+              </span>
+            </a>
+          ))}
+        </nav>
+      </aside>
+
+      <div class="platform-main">
     <!-- M2: 双引擎超级货盘（集团蓝硬制造 × 热泵侠橙同行囤货仓 + 定制仓储插画） -->
     <section id="supply" class="section warm-soft">
       <div class="wrap">
@@ -232,50 +253,6 @@ const initialScreen = miniProgramAssets.screens[0];
         />
 
         <div class="supply-grid">
-          <div class="supply-panel own-panel" data-enter>
-            <div class="panel-head">
-              <div>
-                <span class="panel-kicker is-blue">集团源头直供</span>
-                <h3>自有 5 企 6 大系列制造底座</h3>
-              </div>
-              <span class="rpx-pill is-blue">源头工厂直发</span>
-            </div>
-            <p class="panel-intro">
-              {brand.name}旗下 5 家实业企业直供热泵、水泵、水箱、电控、太阳能与光伏六大系列，主力机型直通小程序商城。
-            </p>
-            <div class="firm-index">
-              {productFirms.map((firm) => {
-                const cats = companyCategories(firm);
-                return (
-                  <a class="firm-row" href={companyDetailPath(firm)}>
-                    <div class="firm-logo-wrap">
-                      <img
-                        src={firm.logo}
-                        alt={firm.name}
-                        loading="lazy"
-                      />
-                    </div>
-                    <div class="firm-body">
-                      <div class="firm-title">
-                        <strong>{firm.name}</strong>
-                      </div>
-                      <div class="firm-cats">
-                        {cats.map((cat) => (
-                          <span class="cat-chip">{cat.role}</span>
-                        ))}
-                      </div>
-                    </div>
-                    <ArrowUpRight
-                      size={17}
-                      class="firm-arrow"
-                      aria-hidden="true"
-                    />
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-
           <div class="supply-panel peer-panel" data-enter>
             <div class="panel-head">
               <div>
@@ -344,6 +321,50 @@ const initialScreen = miniProgramAssets.screens[0];
                 {peerSourcing.secondaryLabel}
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
+            </div>
+          </div>
+
+          <div class="supply-panel own-panel" data-enter>
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker is-blue">集团源头直供</span>
+                <h3>自有 5 企 6 大系列制造底座</h3>
+              </div>
+              <span class="rpx-pill is-blue">源头工厂直发</span>
+            </div>
+            <p class="panel-intro">
+              {brand.name}旗下 5 家实业企业直供热泵、水泵、水箱、电控、太阳能与光伏六大系列，主力机型直通小程序商城。
+            </p>
+            <div class="firm-index">
+              {productFirms.map((firm) => {
+                const cats = companyCategories(firm);
+                return (
+                  <a class="firm-row" href={companyDetailPath(firm)}>
+                    <div class="firm-logo-wrap">
+                      <img
+                        src={firm.logo}
+                        alt={firm.name}
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="firm-body">
+                      <div class="firm-title">
+                        <strong>{firm.name}</strong>
+                      </div>
+                      <div class="firm-cats">
+                        {cats.map((cat) => (
+                          <span class="cat-chip">{cat.role}</span>
+                        ))}
+                      </div>
+                    </div>
+                    <ArrowUpRight
+                      size={17}
+                      class="firm-arrow"
+                      aria-hidden="true"
+                    />
+                  </a>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -1004,6 +1025,25 @@ const initialScreen = miniProgramAssets.screens[0];
         </div>
       </div>
     </section>
+      </div>
+    </div>
+
+    <nav
+      class="mobile-platform-rail"
+      aria-label="移动端平台快捷导航"
+      aria-hidden="true"
+    >
+      {platformNavItems.map((item, i) => (
+        <a
+          href={item.href}
+          data-side-link={item.id}
+          aria-current={i === 0 ? 'true' : undefined}
+          tabindex="-1"
+        >
+          {item.shortLabel}
+        </a>
+      ))}
+    </nav>
 
     <!-- 全站统一底部咨询区 -->
     <HomeInquiry />
@@ -1097,22 +1137,32 @@ const initialScreen = miniProgramAssets.screens[0];
     });
   }
 
-  // 3) 左侧悬浮侧边导航滚动高亮
+  // 3) 侧边导航滚动高亮（桌面 + 移动端同步 aria-current）
   const sideLinks = Array.from(document.querySelectorAll('[data-side-link]'));
+  const mobileRail = document.querySelector('.mobile-platform-rail');
+  const mobileLinks = Array.from(
+    document.querySelectorAll('.mobile-platform-rail a'),
+  );
   if (sideLinks.length && 'IntersectionObserver' in window) {
-    const sectionIds = sideLinks
-      .map((a) => a.getAttribute('data-side-link'))
-      .filter(Boolean);
+    const sectionIds = Array.from(
+      new Set(
+        sideLinks
+          .map((a) => a.getAttribute('data-side-link'))
+          .filter(Boolean),
+      ),
+    );
     const sectionEls = sectionIds
       .map((id) => document.getElementById(id))
       .filter(Boolean);
 
     const setActiveSide = (activeId) => {
       sideLinks.forEach((link) => {
-        link.classList.toggle(
-          'is-active',
-          link.getAttribute('data-side-link') === activeId,
-        );
+        const active = link.getAttribute('data-side-link') === activeId;
+        if (active) {
+          link.setAttribute('aria-current', 'true');
+        } else {
+          link.removeAttribute('aria-current');
+        }
       });
     };
 
@@ -1130,17 +1180,21 @@ const initialScreen = miniProgramAssets.screens[0];
     sectionEls.forEach((el) => navObserver.observe(el));
 
     const heroEl = document.getElementById('hero');
-    const sideNav = document.querySelector('.platform-side-nav');
-    if (heroEl && sideNav) {
+    if (heroEl && mobileRail) {
       const heroObserver = new IntersectionObserver(
         (entries) => {
           const entry = entries[0];
           if (!entry) return;
-          if (entry.isIntersecting && entry.intersectionRatio > 0.25) {
-            sideNav.classList.remove('is-shown');
-          } else {
-            sideNav.classList.add('is-shown');
-          }
+          const visible = !(entry.isIntersecting && entry.intersectionRatio > 0.2);
+          mobileRail.classList.toggle('is-visible', visible);
+          mobileRail.setAttribute('aria-hidden', String(!visible));
+          mobileLinks.forEach((link) => {
+            if (visible) {
+              link.removeAttribute('tabindex');
+            } else {
+              link.setAttribute('tabindex', '-1');
+            }
+          });
         },
         { threshold: [0, 0.2, 0.4] },
       );
@@ -1208,78 +1262,75 @@ const initialScreen = miniProgramAssets.screens[0];
   }
 
   /* =========================================================
-     左侧零遮挡悬浮侧边导航栏（>= 1280px 显示，<= 78px 宽）
+     双栏平台导览壳体（与 solutions.astro 完全一致）
      ========================================================= */
-  .platform-side-nav {
-    display: none;
+  .platform-shell {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: clamp(20px, 2.2vw, 32px);
+    align-items: start;
   }
-  @media (min-width: 1280px) {
-    .platform-side-nav {
-      position: fixed;
-      left: max(8px, calc((100vw - min(86vw, 1480px)) / 2 - 94px));
-      top: 50%;
-      transform: translate(-14px, -50%);
-      z-index: 30;
-      width: 78px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 8px 6px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--rpx-orange-border);
-      box-shadow: 0 10px 26px rgba(17, 35, 54, 0.08);
-      backdrop-filter: blur(8px);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition:
-        opacity 0.24s ease,
-        transform 0.24s ease,
-        visibility 0.24s ease;
-    }
-    .platform-side-nav.is-shown {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translate(0, -50%);
-    }
-    .side-nav-item {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 7px 5px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--gray);
-      white-space: nowrap;
-      line-height: 1.2;
-    }
-    .side-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #cbd5e1;
-      flex-shrink: 0;
-      transition: background-color 0.2s, transform 0.2s;
-    }
-    .side-nav-item:hover {
-      color: var(--rpx-orange-deep);
-      background: var(--rpx-orange-tint);
-    }
-    .side-nav-item:hover .side-dot {
-      background: var(--rpx-orange);
-    }
-    .side-nav-item.is-active {
-      color: var(--rpx-orange-deep);
-      background: var(--rpx-orange-tint);
-      font-weight: 700;
-    }
-    .side-nav-item.is-active .side-dot {
-      background: var(--rpx-orange);
-      transform: scale(1.35);
-    }
+  .platform-rail {
+    position: sticky;
+    top: calc(var(--header-height) + 28px);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 0;
+  }
+  .rail-label {
+    padding: 0 14px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--gray);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 6px;
+  }
+  .rail-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rail-nav a {
+    display: flex;
+    align-items: center;
+    padding: 11px 14px 11px 12px;
+    border-left: 3px solid transparent;
+    color: var(--gray);
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  .rail-nav a:hover {
+    color: var(--accent);
+    background: #f8fbfe;
+  }
+  .rail-nav a[aria-current='true'] {
+    border-left-color: var(--accent-bright);
+    color: var(--accent);
+    background: var(--accent-tint);
+  }
+  .rail-text strong {
+    font-size: 14.5px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .platform-main {
+    min-width: 0;
+  }
+  .platform-main .wrap {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+  .platform-main .section.warm-soft {
+    border-radius: 20px;
+    padding-inline: clamp(18px, 2.4vw, 32px);
+  }
+  .mobile-platform-rail {
+    display: none;
   }
 
   /* =========================================================
@@ -3481,6 +3532,61 @@ const initialScreen = miniProgramAssets.screens[0];
     :global(main) {
       --pad: 56px;
     }
+    .platform-shell {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .platform-rail {
+      display: none;
+    }
+    .mobile-platform-rail {
+      position: fixed;
+      right: 12px;
+      top: 38%;
+      z-index: 10;
+      width: 42px;
+      max-height: calc(100dvh - 38% - 88px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      padding: 4px;
+      gap: 2px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(17, 35, 54, 0.12);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(6px);
+      transition:
+        opacity 0.22s ease,
+        transform 0.22s ease;
+    }
+    .mobile-platform-rail.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+    }
+    .mobile-platform-rail a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray);
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .mobile-platform-rail a[aria-current='true'] {
+      background: var(--accent);
+      color: #ffffff;
+    }
     .hero-pillars {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -3604,8 +3710,10 @@ const initialScreen = miniProgramAssets.screens[0];
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pulse-dot {
+    .pulse-dot,
+    .mobile-platform-rail {
       animation: none;
+      transition: none;
     }
   }
 </style>

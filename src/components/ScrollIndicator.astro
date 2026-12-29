@@ -22,7 +22,7 @@
       const shouldHide = maxScroll <= 0;
       if (bar.hidden !== shouldHide) bar.hidden = shouldHide;
       if (shouldHide) return;
-      trackH = view - 4;
+      trackH = Math.max(32, bar.clientHeight - 4);
       thumbH = Math.max(32, Math.round((view / total) * trackH));
       const top = Math.round((scrollY / maxScroll) * (trackH - thumbH));
       thumb.style.setProperty('--thumb-h', thumbH + 'px');

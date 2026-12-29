@@ -14,8 +14,9 @@ interface Props {
   product: Product;
   catalog?: boolean;
   extra?: boolean;
+  compact?: boolean;
 }
-const { product: p, catalog = false, extra = false } = Astro.props;
+const { product: p, catalog = false, extra = false, compact = false } = Astro.props;
 const firms = productCompanies(p);
 const series = categories.find((c) => c.id === p.type)!;
 const searchText = [
@@ -69,12 +70,12 @@ const description = p.name + '（' + p.model + '）';
       <div class="series">
         <span class="subtype-badge">{p.subtype}</span>
         <span class="model-text">{p.model}</span>
-        {p.variants && p.variants.length > 0 && (
+        {!compact && p.variants && p.variants.length > 0 && (
           <em class="variant-tag">含 {p.variants.length} 款规格</em>
         )}
       </div>
       <h3>{p.name}</h3>
-      <p>{firms.map((f) => f.name).join(' · ')}</p>
+      {!compact && <p>{firms.map((f) => f.name).join(' · ')}</p>}
       <dl>
         {p.specs.slice(0, 2).map(([key, value]) => (
           <div>
@@ -233,18 +234,23 @@ const description = p.name + '（' + p.model + '）';
   }
   dl {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: 10px;
     margin: auto 0 0;
   }
   dt {
     color: var(--gray);
-    font-size: 13px;
+    font-size: 12.5px;
+    line-height: 18px;
   }
   dd {
     margin: 4px 0 0;
-    font-size: 16px;
+    font-size: 14.5px;
     font-weight: 600;
+    line-height: 22px;
+    font-variant-numeric: tabular-nums;
+    font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
     overflow-wrap: anywhere;
   }
   .more,

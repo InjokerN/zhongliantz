@@ -137,14 +137,16 @@ const compatMap = {
         </div>
 
         <div class="sec-footer">
-          <span class="sec-count">共 {c.totalCount} 款{c.name}</span>
           <a
-            class="btn outline sec-bottom-cta"
+            class="series-entry"
             href={c.href}
             data-series-bottom-cta={c.id}
           >
-            进入{c.name}全部产品（共 {c.totalCount} 款）
-            <ArrowRight size={16} aria-hidden="true" />
+            <span class="entry-label">探索全部{c.name}</span>
+            <span class="entry-count">{c.totalCount} 款</span>
+            <span class="entry-arrow" aria-hidden="true">
+              <ArrowRight size={16} />
+            </span>
           </a>
         </div>
       </div>
@@ -307,22 +309,111 @@ const compatMap = {
     gap: var(--gap);
   }
   .sec-footer {
-    margin-top: clamp(24px, 2.6vw, 36px);
-    padding-top: 20px;
-    border-top: 1px solid rgba(20, 42, 72, 0.08);
+    margin-top: clamp(28px, 3vw, 42px);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(16px, 2.2vw, 28px);
   }
-  .sec-count {
-    font-size: 14px;
-    color: var(--gray);
-    font-variant-numeric: tabular-nums;
+  .sec-footer::before,
+  .sec-footer::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    max-width: 280px;
   }
-  .sec-bottom-cta {
+  .sec-footer::before {
+    background: linear-gradient(90deg, transparent, rgba(20, 42, 72, 0.14));
+  }
+  .sec-footer::after {
+    background: linear-gradient(270deg, transparent, rgba(20, 42, 72, 0.14));
+  }
+  .series-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 7px 7px 22px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid rgba(4, 113, 188, 0.22);
+    box-shadow: 0 3px 12px rgba(17, 35, 54, 0.05);
+    color: var(--ink);
     white-space: nowrap;
+    transition:
+      background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .entry-label {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    transition: color 0.24s ease;
+  }
+  .entry-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent-tint);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.24s ease,
+      color 0.24s ease;
+  }
+  .entry-arrow {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition:
+      background-color 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .entry-arrow :global(svg) {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .series-entry:hover,
+  .series-entry:focus-visible {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(4, 113, 188, 0.24);
+  }
+  .series-entry:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .series-entry:hover .entry-label,
+  .series-entry:focus-visible .entry-label {
+    color: #ffffff;
+  }
+  .series-entry:hover .entry-count,
+  .series-entry:focus-visible .entry-count {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+  }
+  .series-entry:hover .entry-arrow,
+  .series-entry:focus-visible .entry-arrow {
+    background: #ffffff;
+    color: var(--accent);
+  }
+  .series-entry:hover .entry-arrow :global(svg),
+  .series-entry:focus-visible .entry-arrow :global(svg) {
+    transform: translateX(2px);
+  }
+  .series-entry:active {
+    transform: translateY(0) scale(0.985);
+    box-shadow: 0 4px 12px rgba(4, 113, 188, 0.2);
   }
   .note-band {
     padding: 24px 0 34px;
@@ -377,13 +468,17 @@ const compatMap = {
     .featured-grid {
       gap: 12px;
     }
-    .sec-footer {
-      justify-content: center;
-      text-align: center;
+    .sec-footer::before,
+    .sec-footer::after {
+      display: none;
     }
-    .sec-bottom-cta {
-      width: 100%;
-      justify-content: center;
+    .series-entry {
+      width: min(100%, 300px);
+      justify-content: space-between;
+      padding: 7px 7px 7px 18px;
+    }
+    .entry-count {
+      margin-left: auto;
     }
     .note {
       text-align: left;

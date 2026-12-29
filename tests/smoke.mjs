@@ -100,6 +100,10 @@ try {
       (await page.locator('footer .brand').textContent()).replace(/\s/g, ''),
       '众联投资集团能源与水系统产业集团',
     );
+    assert.doesNotMatch(
+      (await page.locator('footer').textContent()) || '',
+      /从单品选型到系统配套/,
+    );
     for (const width of [320, 375, 430, 640, 768, 960, 961, 1024, 1280, 1920]) {
       await page.setViewportSize({ width, height: 850 });
       const sw = await page.evaluate(
@@ -782,22 +786,29 @@ try {
     );
     assert.equal(await select('#channels .channel-card').count(), 4);
     const vp = page.viewportSize();
-    if (vp && vp.width >= 1280) {
-      assert.equal(
-        await select('.platform-side-nav').evaluate((el) =>
-          el.classList.contains('is-shown'),
-        ),
-        false,
-      );
+    const panelClasses = await select('#supply .supply-grid .supply-panel').evaluateAll(
+      (els) => els.map((el) => el.className),
+    );
+    assert.equal(panelClasses.length, 2);
+    assert.match(panelClasses[0], /\bpeer-panel\b/);
+    assert.match(panelClasses[1], /\bown-panel\b/);
+    if (vp && vp.width > 960) {
       await select('#supply').scrollIntoViewIfNeeded();
-      await select('.platform-side-nav.is-shown').waitFor();
-      assert.equal(await select('.platform-side-nav').isVisible(), true);
-      const navBox = await select('.platform-side-nav').boundingBox();
-      const wrapBox = await select('#supply .wrap').boundingBox();
-      assert.ok(navBox && wrapBox && navBox.x + navBox.width <= wrapBox.x);
+      assert.equal(await select('.platform-rail').isVisible(), true);
+      const railBox = await select('.platform-rail').boundingBox();
+      const mainBox = await select('.platform-main').boundingBox();
+      assert.ok(railBox && Math.abs(railBox.width - 118) <= 6, `rail width: ${railBox?.width}`);
+      assert.ok(
+        railBox && mainBox && mainBox.x - (railBox.x + railBox.width) >= 18,
+        'platform-rail should sit left of platform-main with >=18px gap',
+      );
       assert.equal(await select('.hero-main .hero-qr-card').count(), 1);
       const bezelBox = await select('.phone-bezel').boundingBox();
       assert.ok(bezelBox && bezelBox.width >= 260);
+    } else {
+      await select('#supply').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(200);
+      assert.equal(await select('.mobile-platform-rail').isVisible(), true);
     }
     await select('.hero-qr-card').click();
     await select('#qr-modal[open]').waitFor();
@@ -1183,9 +1194,20 @@ try {
     await page.goto('/products/commercial-hot-water/');
     assert.equal(await select('.enterprise').count(), 0);
     assert.equal(await select('[data-sku-matrix]').count(), 1);
-    assert.equal(await select('[data-matrix-row]').count(), 8);
+    assert.equal(await select('.matrix-count').count(), 0);
+    assert.equal(await select('[data-view-panel="detail"]').isVisible(), true);
+    assert.equal(await select('[data-view-panel="table"]').isVisible(), false);
+    const detailBtnBox = await select('[data-view-switch="detail"]').boundingBox();
+    const tableBtnBox = await select('[data-view-switch="table"]').boundingBox();
+    assert.ok(detailBtnBox && tableBtnBox && detailBtnBox.x < tableBtnBox.x);
     const hwColsToggle = select('[data-cols-toggle]');
     if ((await hwColsToggle.count()) > 0) {
+      assert.equal(await hwColsToggle.isVisible(), false);
+    }
+    await select('[data-view-switch="table"]').click();
+    assert.equal(await select('[data-matrix-row]').count(), 8);
+    if ((await hwColsToggle.count()) > 0) {
+      assert.equal(await hwColsToggle.isVisible(), true);
       await hwColsToggle.click();
       assert.equal(
         await select('.matrix-table').getAttribute('data-cols-mode'),
@@ -1199,9 +1221,19 @@ try {
       decodeURIComponent((await hwInquiry.getAttribute('href')) || ''),
       /MS-SRD/,
     );
+    const relatedHeights = await select('.related-slide .item').evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect().height),
+    );
+    if (relatedHeights.length > 1) {
+      const minH = Math.min(...relatedHeights);
+      const maxH = Math.max(...relatedHeights);
+      assert.ok(maxH - minH <= 2, `related card height diff: ${maxH - minH}px`);
+    }
     await page.goto('/products/circulation-pump/');
     assert.equal(await select('.enterprise').count(), 0);
     assert.equal(await select('[data-sku-matrix]').count(), 1);
+    assert.equal(await select('.matrix-count').count(), 0);
+    await select('[data-view-switch="table"]').click();
     assert.equal(await select('[data-matrix-row]').count(), 19);
     const pumpFilterBtns = select('[data-matrix-filter="0"]');
     if ((await pumpFilterBtns.count()) > 1) {
@@ -1215,6 +1247,10 @@ try {
     await page.goto('/products/yitong-jiyan-integrated-heater/');
     assert.equal(await select('.enterprise').count(), 0);
     assert.equal(await select('[data-sku-matrix]').count(), 1);
+    assert.equal(await select('.matrix-count').count(), 0);
+    assert.equal(await select('[data-view-panel="detail"]').isVisible(), true);
+    assert.equal(await select('[data-cols-toggle]').isVisible(), false);
+    await select('[data-view-switch="table"]').click();
     assert.equal(await select('[data-matrix-row]').count(), 3);
     assert.equal(
       await select('.matrix-table').getAttribute('data-cols-mode'),
@@ -1246,6 +1282,28 @@ try {
       (img) => img.complete && img.naturalWidth > 0,
     );
     assert.equal(jiyanHeroLoaded, true);
+    assert.equal(await select('.related-slide .variant-tag').count(), 0);
+    assert.equal(await select('.related-slide .info > p').count(), 0);
+    if (width >= 1200) {
+      const relatedTrack = select('[data-related-track]');
+      assert.equal(await relatedTrack.getAttribute('data-related-index'), '0');
+      const cardBounds = await page.evaluate(() => {
+        const vp = document.querySelector('[data-related-viewport]').getBoundingClientRect();
+        const slides = Array.from(document.querySelectorAll('.related-slide')).map((el) =>
+          el.getBoundingClientRect(),
+        );
+        return { vpRight: vp.right, count: slides.length, s3Right: slides[3]?.right, s4Left: slides[4]?.left };
+      });
+      assert.ok(cardBounds.count >= 5, `expected >=5 related slides, got ${cardBounds.count}`);
+      assert.ok(cardBounds.s3Right <= cardBounds.vpRight + 1, `4th card clipped: ${cardBounds.s3Right} > ${cardBounds.vpRight}`);
+      assert.ok(cardBounds.s4Left >= cardBounds.vpRight - 1, `5th card visible: ${cardBounds.s4Left} < ${cardBounds.vpRight}`);
+      await select('[data-related-next]').click();
+      assert.equal(await relatedTrack.getAttribute('data-related-index'), '3');
+      await select('[data-related-prev]').click();
+      assert.equal(await relatedTrack.getAttribute('data-related-index'), '0');
+    }
+    await page.goto('/products/meisennier-floor-heating/');
+    assert.doesNotMatch((await select('main').innerText()) || '', /原页数值/);
     await page.goto('/products/horizontal-water-tank/');
     const horizontalImgLoaded = await select('.display img').first().evaluate(
       (img) => img.complete && img.naturalWidth > 0,
