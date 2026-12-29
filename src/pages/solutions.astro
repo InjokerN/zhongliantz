@@ -534,7 +534,7 @@ const architecturePillars = [
     height: calc(100dvh - var(--header-height));
     min-height: 580px;
     overflow: hidden;
-    background: #f3f7fb;
+    background: #e3f1ff;
     color: var(--ink);
   }
   .sol-slides {
@@ -571,20 +571,18 @@ const architecturePillars = [
   .sol-slide-scrim {
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(
-        96deg,
-        rgba(246, 250, 254, 0.96) 0%,
-        rgba(246, 250, 254, 0.88) 40%,
-        rgba(246, 250, 254, 0.36) 68%,
-        rgba(246, 250, 254, 0.06) 100%
-      ),
-      linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.16) 0%,
-        rgba(255, 255, 255, 0) 28%,
-        rgba(246, 250, 254, 0.88) 100%
-      );
+    background: linear-gradient(
+      90deg,
+      #f9fcffed,
+      #f6fbffb8 32%,
+      #f7fbff4d 46%,
+      transparent 58%
+    );
+  }
+  @media (max-aspect-ratio: 5/4) {
+    .sol-slide-scrim {
+      background: linear-gradient(#f4faffb5, #f4faff4d 45%, transparent 62%);
+    }
   }
   .sol-slide-inner {
     position: relative;
@@ -1196,9 +1194,22 @@ const architecturePillars = [
   }
 
   @media (max-width: 640px) {
+    .sol-slide-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      flex-wrap: nowrap;
+      gap: 10px;
+      width: 100%;
+    }
     .sol-slide-actions .btn {
       width: 100%;
+      min-width: 0;
+      height: 44px;
+      padding: 0 10px;
+      font-size: 13.5px;
+      gap: 5px;
       justify-content: center;
+      white-space: nowrap;
     }
     .sol-dock-stats {
       display: grid;
@@ -1208,6 +1219,13 @@ const architecturePillars = [
     }
     .sol-arrows {
       display: none;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .sol-slide-actions .btn {
+      font-size: 13px;
+      padding: 0 8px;
     }
   }
 

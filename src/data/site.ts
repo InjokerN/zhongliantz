@@ -1,3 +1,5 @@
+import { catalogProducts, catalogAliases } from './catalogProducts';
+
 const owner = '众联投资集团';
 export const brand = {
   name: '众联投资集团',
@@ -60,9 +62,9 @@ export const companies: Company[] = [
     name: '壹筒江湖',
     kind: 'company',
     logo: '/logos/yitong.webp',
-    types: ['tank'],
-    badge: '水箱制造',
-    shortScope: '水箱',
+    types: ['tank', 'heat'],
+    badge: '水箱 · 空气能一体机',
+    shortScope: '水箱、空气能热水一体机',
     tagline: 'SUS304 食品级不锈钢全系储水与缓冲容器制造',
     profile:
       '壹筒江湖专注不锈钢水箱与系统缓冲容器研发制造，严格选用 SUS304 食品级不锈钢板材，具备 0.125m³–5000m³ 组合式方形水箱现场全焊接拼装能力，标准配置 40–50mm 聚氨酯或橡塑保温层。产品覆盖组合式方形水箱、立式圆形保温与法兰水箱、卧式水箱、消防水箱及采暖空调缓冲水箱，服务商业综合体、院校宿舍、酒店民宿与工业园区项目。',
@@ -154,19 +156,19 @@ export const companies: Company[] = [
     name: '众联智水',
     kind: 'company',
     logo: '/logos/zhishui.webp',
-    types: ['pump'],
-    badge: '水泵制造',
-    shortScope: '水泵',
-    tagline: '专注循环输送、供水增压与多工况水泵设备供应',
+    types: ['heat'],
+    badge: '热泵制造',
+    shortScope: '热泵',
+    tagline: '专注空气源采暖变频、商用热水、泳池恒温及冷暖热泵机组制造',
     profile:
-      '众联智水专注于水路循环、介质输送与建筑供水增压设备研发制造，产品覆盖卧式离心泵、立式多级泵及热水循环泵等系列，注重水力效率与运行稳定性，广泛配套暖通、热水及园区供水工程（示例资料）。',
+      '众联智水专注于空气源热泵机组研发制造，产品覆盖空气源采暖变频机组、常温空气源商用热水机、集成系统一体机、泳池恒温加热机及冷暖两联供热泵机组等系列，适配家庭及商业采暖、集中生活热水与恒温场景。',
     highlights: [
-      '卧式离心泵满足机房冷热水大流量循环与地面便捷检修需求',
-      '立式多级泵结构紧凑，适配高层建筑及工业园区增压供水场景',
-      '热水循环泵平稳维持采暖及回水管路水力循环，降低末端等待',
+      '空气源采暖变频机组适配地暖与风机盘管，支持低温环境下稳定供暖',
+      '常温商用热水机与集成系统一体机满足酒店、宿舍及园区集中热水需求',
+      '泳池恒温加热机（钛管换热）与冷暖热泵机组拓展商业泳池及两联供应用',
     ],
     serviceFocus:
-      '依据设计流量、扬程、介质温度及管路阻力条件，提供水泵选型与工况复核支持。',
+      '结合项目所在城市气候、建筑热负荷、目标水温与日均用水量，提供热泵选型与系统配套支持。',
   },
   {
     id: 'meisennier',
@@ -424,6 +426,8 @@ export interface Product {
   featured?: boolean;
   status: 'sample' | 'published';
   image?: string;
+  imageStyle?: 'studio' | 'photo';
+  detailSpecs?: [string, string][];
   gallery?: { src: string; caption: string }[];
   variants?: {
     model: string;
@@ -439,108 +443,7 @@ export function productImage(p: Product): string {
   return p.image ?? '/p' + p.id + '.webp';
 }
 export const products: Product[] = [
-  {
-    id: 1,
-    slug: 'home-heat-pump',
-    subcategory: 'heating',
-    subtype: '采暖',
-    model: 'HP-08',
-    status: 'sample',
-    specs: [
-      ['制热量', '8 kW'],
-      ['电源', '220 V'],
-      ['安装方式', '室外落地'],
-    ],
-    type: 'heat',
-    name: '家用空气源热泵',
-    description: '为独立住宅提供采暖热源，可配合地暖或风机盘管使用。',
-    criteria: '住宅面积、当地冬季气温、末端类型及目标水温',
-  },
-  {
-    id: 4,
-    slug: 'cold-climate-heat-pump',
-    subcategory: 'heating',
-    subtype: '采暖',
-    model: 'HP-16L',
-    status: 'sample',
-    specs: [
-      ['制热量', '16 kW'],
-      ['电源', '380 V'],
-      ['安装方式', '室外落地'],
-    ],
-    type: 'heat',
-    name: '低温采暖热泵',
-    description: '面向冬季气温较低地区的住宅和小型公共建筑采暖项目。',
-    criteria: '冬季设计温度、建筑热负荷、供回水温度及备用热源',
-  },
-  {
-    id: 7,
-    slug: 'commercial-hot-water',
-    subcategory: 'hot-water',
-    subtype: '热水',
-    model: 'HW-36',
-    status: 'sample',
-    specs: [
-      ['制热量', '36 kW'],
-      ['电源', '380 V'],
-      ['应用方式', '集中供热水'],
-    ],
-    type: 'heat',
-    name: '商用热水机组',
-    description: '适用于酒店、宿舍等需要分时制热和集中供应热水的场所。',
-    criteria: '每日用水量、高峰时段、进出水温及机位面积',
-  },
-  {
-    id: 2,
-    slug: 'horizontal-centrifugal-pump',
-    subcategory: 'transfer',
-    subtype: '输送',
-    model: 'CP-25',
-    status: 'sample',
-    specs: [
-      ['流量', '25 m³/h'],
-      ['扬程', '32 m'],
-      ['结构', '卧式'],
-    ],
-    type: 'pump',
-    name: '卧式离心泵',
-    description: '用于机房水路输送和冷热水循环，便于在地面布置检修。',
-    criteria: '设计流量、扬程、介质温度及基础尺寸',
-  },
-  {
-    id: 5,
-    slug: 'vertical-multistage-pump',
-    subcategory: 'booster',
-    subtype: '增压',
-    model: 'VP-12',
-    status: 'sample',
-    specs: [
-      ['流量', '12 m³/h'],
-      ['扬程', '60 m'],
-      ['结构', '立式多级'],
-    ],
-    type: 'pump',
-    name: '立式多级泵',
-    description: '适用于安装面积有限、对供水压力有较高要求的增压系统。',
-    criteria: '入口压力、目标压力、峰值流量及机房净高',
-  },
-  {
-    id: 8,
-    slug: 'circulation-pump',
-    subcategory: 'circulation',
-    subtype: '循环',
-    model: 'RP-04',
-    status: 'sample',
-    specs: [
-      ['流量', '4 m³/h'],
-      ['扬程', '8 m'],
-      ['用途', '热水循环'],
-    ],
-    type: 'pump',
-    name: '热水循环泵',
-    description: '用于小型采暖回路或适配的热水回水管路，维持水流循环。',
-    criteria: '回路长度、管径、介质温度及连接方式',
-  },
+  ...catalogProducts,
   {
     id: 3,
     slug: 'insulated-water-tank',
@@ -1243,8 +1146,8 @@ export const faq = [
   ],
   [
     '产品选型',
-    '水泵业务可以联系哪家公司？',
-    '壹泵江湖和众联智水均有水泵业务。已有合作公司可在咨询时注明公司名称，新项目可先说明使用场景、流量和扬程需求。',
+    '热泵和水泵业务分别联系哪家公司？',
+    '水泵业务由壹泵江湖负责；热泵业务由梅森尼尔、众联智水及壹筒江湖（空气能热水一体机）对应承担。可在咨询时注明产品名称或使用场景、流量/扬程及热负荷需求。',
   ],
 ];
 export const topics = ['产品选型', '项目配套', '渠道合作', '售后服务'];
@@ -1273,12 +1176,7 @@ export const topicGuides: Record<string, string[]> = {
 };
 
 export const aliases: Record<number, string> = {
-  1: '空气能 家用热泵 供暖热泵 地暖',
-  4: '空气能 供暖热泵 采暖机',
-  7: '空气能 热泵机组 酒店热水 商用热泵',
-  2: '循环泵 离心泵',
-  5: '增压泵 加压泵 多级泵',
-  8: '回水泵 循环泵',
+  ...catalogAliases,
   3: '不锈钢水箱 储水箱 热水箱 壹筒江湖',
   6: '拼装水箱 储水箱 组合水箱 方形水箱 壹筒江湖',
   9: '缓冲罐',
@@ -1325,8 +1223,14 @@ export function companyProductsPath(
   }
   return '/products/#company-' + company.id;
 }
-export function companyProducts(company: Pick<Company, 'types'>): Product[] {
-  return products.filter((p) => company.types.includes(p.type));
+export function companyProducts(
+  company: Pick<Company, 'id' | 'types'>,
+): Product[] {
+  return products.filter((p) =>
+    p.companyIds?.length
+      ? p.companyIds.includes(company.id)
+      : company.types.includes(p.type),
+  );
 }
 export function productCompanies(p: Product) {
   return companiesFor(p.type).filter(
@@ -1359,8 +1263,12 @@ export function companyCategories(company: Pick<Company, 'types'>): Category[] {
     .filter((c): c is Category => Boolean(c));
 }
 
-export function companyProductCount(company: Pick<Company, 'types'>) {
-  return products.filter((p) => company.types.includes(p.type)).length;
+export function companyProductCount(company: Pick<Company, 'id' | 'types'>) {
+  return products.filter((p) =>
+    p.companyIds?.length
+      ? p.companyIds.includes(company.id)
+      : company.types.includes(p.type),
+  ).length;
 }
 
 export interface CooperationMode {
@@ -1526,7 +1434,7 @@ export const serviceBoundaries: string[] = [
   '选型核对：目录展示参数为示例参考，正式选型需结合当地气候、系统负荷与现场安装条件逐项复核。',
   '配套联调：涉及多品类组合或旧系统改造时，建议一并提供原设备铭牌与系统图，便于核对接口与控制方式。',
   '凭证核验：整机、配件与安装服务的保修范围及期限以采购合同和随附保修凭证为准，请按订单与设备编号核实。',
-  '水泵对接：壹泵江湖与众联智水均负责水泵业务，已有合作公司可在咨询时注明，新项目可先提供使用场景、流量与扬程需求。',
+  '品类对接：水泵业务由壹泵江湖承接，热泵业务由梅森尼尔、众联智水与壹筒江湖（空气能热水一体机）按产品归属分别对接。',
 ];
 
 export const searchItems = [

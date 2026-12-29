@@ -11,6 +11,13 @@ import {
   scenes,
   type Product,
 } from '../../data/site';
+import {
+  extractMatrixFilters,
+  groupSpecs,
+  orderMatrixColumns,
+  pickHighlightSpecs,
+  type SpecPair,
+} from '../../lib/specLayout';
 import ChevronLeft from 'lucide-astro/ChevronLeft';
 import ChevronRight from 'lucide-astro/ChevronRight';
 import ArrowRight from 'lucide-astro/ArrowRight';
@@ -43,13 +50,30 @@ const isCutaway = (src: string) => src.includes('modular-cutaway');
 const item = p.name + '（' + p.model + '）';
 const categoryURL = categoryPath(p.type);
 const queryURL = '/contact/?topic=产品选型&item=' + encodeURIComponent(item);
-const info = [
-  ['产品系列', series.name],
-  ['产品类型', p.subtype],
-  ['参考型号', p.model],
-  ...p.specs,
-];
-const hasVariants = Boolean(p.variants && p.variants.length > 0);
+const singleCoreSpecs: SpecPair[] =
+  p.detailSpecs && p.detailSpecs.length > 0 ? p.detailSpecs : p.specs;
+const singleKpis = pickHighlightSpecs(singleCoreSpecs, 4);
+const singleGroups = groupSpecs(singleCoreSpecs);
+const variantCount = p.variants?.length ?? 0;
+const hasVariants = variantCount > 0;
+const hasVariantImages = Boolean(
+  hasVariants && p.variants!.some((v) => Boolean(v.image)),
+);
+const isWorkbenchMode = variantCount >= 2 && !hasVariantImages;
+const isStudio = !hasGallery && p.imageStyle === 'studio';
+
+const { allColumns: matrixColumns, coreColumns } =
+  isWorkbenchMode && p.variants
+    ? orderMatrixColumns(p.variants)
+    : { allColumns: [] as string[], coreColumns: [] as string[] };
+const hasExtraCols = matrixColumns.length > coreColumns.length;
+const matrixFilters =
+  isWorkbenchMode && p.variants
+    ? extractMatrixFilters(p.variants, matrixColumns)
+    : [];
+const firmsPayload = JSON.stringify(
+  companies.map((f) => ({ id: f.id, name: f.name })),
+);
 ---
 
 <BaseLayout
@@ -58,7 +82,7 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
   description={p.description}
   shareImage={image}
 >
-  <div class="wrap detail" data-name={item} data-id={p.id}>
+  <div class="wrap detail" data-name={item} data-id={p.id} data-firms={firmsPayload}>
     <nav aria-label="面包屑" class="crumbs">
       <a href="/">首页</a>
       <ChevronRight size={14} />
@@ -119,7 +143,8 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
             'display',
             {
               photographic: series.photographic,
-              'real-photo': isCustomPhoto(image),
+              'real-photo': !isStudio && isCustomPhoto(image),
+              'studio-photo': isStudio,
               cutaway: isCutaway(image),
             },
           ]}
@@ -153,26 +178,12 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
           </dl>
           {hasVariants && (
             <p class="range-tip">
-              含 {p.variants!.length} 款标准规格，点击下方可切换查看详情
+              {isWorkbenchMode
+                ? `含 ${variantCount} 款标准规格，支持下方横向对比与按型号查看详情`
+                : `含 ${variantCount} 款标准规格，点击下方可切换查看详情`}
             </p>
           )}
         </div>
-        <div class="enterprise">
-          <b>{p.companyIds?.length ? '关联企业' : '系列经营企业'}</b>
-          {companies.map((f) => (
-            <a
-              data-firm={f.id}
-              data-label={f.name}
-              href={categoryURL + '?company=' + f.id}
-            >
-              {f.name}
-              <ArrowUpRight size={15} />
-            </a>
-          ))}
-        </div>
-        {companies.length > 1 && !p.companyIds?.length && (
-          <p class="shared">两家企业均经营本系列，具体型号归属待确认。</p>
-        )}
         <p class="intent" hidden></p>
         <div class="actions">
           <a
@@ -195,14 +206,300 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
     <section class="specifications" id="specs">
       <div class="specs-head">
         <h2>型号规格与参数</h2>
-        {hasVariants ? (
+        {isWorkbenchMode ? (
+          <p class="specs-tip">
+            共 {variantCount} 款标准规格，支持对比表格与单款详表双视图切换及直接咨询。
+          </p>
+        ) : hasVariantImages ? (
           <p class="specs-tip">支持按工况与现场尺寸定制，切换标签查看对应规格与详细参数。</p>
         ) : (
-          <p class="specs-tip">核心参数与选型要点汇总，如需详细报价可点击咨询。</p>
+          <p class="specs-tip">核心指标与分组工程参数汇总，如需详细报价可点击咨询。</p>
         )}
       </div>
 
-      {hasVariants ? (
+      {isWorkbenchMode ? (
+        <div class="sku-workbench" id="variants" data-sku-matrix>
+          <div class="workbench-bar">
+            <div class="workbench-controls">
+              <div class="view-switch" role="group" aria-label="参数展示视图">
+                <button
+                  type="button"
+                  class="view-switch-btn"
+                  data-view-switch="table"
+                  aria-pressed="true"
+                >
+                  对比表格
+                </button>
+                <button
+                  type="button"
+                  class="view-switch-btn"
+                  data-view-switch="detail"
+                  aria-pressed="false"
+                >
+                  单款详表
+                </button>
+              </div>
+              {hasExtraCols && (
+                <button
+                  type="button"
+                  class="cols-toggle-btn"
+                  data-cols-toggle
+                  data-core-count={String(coreColumns.length)}
+                  data-total-count={String(matrixColumns.length)}
+                  aria-pressed="false"
+                >
+                  展开全部参数（共 {matrixColumns.length} 项）
+                </button>
+              )}
+            </div>
+            <p class="matrix-count" data-matrix-count aria-live="polite">
+              当前显示 {variantCount} / {variantCount} 款型号
+            </p>
+          </div>
+
+          <div class="workbench-panel" data-view-panel="table">
+            {matrixFilters.length > 0 && (
+              <div class="matrix-toolbar">
+                <div class="matrix-filters">
+                  {matrixFilters.map((filter) => (
+                    <div
+                      class="matrix-filter-group"
+                      role="group"
+                      aria-label={`按${filter.key}筛选`}
+                    >
+                      <span class="matrix-filter-label">{filter.key}</span>
+                      <div class="matrix-filter-btns">
+                        <button
+                          type="button"
+                          class="matrix-filter-btn"
+                          data-matrix-filter={String(filter.index)}
+                          data-value=""
+                          aria-pressed="true"
+                        >
+                          全部
+                        </button>
+                        {filter.values.map((val) => (
+                          <button
+                            type="button"
+                            class="matrix-filter-btn"
+                            data-matrix-filter={String(filter.index)}
+                            data-value={val}
+                            aria-pressed="false"
+                          >
+                            {val}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div class="matrix-scroll">
+              <table class="matrix-table" data-cols-mode="core">
+                <thead>
+                  <tr>
+                    <th class="col-model" scope="col">型号</th>
+                    {matrixColumns.map((col, colIdx) => (
+                      <th
+                        scope="col"
+                        data-extra-col={colIdx >= coreColumns.length ? '' : undefined}
+                      >
+                        {col}
+                      </th>
+                    ))}
+                    <th class="col-action" scope="col">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {p.variants!.map((v) => {
+                    const specMap = new Map(v.specs ?? []);
+                    const vItem = `${p.name}（${v.model}）`;
+                    const f0 = matrixFilters[0]
+                      ? specMap.get(matrixFilters[0].key)?.trim() ?? ''
+                      : '';
+                    const f1 = matrixFilters[1]
+                      ? specMap.get(matrixFilters[1].key)?.trim() ?? ''
+                      : '';
+                    return (
+                      <tr
+                        data-matrix-row
+                        data-filter-0={f0}
+                        data-filter-1={f1}
+                      >
+                        <th class="col-model" scope="row">
+                          <span class="matrix-model">{v.model}</span>
+                        </th>
+                        {matrixColumns.map((col, colIdx) => (
+                          <td
+                            data-label={col}
+                            data-extra-col={colIdx >= coreColumns.length ? '' : undefined}
+                          >
+                            {specMap.get(col) || '—'}
+                          </td>
+                        ))}
+                        <td class="col-action">
+                          <a
+                            class="matrix-ask"
+                            href={'/contact/?topic=产品选型&item=' + encodeURIComponent(vItem)}
+                            data-open-contact
+                            data-topic="产品选型"
+                            data-item={vItem}
+                          >
+                            咨询此型号 <ArrowUpRight size={14} />
+                          </a>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <p class="matrix-empty" data-matrix-empty hidden>
+              未找到符合当前筛选条件的型号，请切换筛选条件后重试。
+            </p>
+          </div>
+
+          <div class="workbench-panel" data-view-panel="detail" hidden>
+            <div class="sku-tabs" role="tablist" aria-label="产品型号详情切换">
+              {p.variants!.map((v, idx) => (
+                <button
+                  type="button"
+                  class="sku-tab"
+                  role="tab"
+                  data-sku-tab={String(idx)}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  aria-controls={`sku-panel-${idx}`}
+                  id={`sku-tab-${idx}`}
+                >
+                  <span class="sku-tab-model">{v.model}</span>
+                  <span class="sku-tab-cap">{v.capacity}</span>
+                </button>
+              ))}
+            </div>
+
+            <div class="sku-panels">
+              {p.variants!.map((v, idx) => {
+                const isDupName = v.name.startsWith(p.name);
+                const vItem = isDupName
+                  ? `${p.name}（${v.model}）`
+                  : `${p.name}（${v.model} ${v.name}）`;
+                const vHeading = isDupName ? v.capacity : v.name;
+                const vSpecs: SpecPair[] =
+                  v.specs && v.specs.length > 0
+                    ? v.specs
+                    : [
+                        ['参考容积', v.capacity],
+                        ['核心配置', v.spec],
+                      ];
+                const vKpis = pickHighlightSpecs(vSpecs, 4);
+                const vGroups = groupSpecs(vSpecs);
+                return (
+                  <article
+                    class="sku-panel no-media"
+                    id={`sku-panel-${idx}`}
+                    role="tabpanel"
+                    aria-labelledby={`sku-tab-${idx}`}
+                    data-sku-panel={String(idx)}
+                    hidden={idx !== 0}
+                  >
+                    <div class="sku-body">
+                      <div class="sku-title-row">
+                        <span class="sku-model-pill">{v.model}</span>
+                        <h3>{vHeading}</h3>
+                        <a
+                          class="btn sku-detail-ask"
+                          href={'/contact/?topic=产品选型&item=' + encodeURIComponent(vItem)}
+                          data-open-contact
+                          data-topic="产品选型"
+                          data-item={vItem}
+                        >
+                          咨询该型号 <ArrowUpRight size={16} />
+                        </a>
+                      </div>
+                      {vKpis.length > 0 && (
+                        <dl class="spec-kpis">
+                          {vKpis.map(([k, val]) => (
+                            <div class="spec-kpi">
+                              <dt>{k}</dt>
+                              <dd>{val}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      <div class="spec-groups">
+                        {vGroups.map((g) => (
+                          <div class="spec-group">
+                            <h4 class="spec-group-title">{g.title}</h4>
+                            <dl class="spec-kv">
+                              {g.items.map(([k, val]) => (
+                                <div>
+                                  <dt>{k}</dt>
+                                  <dd>{val}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </div>
+                        ))}
+                      </div>
+                      {v.scene && (
+                        <div class="sku-scene">
+                          <b>适用场景</b>
+                          <p>{v.scene}</p>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+
+          <div class="specs-cta-bar">
+            <p class="sku-criteria">
+              <ClipboardList size={16} />
+              <span>选型要点：咨询前请准备{p.criteria}。</span>
+            </p>
+            <div class="sku-actions">
+              <a
+                class="btn"
+                href={queryURL}
+                data-open-contact
+                data-topic="产品选型"
+                data-item={item}
+              >
+                <MessageSquareText size={18} />
+                获取整系选型建议
+              </a>
+              <a
+                class="link service"
+                href={'/contact/?topic=售后服务&item=' + encodeURIComponent(item)}
+                data-open-contact
+                data-topic="售后服务"
+                data-item={item}
+              >
+                获取售后支持 <ArrowUpRight size={15} />
+              </a>
+            </div>
+          </div>
+
+          {(p.status === 'sample' || (p.documents && p.documents.length > 0)) && (
+            <div class="specs-foot">
+              {p.status === 'sample' && (
+                <p class="notice">型号及参数仅供模板展示，不作为选型、报价或供货依据。</p>
+              )}
+              {p.documents?.map((doc) => (
+                <a class="document link" href={doc.href}>
+                  <FileDown size={18} />
+                  {doc.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : hasVariantImages ? (
         <div class="sku-stage" id="variants">
           <div class="sku-tabs" role="tablist" aria-label="产品型号规格切换">
             {p.variants!.map((v, idx) => (
@@ -223,47 +520,49 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
 
           <div class="sku-panels">
             {p.variants!.map((v, idx) => {
-              const vItem = `${p.name}（${v.model} ${v.name}）`;
-              const vImg = v.image ?? image;
-              const vCutaway = isCutaway(vImg);
-              const vSpecs: [string, string][] =
+              const isDupName = v.name.startsWith(p.name);
+              const vItem = isDupName
+                ? `${p.name}（${v.model}）`
+                : `${p.name}（${v.model} ${v.name}）`;
+              const vHeading = isDupName ? v.capacity : v.name;
+              const hasSkuImage = Boolean(v.image);
+              const vImg = v.image ?? '';
+              const vCutaway = hasSkuImage && isCutaway(vImg);
+              const vSpecs: SpecPair[] =
                 v.specs && v.specs.length > 0
                   ? v.specs
                   : [
                       ['参考容积', v.capacity],
                       ['核心配置', v.spec],
                     ];
-              const mergedSpecs: [string, string][] = [
-                ...vSpecs,
-                ['产品系列', series.name],
-                ['参考标准', p.subtype],
-              ];
               return (
                 <article
-                  class="sku-panel"
+                  class:list={['sku-panel', { 'no-media': !hasSkuImage }]}
                   id={`sku-panel-${idx}`}
                   role="tabpanel"
                   aria-labelledby={`sku-tab-${idx}`}
                   data-sku-panel={String(idx)}
                   hidden={idx !== 0}
                 >
-                  <div class:list={['sku-media', { cutaway: vCutaway }]}>
-                    <img
-                      src={vImg}
-                      width="640"
-                      height="480"
-                      alt={v.name}
-                      loading="lazy"
-                    />
-                  </div>
+                  {hasSkuImage && (
+                    <div class:list={['sku-media', { cutaway: vCutaway }]}>
+                      <img
+                        src={vImg}
+                        width="640"
+                        height="480"
+                        alt={v.name}
+                        loading="lazy"
+                      />
+                    </div>
+                  )}
                   <div class="sku-body">
                     <div class="sku-title-row">
                       <span class="sku-model-pill">{v.model}</span>
-                      <h3>{v.name}</h3>
+                      <h3>{vHeading}</h3>
                     </div>
-                    <dl class="param-grid">
-                      {mergedSpecs.map(([k, val]) => (
-                        <div class="param-item">
+                    <dl class="spec-kv spec-kv-single">
+                      {vSpecs.map(([k, val]) => (
+                        <div>
                           <dt>{k}</dt>
                           <dd>{val}</dd>
                         </div>
@@ -317,56 +616,84 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
           )}
         </div>
       ) : (
-        <div class="specs-duo">
-          <div class="specs-card">
-            <h3>核心参数</h3>
-            <dl class="param-grid">
-              {info.map(([key, value]) => (
-                <div class="param-item">
+        <div class="specs-single">
+          {singleKpis.length > 0 && (
+            <dl class="spec-kpis">
+              {singleKpis.map(([key, value]) => (
+                <div class="spec-kpi">
                   <dt>{key}</dt>
                   <dd>{value}</dd>
                 </div>
               ))}
             </dl>
-            {p.status === 'sample' && (
-              <p class="notice">
-                型号及参数仅供模板展示，不作为选型、报价或供货依据。
-              </p>
-            )}
-            {p.documents?.map((doc) => (
-              <a class="document link" href={doc.href}>
-                <FileDown size={18} />
-                {doc.label}
-              </a>
+          )}
+          <div class="spec-groups">
+            {singleGroups.map((group) => (
+              <div class="spec-group">
+                <h3 class="spec-group-title">{group.title}</h3>
+                <dl class="spec-kv">
+                  {group.items.map(([key, value]) => (
+                    <div>
+                      <dt>{key}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             ))}
           </div>
-          <aside class="specs-card specs-guide">
-            <h3>
-              <ClipboardList size={22} />
-              选型要点与适用场景
-            </h3>
-            <p>{series.detail}</p>
-            <p>咨询前请准备{p.criteria}。</p>
-            {applications.length > 0 && (
-              <div class="application">
-                <h4>适用场景</h4>
-                {applications.map((s) => (
-                  <a class="link" href={'/products/?scene=' + s.id + '#scene-picker'}>
-                    {s.name}设备组合 <ArrowRight size={16} />
-                  </a>
-                ))}
-              </div>
-            )}
-            <a
-              class="link service"
-              href={'/contact/?topic=售后服务&item=' + encodeURIComponent(item)}
-              data-open-contact
-              data-topic="售后服务"
-              data-item={item}
-            >
-              获取售后支持 <ArrowUpRight size={16} />
-            </a>
-          </aside>
+          {applications.length > 0 && (
+            <div class="application">
+              <h4>适用场景</h4>
+              {applications.map((s) => (
+                <a class="link" href={'/products/?scene=' + s.id + '#scene-picker'}>
+                  {s.name}设备组合 <ArrowRight size={16} />
+                </a>
+              ))}
+            </div>
+          )}
+          <div class="specs-cta-bar">
+            <p class="sku-criteria">
+              <ClipboardList size={16} />
+              <span>选型要点：咨询前请准备{p.criteria}。</span>
+            </p>
+            <div class="sku-actions">
+              <a
+                class="btn"
+                href={queryURL}
+                data-open-contact
+                data-topic="产品选型"
+                data-item={item}
+              >
+                <MessageSquareText size={18} />
+                获取报价与选型
+              </a>
+              <a
+                class="link service"
+                href={'/contact/?topic=售后服务&item=' + encodeURIComponent(item)}
+                data-open-contact
+                data-topic="售后服务"
+                data-item={item}
+              >
+                获取售后支持 <ArrowUpRight size={16} />
+              </a>
+            </div>
+          </div>
+          {(p.status === 'sample' || (p.documents && p.documents.length > 0)) && (
+            <div class="specs-foot">
+              {p.status === 'sample' && (
+                <p class="notice">
+                  型号及参数仅供模板展示，不作为选型、报价或供货依据。
+                </p>
+              )}
+              {p.documents?.map((doc) => (
+                <a class="document link" href={doc.href}>
+                  <FileDown size={18} />
+                  {doc.label}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </section>
@@ -418,9 +745,15 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
   } from '../../scripts/productLinks';
   const detail = document.querySelector<HTMLElement>('.detail')!;
   const context = readCatalogParams();
-  const firm = Array.from(
-    detail.querySelectorAll<HTMLAnchorElement>('[data-firm]'),
-  ).find((f) => f.dataset.firm === context.get('company'));
+  let firmsData: { id: string; name: string }[] = [];
+  if (detail.dataset.firms) {
+    try {
+      firmsData = JSON.parse(detail.dataset.firms);
+    } catch {
+      firmsData = [];
+    }
+  }
+  const firm = firmsData.find((f) => f.id === context.get('company'));
   const scene = Array.from(
     detail.querySelectorAll<HTMLAnchorElement>('.application a'),
   ).find(
@@ -432,20 +765,29 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
     const intent = detail.querySelector<HTMLElement>('.intent')!;
     intent.textContent = productContext(
       '',
-      firm?.dataset.label,
+      firm?.name,
       scene?.textContent?.trim(),
     );
     intent.hidden = false;
   }
   const product = productContext(
     detail.dataset.name!,
-    firm?.dataset.label,
+    firm?.name,
     scene?.textContent?.trim(),
   );
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
     'header [data-open-contact],.overview [data-open-contact],.specifications [data-open-contact]',
-  ))
-    setInquiry(link, product);
+  )) {
+    const isSkuLink = Boolean(link.closest('[data-sku-panel], [data-sku-matrix]'));
+    const baseName =
+      isSkuLink && link.dataset.item ? link.dataset.item : detail.dataset.name!;
+    setInquiry(
+      link,
+      isSkuLink
+        ? productContext(baseName, firm?.name, scene?.textContent?.trim())
+        : product,
+    );
+  }
   const mainImg = detail.querySelector<HTMLImageElement>('#product-gallery-main');
   const mainCap = detail.querySelector<HTMLElement>('#product-gallery-caption');
   const mainStage = detail.querySelector<HTMLElement>('.gallery-stage');
@@ -475,15 +817,113 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
     detail.querySelectorAll<HTMLElement>('[data-sku-panel]'),
   );
   if (skuTabs.length > 0 && skuPanels.length > 0) {
+    const activateSkuTab = (tab: HTMLButtonElement, moveFocus = false) => {
+      const idx = tab.dataset.skuTab;
+      for (const other of skuTabs) {
+        const selected = other === tab;
+        other.setAttribute('aria-selected', String(selected));
+        other.tabIndex = selected ? 0 : -1;
+      }
+      for (const panel of skuPanels) {
+        panel.hidden = panel.dataset.skuPanel !== idx;
+      }
+      if (moveFocus) tab.focus();
+    };
+    const initialTab =
+      skuTabs.find((t) => t.getAttribute('aria-selected') === 'true') ||
+      skuTabs[0];
+    activateSkuTab(initialTab);
     for (const tab of skuTabs) {
-      tab.addEventListener('click', () => {
-        const idx = tab.dataset.skuTab;
-        for (const other of skuTabs) {
-          other.setAttribute('aria-selected', String(other === tab));
+      tab.addEventListener('click', () => activateSkuTab(tab));
+      tab.addEventListener('keydown', (e) => {
+        const current = skuTabs.indexOf(tab);
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (current + 1) % skuTabs.length;
+        else if (e.key === 'ArrowLeft')
+          next = (current - 1 + skuTabs.length) % skuTabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = skuTabs.length - 1;
+        if (next >= 0) {
+          e.preventDefault();
+          activateSkuTab(skuTabs[next], true);
         }
-        for (const panel of skuPanels) {
-          panel.hidden = panel.dataset.skuPanel !== idx;
+      });
+    }
+  }
+  const matrixRoot = detail.querySelector<HTMLElement>('[data-sku-matrix]');
+  if (matrixRoot) {
+    const viewButtons = Array.from(
+      matrixRoot.querySelectorAll<HTMLButtonElement>('[data-view-switch]'),
+    );
+    const viewPanels = Array.from(
+      matrixRoot.querySelectorAll<HTMLElement>('[data-view-panel]'),
+    );
+    const colsToggle = matrixRoot.querySelector<HTMLButtonElement>('[data-cols-toggle]');
+    const matrixTable = matrixRoot.querySelector<HTMLTableElement>('.matrix-table');
+    const filterButtons = Array.from(
+      matrixRoot.querySelectorAll<HTMLButtonElement>('[data-matrix-filter]'),
+    );
+    const rows = Array.from(
+      matrixRoot.querySelectorAll<HTMLTableRowElement>('[data-matrix-row]'),
+    );
+    const countEl = matrixRoot.querySelector<HTMLElement>('[data-matrix-count]');
+    const emptyEl = matrixRoot.querySelector<HTMLElement>('[data-matrix-empty]');
+    const activeFilters: Record<string, string> = {};
+    const updateMatrix = () => {
+      let visible = 0;
+      for (const row of rows) {
+        const match = Object.entries(activeFilters).every(([idx, val]) => {
+          if (!val) return true;
+          const rowVal = row.getAttribute('data-filter-' + idx);
+          return rowVal === val;
+        });
+        row.hidden = !match;
+        if (match) visible += 1;
+      }
+      if (countEl) {
+        countEl.textContent = `当前显示 ${visible} / ${rows.length} 款型号`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visible > 0;
+      }
+    };
+    for (const btn of viewButtons) {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.viewSwitch || 'table';
+        for (const other of viewButtons) {
+          other.setAttribute('aria-pressed', String(other === btn));
         }
+        for (const panel of viewPanels) {
+          panel.hidden = panel.dataset.viewPanel !== view;
+        }
+        if (colsToggle) colsToggle.hidden = view !== 'table';
+      });
+    }
+    if (colsToggle && matrixTable) {
+      colsToggle.addEventListener('click', () => {
+        const nextMode =
+          matrixTable.dataset.colsMode === 'all' ? 'core' : 'all';
+        matrixTable.dataset.colsMode = nextMode;
+        const expanded = nextMode === 'all';
+        colsToggle.setAttribute('aria-pressed', String(expanded));
+        const coreCount = colsToggle.dataset.coreCount || '6';
+        const totalCount = colsToggle.dataset.totalCount || '';
+        colsToggle.textContent = expanded
+          ? `仅看核心参数（${coreCount} 项）`
+          : `展开全部参数（共 ${totalCount} 项）`;
+      });
+    }
+    for (const btn of filterButtons) {
+      btn.addEventListener('click', () => {
+        const idx = btn.dataset.matrixFilter || '0';
+        const val = btn.dataset.value || '';
+        activeFilters[idx] = val;
+        for (const other of filterButtons) {
+          if (other.dataset.matrixFilter === idx) {
+            other.setAttribute('aria-pressed', String(other === btn));
+          }
+        }
+        updateMatrix();
       });
     }
   }
@@ -517,7 +957,7 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
   }
   if (firm) {
     for (const card of detail.querySelectorAll<HTMLElement>('.related .item')) {
-      const id = firm.dataset.firm!;
+      const id = firm.id;
       if (!card.dataset.companies?.split(',').includes(id)) continue;
       const link = card.querySelector<HTMLAnchorElement>(
         '[data-product-link]',
@@ -528,7 +968,7 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
       );
       setInquiry(
         card.querySelector<HTMLAnchorElement>('.ask')!,
-        productContext(card.dataset.name!, firm.dataset.label),
+        productContext(card.dataset.name!, firm.name),
       );
     }
   }
@@ -543,8 +983,7 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
     font-size: 14px;
     padding: 26px 0 32px;
   }
-  .crumbs a:hover,
-  .enterprise a:hover {
+  .crumbs a:hover {
     color: var(--accent);
   }
   .crumbs span {
@@ -577,6 +1016,19 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
     border-radius: 10px;
   }
   .display.real-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: normal;
+  }
+  .display.studio-photo {
+    aspect-ratio: 9 / 5;
+    min-height: 0;
+    align-self: start;
+    overflow: hidden;
+    background: #edf1f6;
+  }
+  .display.studio-photo img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -697,10 +1149,10 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
     line-height: 1.18;
   }
   .summary-desc {
-    margin-top: 12px;
+    margin-top: 14px;
     color: var(--gray);
     font-size: 15px;
-    line-height: 1.7;
+    line-height: 1.75;
   }
   .range-card {
     margin: 22px 0 18px;
@@ -754,26 +1206,13 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
     color: var(--accent);
     line-height: 1.5;
   }
-  .enterprise,
-  .enterprise a,
   .specifications h3 {
     display: flex;
     align-items: center;
   }
-  .enterprise {
-    font-size: 14px;
-    gap: 10px 18px;
-    flex-wrap: wrap;
-  }
-  .enterprise a {
-    gap: 4px;
-    color: var(--gray);
-  }
-  .enterprise :global(svg),
   .specifications h3 :global(svg) {
     color: var(--accent);
   }
-  .shared,
   .intent,
   .notice {
     font-size: 13px;
@@ -859,6 +1298,329 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
   }
   .sku-panel[hidden] {
     display: none;
+  }
+  .sku-panel.no-media {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .sku-panel.no-media .param-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sku-workbench {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+    padding: clamp(16px, 2vw, 24px);
+  }
+  .workbench-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(20, 42, 72, 0.08);
+  }
+  .workbench-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .view-switch {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    border: 1px solid rgba(20, 42, 72, 0.08);
+  }
+  .view-switch-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: var(--gray);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+  .view-switch-btn[aria-pressed='true'] {
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .cols-toggle-btn {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-border);
+    background: #f8fbff;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .cols-toggle-btn:hover,
+  .cols-toggle-btn[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .workbench-panel[hidden] {
+    display: none;
+  }
+  .matrix-toolbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(20, 42, 72, 0.08);
+  }
+  .matrix-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .matrix-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .matrix-filter-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .matrix-filter-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .matrix-filter-btn {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #f8fafd;
+    color: var(--ink);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+  .matrix-filter-btn:hover {
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+  .matrix-filter-btn[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .matrix-count {
+    margin: 0;
+    font-size: 13px;
+    color: var(--gray);
+    white-space: nowrap;
+  }
+  .matrix-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    scrollbar-width: thin;
+  }
+  .matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .matrix-table[data-cols-mode='core'] [data-extra-col] {
+    display: none;
+  }
+  .matrix-table th,
+  .matrix-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid rgba(20, 42, 72, 0.08);
+    white-space: nowrap;
+  }
+  .matrix-table thead th {
+    background: #f4f7fb;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 12.5px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .matrix-table tbody tr:last-child th,
+  .matrix-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .matrix-table tbody tr:hover th,
+  .matrix-table tbody tr:hover td {
+    background: #f8fbff;
+  }
+  .matrix-table .col-model {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+    border-right: 1px solid rgba(20, 42, 72, 0.08);
+    box-shadow: 4px 0 10px -6px rgba(15, 23, 42, 0.12);
+  }
+  .matrix-table thead .col-model {
+    background: #f4f7fb;
+    z-index: 3;
+  }
+  .matrix-table tbody tr:hover .col-model {
+    background: #f8fbff;
+  }
+  .matrix-model {
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .matrix-table .col-action {
+    text-align: right;
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: #fff;
+    border-left: 1px solid rgba(20, 42, 72, 0.08);
+    box-shadow: -4px 0 10px -6px rgba(15, 23, 42, 0.12);
+  }
+  .matrix-table thead .col-action {
+    background: #f4f7fb;
+    z-index: 3;
+  }
+  .matrix-table tbody tr:hover .col-action {
+    background: #f8fbff;
+  }
+  .matrix-ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-border);
+    background: #fff;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .matrix-ask:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .matrix-empty {
+    margin: 16px 0 0;
+    padding: 18px;
+    text-align: center;
+    border-radius: 10px;
+    background: #f8fafd;
+    color: var(--gray);
+    font-size: 14px;
+  }
+  .spec-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 0 0 22px;
+  }
+  .spec-kpi {
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: #f8fafd;
+    border: 1px solid rgba(20, 42, 72, 0.08);
+  }
+  .spec-kpi dt {
+    font-size: 12.5px;
+    color: var(--gray);
+    margin-bottom: 6px;
+  }
+  .spec-kpi dd {
+    font-size: clamp(18px, 1.5vw, 22px);
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+  .spec-groups {
+    display: grid;
+    gap: 20px;
+  }
+  .spec-group-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.03em;
+    margin: 0 0 8px;
+    padding-left: 10px;
+    border-left: 3px solid var(--accent);
+  }
+  .spec-kv {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(20px, 3vw, 44px);
+    margin: 0;
+    border-top: 1px solid rgba(20, 42, 72, 0.08);
+  }
+  .spec-kv-single {
+    grid-template-columns: 1fr;
+  }
+  .spec-kv div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 2px;
+    border-bottom: 1px solid rgba(20, 42, 72, 0.08);
+  }
+  .spec-kv dt {
+    font-size: 13px;
+    color: var(--gray);
+    flex-shrink: 0;
+  }
+  .spec-kv dd {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+  }
+  .sku-detail-ask {
+    margin-left: auto;
+  }
+  .specs-single {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+    padding: clamp(20px, 2.6vw, 32px);
+  }
+  .specs-cta-bar {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(20, 42, 72, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .specs-cta-bar .sku-criteria,
+  .specs-cta-bar .sku-actions {
+    margin-top: 0;
   }
   .sku-media {
     border-radius: 12px;
@@ -1121,6 +1883,9 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
     .specs-duo {
       grid-template-columns: 1fr;
     }
+    .sku-panel.no-media .param-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .display {
       min-height: 340px;
       align-self: center;
@@ -1147,6 +1912,16 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
       width: auto;
       object-fit: contain;
     }
+    .display.studio-photo {
+      aspect-ratio: 9 / 5;
+      height: auto;
+    }
+    .display.studio-photo img {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      object-fit: cover;
+    }
     .display small {
       top: 12px;
       left: 14px;
@@ -1166,8 +1941,82 @@ const hasVariants = Boolean(p.variants && p.variants.length > 0);
       gap: 6px;
       padding: 0 10px;
     }
-    .param-grid {
+    .param-grid,
+    .sku-panel.no-media .param-grid,
+    .spec-kv {
       grid-template-columns: 1fr;
+    }
+    .spec-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .matrix-scroll {
+      border: 0;
+      overflow: visible;
+    }
+    .matrix-table {
+      min-width: 0;
+      display: block;
+    }
+    .matrix-table thead {
+      display: none;
+    }
+    .matrix-table tbody {
+      display: grid;
+      gap: 12px;
+    }
+    .matrix-table tbody tr {
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+    }
+    .matrix-table tbody tr[hidden] {
+      display: none;
+    }
+    .matrix-table .col-model,
+    .matrix-table .col-action {
+      position: static;
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      padding: 0;
+    }
+    .matrix-table tbody tr th.col-model {
+      display: block;
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(20, 42, 72, 0.08);
+    }
+    .matrix-table tbody tr td {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      white-space: normal;
+      border-bottom: 1px dashed rgba(20, 42, 72, 0.08);
+    }
+    .matrix-table[data-cols-mode='core'] tbody tr td[data-extra-col] {
+      display: none;
+    }
+    .matrix-table tbody tr td::before {
+      content: attr(data-label);
+      color: var(--gray);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .matrix-table tbody tr td.col-action {
+      display: block;
+      border-bottom: 0;
+      padding-top: 10px;
+      text-align: right;
+    }
+    .matrix-table tbody tr td.col-action::before {
+      content: none;
+    }
+    .sku-detail-ask {
+      margin-left: 0;
     }
     .sku-tabs {
       gap: 8px;

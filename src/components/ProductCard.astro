@@ -13,8 +13,9 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 interface Props {
   product: Product;
   catalog?: boolean;
+  extra?: boolean;
 }
-const { product: p, catalog = false } = Astro.props;
+const { product: p, catalog = false, extra = false } = Astro.props;
 const firms = productCompanies(p);
 const series = categories.find((c) => c.id === p.type)!;
 const searchText = [
@@ -28,7 +29,8 @@ const searchText = [
   series.usage,
 ].join(' ');
 const image = productImage(p);
-const isRealPhoto = Boolean(p.image && p.image !== '/p' + p.id + '.webp');
+const isStudio = p.imageStyle === 'studio';
+const isRealPhoto = !isStudio && Boolean(p.image && p.image !== '/p' + p.id + '.webp');
 const description = p.name + '（' + p.model + '）';
 ---
 
@@ -41,9 +43,20 @@ const description = p.name + '（' + p.model + '）';
   data-companies={firms.map((f) => f.id).join(',')}
   data-search={catalog ? searchText : undefined}
   data-name={description}
+  data-extra-card={extra ? '' : undefined}
+  hidden={extra ? true : undefined}
 >
   <a class="view" href={productPath(p.id)} data-product-link>
-    <div class:list={['photo', { photographic: series.photographic, 'real-photo': isRealPhoto }]}>
+    <div
+      class:list={[
+        'photo',
+        {
+          photographic: series.photographic,
+          'real-photo': isRealPhoto,
+          'studio-photo': isStudio,
+        },
+      ]}
+    >
       <img
         loading="lazy"
         width="418"
@@ -135,6 +148,17 @@ const description = p.name + '（' + p.model + '）';
     padding: 0;
   }
   .real-photo img {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+    mix-blend-mode: normal;
+  }
+  .photo.studio-photo {
+    padding: 0;
+    background: #edf1f6;
+  }
+  .photo.studio-photo img {
     width: 100%;
     height: 100%;
     max-height: none;

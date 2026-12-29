@@ -228,7 +228,13 @@ const SeriesIcon = seriesIcons[series.id] ?? Layers;
         {items.some((p) => p.status === 'sample') &&
           '产品、型号与参数均为示例，选型请以正式资料为准。'}
         {firms.length > 1 &&
-          '本系列由' + firms.map((f) => f.name).join('与') + '平权共同展示，具体型号归属待确认。'}
+          (items.every((p) => p.companyIds?.length)
+            ? '本系列涵盖' +
+              firms.map((f) => f.name).join('、') +
+              '旗下机型，可通过上方「经营企业」筛选查看对应品牌产品。'
+            : '本系列由' +
+              firms.map((f) => f.name).join('、') +
+              '共同展示，具体型号归属可按企业筛选核对。')}
       </p>
       <a class="link back-overview" href="/products/">
         <ArrowLeft size={16} aria-hidden="true" />

@@ -76,7 +76,11 @@ if (main) {
     }
 
     for (const sec of sections) {
-      sec.hidden = Boolean(valid && sec.dataset.seriesSection !== valid);
+      const isTarget = Boolean(valid && sec.dataset.seriesSection === valid);
+      sec.hidden = Boolean(valid && !isTarget);
+      for (const extra of sec.querySelectorAll<HTMLElement>('[data-extra-card]')) {
+        extra.hidden = !isTarget;
+      }
     }
 
     if (firmNotice) firmNotice.hidden = true;
@@ -96,6 +100,9 @@ if (main) {
     }
     for (const sec of sections) {
       sec.hidden = !allowed.includes(sec.dataset.seriesSection || '');
+      for (const extra of sec.querySelectorAll<HTMLElement>('[data-extra-card]')) {
+        extra.hidden = true;
+      }
     }
     if (firmNotice && firmNoticeText) {
       firmNoticeText.textContent = `当前仅显示「${name}」负责的产品系列`;

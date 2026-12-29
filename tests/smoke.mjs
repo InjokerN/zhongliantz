@@ -296,7 +296,7 @@ try {
     assert.equal(await select('#group .company:visible').count(), 6);
     assert.match(
       await select('.category[href$="/pump/"]').innerText(),
-      /壹泵江湖.*众联智水/,
+      /壹泵江湖/,
     );
     const beforeSearch = await page.evaluate(() => ({
       clientW: document.documentElement.clientWidth,
@@ -316,8 +316,8 @@ try {
     assert.deepEqual(afterSearch, beforeSearch);
     for (const [q, name] of [
       ['水泵', '水泵系列'],
-      ['空气能', '家用空气源热泵'],
-      ['增压泵', '立式多级泵'],
+      ['空气能', '空气能集成系统一体机'],
+      ['增压泵', '变频不锈钢增压泵'],
       ['酒店热水', '酒店热水'],
       ['售后', '售后服务'],
     ]) {
@@ -334,7 +334,7 @@ try {
       await select('.results a[data-name]:visible').evaluateAll((els) =>
         els.slice(0, 4).map((el) => el.dataset.name),
       ),
-      ['水泵系列', '卧式离心泵', '立式多级泵', '热水循环泵'],
+      ['水泵系列', '不锈钢循环泵', '变频不锈钢增压泵', '热水循环泵'],
     );
     await select('#search input').fill('不锈钢水箱');
     assert.equal(await select('.results a[data-name]:visible').count(), 5);
@@ -360,13 +360,13 @@ try {
     await select('#modal-request input[name=person]').fill('测试客户');
     await select('#modal-request input[name=method]').fill('13800000000');
     await select('#modal-request textarea[name=message]').fill(
-      '想了解商用热水机组',
+      '想了解常温商用热水系列',
     );
     await select('#modal-request button[type=submit]').click();
     await select('#modal-result').waitFor();
     assert.match(
       await select('#modal-result textarea').inputValue(),
-      /商用热水机组/,
+      /常温商用热水系列/,
     );
     await select('#modal-result button').click();
     await page.keyboard.press('Escape');
@@ -381,7 +381,7 @@ try {
     if (width < 500) await page.keyboard.press('Escape');
     await select('.category').nth(1).click();
     await page.waitForURL('**/products/series/pump/');
-    assert.equal(await select('.item:visible').count(), 3);
+    assert.equal(await select('.item:visible').count(), 4);
     await select('.series-switch a[href$="/tank/"]').click();
     await page.waitForURL('**/products/series/tank/');
     assert.equal(await select('#p3').isVisible(), true);
@@ -403,16 +403,23 @@ try {
     assert.equal(await select('[data-series-filter]').count(), 7);
     assert.equal(await select('[data-index-series]').count(), 6);
     assert.equal(await select('[data-series-section]:visible').count(), 6);
-    assert.equal(await select('.item:visible').count(), 15);
-    await select('[data-series-filter="pump"]').click();
+    assert.equal(await select('.item:visible').count(), 22);
+    await select('[data-series-filter="heat"]').click();
     assert.equal(
-      await select('[data-series-filter="pump"]').getAttribute('aria-pressed'),
+      await select('[data-series-filter="heat"]').getAttribute('aria-pressed'),
       'true',
     );
     assert.equal(await select('[data-series-section]:visible').count(), 1);
-    assert.equal(await select('#sec-pump').isVisible(), true);
+    assert.equal(await select('#sec-heat').isVisible(), true);
+    assert.equal(await select('#sec-heat .item:visible').count(), 18);
+    assert.equal(
+      await select('[data-series-bottom-cta="heat"]').getAttribute('href'),
+      '/products/series/heat/',
+    );
     await select('[data-series-filter=""]').click();
     assert.equal(await select('[data-series-section]:visible').count(), 6);
+    assert.equal(await select('#sec-heat .item:visible').count(), 6);
+    assert.equal(await select('.item:visible').count(), 22);
     assert.equal(
       (await select('[data-series-cta="heat"]').textContent())?.trim(),
       '查看全部系列产品',
@@ -427,7 +434,7 @@ try {
     );
     assert.match(
       await select('#modal-request textarea[name=message]').inputValue(),
-      /酒店热水.*商用热水机组.*卧式离心泵.*保温水箱/,
+      /酒店热水.*常温商用热水系列.*不锈钢循环泵.*保温水箱/,
     );
     await page.keyboard.press('Escape');
     await select('#search-btn').click();
@@ -489,6 +496,25 @@ try {
       true,
     );
     await select('#solution-overview [data-sol-dot="0"]').click();
+    if (width <= 640) {
+      const solBtns = select('.sol-slide.is-active .sol-slide-actions .btn');
+      assert.equal(await solBtns.count(), 2);
+      const b0 = await solBtns.nth(0).boundingBox();
+      const b1 = await solBtns.nth(1).boundingBox();
+      assert.ok(b0 && b1, 'expected bounding boxes for .sol-slide-actions .btn');
+      assert.ok(
+        Math.abs(b0.y - b1.y) <= 2,
+        `expected solutions hero buttons on same row, got y=${b0.y}, ${b1.y}`,
+      );
+      assert.ok(
+        b1.x >= b0.x + b0.width - 1,
+        `expected second solutions hero button to the right of first`,
+      );
+      assert.ok(
+        b1.x + b1.width <= width,
+        `expected solutions hero buttons not to overflow viewport width ${width}`,
+      );
+    }
     if (width >= 961) {
       const solHeroBox = await select('.solutions-hero').boundingBox();
       const headerHeight = await select('header').evaluate(
@@ -874,67 +900,59 @@ try {
     assert.equal(await select('.parity-notice').count(), 1);
     assert.match(
       await select('.parity-notice').innerText(),
-      /众联智水.*壹泵江湖/,
+      /众联智水.*壹筒江湖.*梅森尼尔/,
     );
     assert.equal(
-      await select('.parity-notice a.parity-link').getAttribute('href'),
-      '/about/yibeng/',
+      await select('.parity-notice a.parity-link').first().getAttribute('href'),
+      '/about/yitong/',
     );
     await select('.company-head [data-open-contact]').click();
     await select('#contact-modal[open]').waitFor();
     await page.keyboard.press('Escape');
     assert.equal(await select('#contact-modal[open]').count(), 0);
-    await select('.parity-notice a.parity-link').click();
-    await page.waitForURL('**/about/yibeng/');
-    assert.equal(await select('.parity-notice').count(), 1);
-    assert.match(
-      await select('.parity-notice').innerText(),
-      /壹泵江湖.*众联智水/,
-    );
-    assert.equal(
-      await select('.parity-notice a.parity-link').getAttribute('href'),
-      '/about/zhishui/',
-    );
+    await page.goto('/about/yibeng/');
+    assert.equal(await select('.parity-notice').count(), 0);
     await select('.company-head [data-open-contact]').click();
     await select('#contact-modal[open]').waitFor();
     await page.keyboard.press('Escape');
     assert.equal(await select('#contact-modal[open]').count(), 0);
-    await page.goto('/products/series/pump/?company=zhishui');
-    await select('#p2').waitFor();
+    await page.goto('/products/series/heat/?company=zhishui');
+    await select('#p4').waitFor();
     await select('[data-company=zhishui][aria-pressed="true"]').waitFor();
-    await select('[data-subtype=transfer]').click();
+    assert.equal(await select('.item:visible').count(), 5);
+    await select('[data-subtype=heating]').click();
     assert.equal(await select('.item:visible').count(), 1);
-    await select('#p2 .ask').click();
+    await select('#p4 .ask').click();
     assert.match(
       await select('#modal-request textarea[name=message]').inputValue(),
-      /卧式离心泵.*众联智水/,
+      /空气源采暖变频机组.*众联智水/,
     );
     await page.keyboard.press('Escape');
-    await select('#p2 .view').click();
+    await select('#p4 .view').click();
     await page.waitForLoadState('networkidle');
     await select('.overview .btn[data-open-contact]').click();
     await select('#contact-modal[open]').waitFor();
     assert.match(
       await select('#modal-request textarea[name=message]').inputValue(),
-      /卧式离心泵.*众联智水/,
+      /空气源采暖变频机组.*众联智水/,
     );
     await page.keyboard.press('Escape');
     await select('.back').click();
-    await page.waitForURL('**/products/series/pump/?company=zhishui&sub=transfer#return-p2');
-    await select('#p2').waitFor();
+    await page.waitForURL('**/products/series/heat/?company=zhishui&sub=heating#return-p4');
+    await select('#p4').waitFor();
     await select('[data-company=zhishui][aria-pressed="true"]').waitFor();
     assert.equal(await select('.item:visible').count(), 1);
     await select('.reset').click();
-    assert.equal(await select('.item:visible').count(), 3);
-    await select('#cat-search input').fill('cp25');
+    assert.equal(await select('.item:visible').count(), 12);
+    await select('#cat-search input').fill('xhdl420');
     await select('#cat-search button').click();
     assert.equal(await select('.item:visible').count(), 1);
-    assert.equal(await select('#p2').isVisible(), true);
+    assert.equal(await select('#p4').isVisible(), true);
     await select('#cat-search input').fill('XX-000-none');
     await select('#cat-search button').click();
     assert.equal(await select('.empty').isVisible(), true);
     await select('.empty button').click();
-    assert.equal(await select('.item:visible').count(), 3);
+    assert.equal(await select('.item:visible').count(), 12);
     await page.goto('/products/#p7');
     await page.waitForURL('**/products/commercial-hot-water/');
     await page.goto('/products/?scene=hotel#scene-picker');
@@ -1053,6 +1071,25 @@ try {
         img.naturalWidth > 0,
     );
     assert.equal(casesBgLoaded, true);
+    if (width <= 640) {
+      const casesBtns = select('.cases-hero-actions .btn');
+      assert.equal(await casesBtns.count(), 2);
+      const b0 = await casesBtns.nth(0).boundingBox();
+      const b1 = await casesBtns.nth(1).boundingBox();
+      assert.ok(b0 && b1, 'expected bounding boxes for .cases-hero-actions .btn');
+      assert.ok(
+        Math.abs(b0.y - b1.y) <= 2,
+        `expected cases hero buttons on same row, got y=${b0.y}, ${b1.y}`,
+      );
+      assert.ok(
+        b1.x >= b0.x + b0.width - 1,
+        `expected second cases hero button to the right of first`,
+      );
+      assert.ok(
+        b1.x + b1.width <= width,
+        `expected cases hero buttons not to overflow viewport width ${width}`,
+      );
+    }
     if (width >= 961) {
       const casesHeroBox = await select('.cases-hero').boundingBox();
       const headerHeight = await select('header').evaluate(
@@ -1120,6 +1157,7 @@ try {
     );
     assert.equal(articleCoverLoaded, true);
     await page.goto('/products/modular-water-tank/');
+    assert.equal(await select('.enterprise').count(), 0);
     const productThumbCount = await select('[data-product-thumb]').count();
     assert.ok(productThumbCount >= 4, `expected >= 4 product thumbs, got ${productThumbCount}`);
     const beforeProdSrc = await select('#product-gallery-main').getAttribute('src');
@@ -1134,7 +1172,80 @@ try {
       (img) => img.complete && img.naturalWidth > 0,
     );
     assert.equal(skuPanelImgLoaded, true);
+    const skuInquiry = select('[data-sku-panel="1"] [data-open-contact]').first();
+    const skuDataItem = (await skuInquiry.getAttribute('data-item')) || '';
+    const skuHref = decodeURIComponent(
+      (await skuInquiry.getAttribute('href')) || '',
+    );
+    assert.match(skuDataItem, /WT-20000B/);
+    assert.match(skuHref, /WT-20000B/);
     assert.equal(await select('[data-related-next]').count(), 1);
+    await page.goto('/products/commercial-hot-water/');
+    assert.equal(await select('.enterprise').count(), 0);
+    assert.equal(await select('[data-sku-matrix]').count(), 1);
+    assert.equal(await select('[data-matrix-row]').count(), 8);
+    const hwColsToggle = select('[data-cols-toggle]');
+    if ((await hwColsToggle.count()) > 0) {
+      await hwColsToggle.click();
+      assert.equal(
+        await select('.matrix-table').getAttribute('data-cols-mode'),
+        'all',
+      );
+      await hwColsToggle.click();
+    }
+    const hwInquiry = select('[data-matrix-row] [data-open-contact]').first();
+    assert.match((await hwInquiry.getAttribute('data-item')) || '', /MS-SRD/);
+    assert.match(
+      decodeURIComponent((await hwInquiry.getAttribute('href')) || ''),
+      /MS-SRD/,
+    );
+    await page.goto('/products/circulation-pump/');
+    assert.equal(await select('.enterprise').count(), 0);
+    assert.equal(await select('[data-sku-matrix]').count(), 1);
+    assert.equal(await select('[data-matrix-row]').count(), 19);
+    const pumpFilterBtns = select('[data-matrix-filter="0"]');
+    if ((await pumpFilterBtns.count()) > 1) {
+      await pumpFilterBtns.nth(1).click();
+      const filteredPumpCount = await select('[data-matrix-row]:visible').count();
+      assert.ok(filteredPumpCount > 0 && filteredPumpCount < 19);
+      await pumpFilterBtns.first().click();
+      assert.equal(await select('[data-matrix-row]:visible').count(), 19);
+    }
+    assert.doesNotMatch((await select('main').innerText()) || '', /DPHm750/);
+    await page.goto('/products/yitong-jiyan-integrated-heater/');
+    assert.equal(await select('.enterprise').count(), 0);
+    assert.equal(await select('[data-sku-matrix]').count(), 1);
+    assert.equal(await select('[data-matrix-row]').count(), 3);
+    assert.equal(
+      await select('.matrix-table').getAttribute('data-cols-mode'),
+      'core',
+    );
+    await select('[data-cols-toggle]').click();
+    assert.equal(
+      await select('.matrix-table').getAttribute('data-cols-mode'),
+      'all',
+    );
+    if (width <= 375) {
+      const sw = await page.evaluate(
+        () => document.documentElement.scrollWidth,
+      );
+      assert.ok(sw <= width, `horizontal overflow on jiyan at ${width}px: ${sw}`);
+    }
+    await select('[data-view-switch="detail"]').click();
+    assert.equal(await select('[data-sku-tab]').count(), 3);
+    await select('[data-sku-tab="2"]').click();
+    assert.equal(await select('[data-sku-panel="2"]').isVisible(), true);
+    assert.equal(await select('[data-sku-panel="2"] .sku-media').count(), 0);
+    const jiyanInquiry = select('[data-sku-panel="2"] [data-open-contact]').first();
+    assert.match((await jiyanInquiry.getAttribute('data-item')) || '', /ZH-G10B/);
+    assert.match(
+      decodeURIComponent((await jiyanInquiry.getAttribute('href')) || ''),
+      /ZH-G10B/,
+    );
+    const jiyanHeroLoaded = await select('.display img').first().evaluate(
+      (img) => img.complete && img.naturalWidth > 0,
+    );
+    assert.equal(jiyanHeroLoaded, true);
     await page.goto('/products/horizontal-water-tank/');
     const horizontalImgLoaded = await select('.display img').first().evaluate(
       (img) => img.complete && img.naturalWidth > 0,
@@ -1164,14 +1275,14 @@ try {
   await fallback.waitForURL('**/contact/?**');
   await fallback.goto('/products/');
   assert.equal(await fallback.locator('[data-series-section]:visible').count(), 6);
-  assert.equal(await fallback.locator('.item:visible').count(), 15);
+  assert.equal(await fallback.locator('.item:visible').count(), 22);
   await fallback.goto('/products/series/tank/');
   assert.equal(await fallback.locator('.item:visible').count(), 6);
   await fallback.goto('/products/series/pump/');
-  assert.equal(await fallback.locator('.item:visible').count(), 3);
+  assert.equal(await fallback.locator('.item:visible').count(), 4);
   assert.equal(await fallback.locator('.toolbar').isVisible(), false);
   await fallback.locator('#p2 .view').click();
-  await fallback.waitForURL('**/products/horizontal-centrifugal-pump/');
+  await fallback.waitForURL('**/products/stainless-circulation-pump/');
   await fallback.locator('.overview .btn[data-open-contact]').click();
   await fallback.waitForURL('**/contact/?**');
   assert.equal(
