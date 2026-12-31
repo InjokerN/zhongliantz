@@ -1,10 +1,10 @@
 import { catalogProducts, catalogAliases } from './catalogProducts';
 
-const owner = '众联九洲';
+const owner = '众联九州';
 export const brand = {
-  name: '众联九洲',
+  name: '众联九州',
   owner,
-  shortName: '众联九洲',
+  shortName: '众联九州',
   endorsement: '能源与水系统产业生态',
   logo: '/logos/zhonglian-mark.webp',
   fullLogo: '/logos/zhonglian.webp',
@@ -199,7 +199,7 @@ export const companies: Company[] = [
     shortScope: '双源货盘 · 以旧换新 · 官方保修 · 师傅接单 · 合伙与兼职入驻',
     tagline: '集自有直供、行业严选现货集采、换新保修与同城师傅接单于一体的产业平台',
     profile:
-      '热泵侠是众联九洲打造的一站式能源与水系统产业互联网微信小程序平台，整合旗下自有产品直供与行业严选现货集采，提供以旧换新与官方产品保修服务，并开放兼职销售入驻、同城师傅即时接单与合伙人批量采购优惠体系。',
+      '热泵侠是众联九州打造的一站式能源与水系统产业互联网微信小程序平台，整合旗下自有产品直供与行业严选现货集采，提供以旧换新与官方产品保修服务，并开放兼职销售入驻、同城师傅即时接单与合伙人批量采购优惠体系。',
     highlights: [
       '聚合自有 5 企全系与严选行业口碑品牌集中备货直供，一站配齐现货直发',
       '打通以旧换新、官方产品保修与同城师傅即时接单履约闭环',
@@ -244,7 +244,7 @@ export const sampleContact = {
   email: '请通过在线需求单联系',
   address: '中国 · 众联智造产业园（办公地址更新中）',
   hours: '工作日 08:30–17:30',
-  wechat: '众联九洲',
+  wechat: '众联九州',
 };
 
 export type ContactFieldKey = 'phone' | 'email' | 'address' | 'hours' | 'wechat';
@@ -295,7 +295,7 @@ export const pages = {
   home: {
     name: '首页',
     en: 'ENERGY & WATER',
-    desc: '众联九洲聚焦能源与水系统产业，统筹 5 家实业企业与热泵侠产业集成平台，提供热泵、水泵、水箱、电控、太阳能和光伏产品选型与项目配套服务。',
+    desc: '众联九州聚焦能源与水系统产业，统筹 5 家实业企业与热泵侠产业集成平台，提供热泵、水泵、水箱、电控、太阳能和光伏产品选型与项目配套服务。',
   },
   platform: {
     name: '产业平台',
@@ -325,7 +325,7 @@ export const pages = {
   about: {
     name: '关于我们',
     en: 'ABOUT US',
-    desc: '了解众联九洲的产业布局，以及旗下 5 家实业企业与热泵侠产业集成平台的协同分工。',
+    desc: '了解众联九州的产业布局，以及旗下 5 家实业企业与热泵侠产业集成平台的协同分工。',
   },
   contact: {
     name: '联系我们',
@@ -1366,8 +1366,8 @@ export interface SynergyStep {
 export const synergySteps: SynergyStep[] = [
   {
     step: '01',
-    title: '众联九洲统筹协同',
-    desc: '众联九洲统筹旗下 5 家实业企业与热泵侠产业集成平台，围绕能源与水系统梳理业务分工与跨企资源衔接。',
+    title: '众联九州统筹协同',
+    desc: '众联九州统筹旗下 5 家实业企业与热泵侠产业集成平台，围绕能源与水系统梳理业务分工与跨企资源衔接。',
   },
   {
     step: '02',
@@ -1492,7 +1492,7 @@ export const searchItems = [
       brand.shortName,
       brand.endorsement,
       ...brand.channels,
-      '众联九洲 旗下企业 产业平台 关于我们',
+      '众联九州 旗下企业 产业平台 关于我们',
     ].join(' '),
   },
   ...companies.map((c) => ({

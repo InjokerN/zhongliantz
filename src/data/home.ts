@@ -71,8 +71,8 @@ export const heroSlides: HeroSlide[] = [
     wideImage: '/hero-campus.webp',
     imageWidth: 1344,
     imageHeight: 756,
-    alt: '众联九洲清洁能源与水系统智慧制造产业基地示意',
-    primaryCta: { label: '了解众联九洲', href: '/about/' },
+    alt: '众联九州清洁能源与水系统智慧制造产业基地示意',
+    primaryCta: { label: '了解众联九州', href: '/about/' },
     secondaryCta: { label: '浏览工程案例', href: '/cases/', icon: 'right' },
   },
 ];
