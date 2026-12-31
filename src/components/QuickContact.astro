@@ -151,7 +151,19 @@ import X from 'lucide-astro/X';
   onScroll();
   toTop.addEventListener('click', () => togglePanel());
 
-  // Local preview only. Replace this composer with the live chat provider on integration.
+  // Local preview fallback when Chaport live chat is not loaded.
+  const chaportApi = (window as Window & {
+    chaport?: { on?: (event: string, cb: () => void) => void };
+  }).chaport;
+  if (chaportApi?.on) {
+    chaportApi.on('ready', () => {
+      rail.classList.add('has-chaport');
+      if (current?.getAttribute('aria-controls') === 'quick-chat') {
+        togglePanel();
+      }
+    });
+  }
+
   input.addEventListener('input', () => {
     send.disabled = !input.value.trim();
   });
@@ -179,6 +191,14 @@ import X from 'lucide-astro/X';
     display: flex;
     align-items: center;
     gap: 12px;
+  }
+  aside.has-chaport {
+    right: max(96px, calc(env(safe-area-inset-right) + 88px));
+    bottom: max(25px, env(safe-area-inset-bottom));
+  }
+  aside.has-chaport .launcher,
+  aside.has-chaport #quick-chat {
+    display: none;
   }
   .tools,
   .launcher,
@@ -390,6 +410,10 @@ import X from 'lucide-astro/X';
       --offset: max(12px, env(safe-area-inset-bottom));
       right: max(14px, env(safe-area-inset-right));
       gap: 9px;
+    }
+    aside.has-chaport {
+      right: max(88px, calc(env(safe-area-inset-right) + 80px));
+      bottom: max(26px, env(safe-area-inset-bottom));
     }
     .tool {
       width: 44px;
