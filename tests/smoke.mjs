@@ -10,6 +10,33 @@ try {
     baseURL: process.env.BASE_URL || 'http://127.0.0.1:4321',
   });
   const page = await context.newPage();
+  let inquiryMockMode = 'ok';
+  await page.route('https://inquiry.siarete.com/**', async (route) => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') {
+      await route.fulfill({
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        },
+      });
+      return;
+    }
+    if (inquiryMockMode === 'ok') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json; charset=utf-8',
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+        },
+        body: JSON.stringify({ ok: true }),
+      });
+      return;
+    }
+    await route.abort('failed');
+  });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('response', (r) => {
@@ -107,6 +134,16 @@ try {
       (await page.locator('footer').textContent()) || '',
       /从单品选型到系统配套/,
     );
+    assert.equal(await page.locator('footer a[href*="image-credits"]').count(), 0);
+    const footerText = (await page.locator('footer').textContent()) || '';
+    const copyrightText =
+      (await page.locator('footer .copyright').textContent()) || '';
+    assert.doesNotMatch(footerText, /图片来源/);
+    assert.match(copyrightText, /众联九州/);
+    assert.match(copyrightText, /保留所有权利/);
+    assert.match(footerText, /\+86 19973133701/);
+    assert.match(footerText, /2697577662@qq\.com/);
+    assert.match(footerText, /湖南省长沙市长沙县安沙镇宋水公路环风环保产业园301/);
     for (const width of [320, 375, 430, 640, 768, 960, 961, 1024, 1280, 1920]) {
       await page.setViewportSize({ width, height: 850 });
       const sw = await page.evaluate(
@@ -363,6 +400,7 @@ try {
       })),
       beforeContactModal,
     );
+    inquiryMockMode = 'ok';
     await select('#modal-request input[name=person]').fill('测试客户');
     await select('#modal-request input[name=method]').fill('13800000000');
     await select('#modal-request textarea[name=message]').fill(
@@ -370,11 +408,29 @@ try {
     );
     await select('#modal-request button[type=submit]').click();
     await select('#modal-result').waitFor();
+    await select('#modal-result .submit-banner.is-success').waitFor();
+    assert.match(
+      (await select('#modal-result .submit-banner.is-success').textContent()) || '',
+      /已提交成功/,
+    );
+    assert.equal(await select('#modal-result .fallback-box').isVisible(), false);
+    assert.equal(
+      await select('#modal-request textarea[name=message]').inputValue(),
+      '',
+    );
+    inquiryMockMode = 'fail';
+    await select('#modal-request textarea[name=message]').fill(
+      '想了解常温商用热水系列',
+    );
+    await select('#modal-request button[type=submit]').click();
+    await select('#modal-result .submit-banner.is-fallback').waitFor();
+    assert.equal(await select('#modal-result .fallback-box').isVisible(), true);
     assert.match(
       await select('#modal-result textarea').inputValue(),
       /常温商用热水系列/,
     );
-    await select('#modal-result button').click();
+    await select('#modal-result .fallback-box button').click();
+    inquiryMockMode = 'ok';
     await page.keyboard.press('Escape');
     assert.equal(await select('#contact-modal[open]').count(), 0);
     if (width < 500) {
@@ -462,12 +518,22 @@ try {
       await select('#request textarea[name=message]').inputValue(),
       /保温水箱/,
     );
+    inquiryMockMode = 'fail';
     await select('#request button[type=submit]').click();
-    await select('#result button').click();
+    await select('#result .fallback-box').waitFor();
+    await select('#result .fallback-box button').click();
     assert.match(
       await page.evaluate(() => navigator.clipboard.readText()),
       /保温水箱/,
     );
+    inquiryMockMode = 'ok';
+    await select('#request button[type=submit]').click();
+    await select('#result .submit-banner.is-success').waitFor();
+    assert.match(
+      (await select('#result .submit-banner.is-success').textContent()) || '',
+      /已提交成功/,
+    );
+    assert.equal(await select('#result .fallback-box').isVisible(), false);
     await select('[data-topic-pill="项目配套"]').click();
     assert.equal(
       await select('#request select[name=topic]').inputValue(),

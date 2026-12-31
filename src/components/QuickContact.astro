@@ -28,7 +28,7 @@ import X from 'lucide-astro/X';
       </button>
     </div>
     {contact.phone ? (
-      <a href={'tel:' + contact.phone}>{contact.phone}</a>
+      <a href={'tel:' + contact.phone.replace(/\s+/g, '')}>{contact.phone}</a>
     ) : (
       <>
         <b>{sampleContact.phone}</b>
@@ -178,8 +178,9 @@ import X from 'lucide-astro/X';
   #quick-phone a {
     display: block;
     color: var(--accent);
-    font-size: 25px;
+    font-size: 22px;
     font-weight: bold;
+    white-space: nowrap;
     margin: 6px 0 10px;
   }
   .qr-slot {

@@ -84,3 +84,60 @@ export async function copyInquiryPreview(
     return '已选中需求单，请手动复制。';
   }
 }
+
+export interface InquirySubmitPayload {
+  topic: string;
+  person?: string;
+  method?: string;
+  message: string;
+  pageUrl?: string;
+  website?: string;
+}
+
+export type InquirySubmitResult =
+  | { ok: true }
+  | { ok: false; error: string; isServerError?: boolean };
+
+export async function submitInquiry(
+  endpoint: string | undefined,
+  payload: InquirySubmitPayload,
+): Promise<InquirySubmitResult> {
+  const url = (endpoint || '').trim();
+  if (!url) {
+    return {
+      ok: false,
+      error: '在线提交暂不可用，已为您整理好需求单，可直接复制或通过邮箱发送：',
+    };
+  }
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 12000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    const data = (await res.json().catch(() => null)) as {
+      ok?: boolean;
+      error?: string;
+    } | null;
+    if (res.ok && data && data.ok === true) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      error:
+        (data && data.error) ||
+        '在线提交暂不可用，已为您整理好需求单，可直接复制或通过邮箱发送：',
+      isServerError: Boolean(data && data.error),
+    };
+  } catch {
+    return {
+      ok: false,
+      error: '在线提交暂不可用，已为您整理好需求单，可直接复制或通过邮箱发送：',
+    };
+  } finally {
+    window.clearTimeout(timer);
+  }
+}

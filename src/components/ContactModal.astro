@@ -38,7 +38,10 @@ const demo = !contact.phone && !contact.email && !contact.address;
           <>
             {contact.phone && (
               <div>
-                咨询电话 <a href={'tel:' + contact.phone}>{contact.phone}</a>
+                咨询电话{' '}
+                <a href={'tel:' + contact.phone.replace(/\s+/g, '')}>
+                  {contact.phone}
+                </a>
               </div>
             )}
             {contact.email && (
@@ -63,6 +66,7 @@ const demo = !contact.phone && !contact.email && !contact.address;
         id="modal-request"
         data-brand={brand.name}
         data-email={contact.email}
+        data-endpoint={contact.inquiryEndpoint}
       >
         <h3>咨询需求单</h3>
         <label>
@@ -104,32 +108,38 @@ const demo = !contact.phone && !contact.email && !contact.address;
             maxlength="1500"
           ></textarea>
         </label>
+        <div class="hp-field" aria-hidden="true">
+          <label>
+            请留空
+            <input type="text" name="website" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
         <p class="hint">
-          内容仅在本机整理。
-          {contact.email
-            ? '生成后可通过邮件客户端发送。'
-            : '生成后可复制给业务联系人，当前页面不会发送或保存您的信息。'}
+          提交后将直接推送至众联九州客服团队；如遇网络波动，会自动生成需求单供您一键复制或通过邮箱发送。
         </p>
         <button class="btn" type="submit">
-          生成需求单 <ArrowRight size={18} />
+          <span data-submit-label>提交咨询</span> <ArrowRight size={18} />
         </button>
         <div hidden id="modal-result">
-          <label>
-            需求单摘要<textarea rows="6" readonly></textarea>
-          </label>
-          <div class="send">
-            <button type="button" class="link">
-              <Copy size={17} />
-              复制需求单
-            </button>
-            {contact.email && (
-              <a class="link">
-                <Mail size={17} />
-                打开邮箱发送
-              </a>
-            )}
+          <div class="submit-banner" hidden role="status" aria-live="polite"></div>
+          <div class="fallback-box" hidden>
+            <label>
+              需求单摘要<textarea rows="6" readonly></textarea>
+            </label>
+            <div class="send">
+              <button type="button" class="link">
+                <Copy size={17} />
+                复制需求单
+              </button>
+              {contact.email && (
+                <a class="link">
+                  <Mail size={17} />
+                  打开邮箱发送
+                </a>
+              )}
+            </div>
+            <p class="copy-status" role="status" aria-live="polite"></p>
           </div>
-          <p role="status" aria-live="polite"></p>
         </div>
       </form>
     </div>
@@ -143,6 +153,7 @@ const demo = !contact.phone && !contact.email && !contact.address;
     copyInquiryPreview,
     formatInquiryText,
     mergePrefillMessage,
+    submitInquiry,
     validateInquiryMessage,
   } from '../scripts/inquiry';
 
@@ -154,13 +165,26 @@ const demo = !contact.phone && !contact.email && !contact.address;
       'textarea[name=message]',
     )!;
     const result = dialog.querySelector<HTMLElement>('#modal-result')!;
+    const submitBanner = result.querySelector<HTMLElement>('.submit-banner')!;
+    const fallbackBox = result.querySelector<HTMLElement>('.fallback-box')!;
     const preview = result.querySelector('textarea')!;
-    const status = result.querySelector('p')!;
+    const status = result.querySelector<HTMLElement>('.copy-status')!;
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const submitLabel = submitBtn.querySelector<HTMLElement>('[data-submit-label]')!;
 
     // 切换产品时替换预填内容，保留用户自己输入的补充说明。
     let generated = '';
     const hasInlineRequest = () =>
       Boolean(document.querySelector<HTMLFormElement>('#request'));
+
+    const resetResult = () => {
+      result.hidden = true;
+      submitBanner.hidden = true;
+      submitBanner.textContent = '';
+      submitBanner.className = 'submit-banner';
+      fallbackBox.hidden = true;
+      status.textContent = '';
+    };
 
     const open = (opts?: { topic?: string; item?: string }) => {
       if (hasInlineRequest()) {
@@ -178,8 +202,7 @@ const demo = !contact.phone && !contact.email && !contact.address;
       generated = merged.generated;
       description.value = merged.value;
       description.setCustomValidity('');
-      result.hidden = true;
-      status.textContent = '';
+      resetResult();
       for (const other of document.querySelectorAll<HTMLDialogElement>(
         'dialog[open]',
       )) {
@@ -218,10 +241,9 @@ const demo = !contact.phone && !contact.email && !contact.address;
 
     form.addEventListener('input', () => {
       description.setCustomValidity('');
-      result.hidden = true;
-      status.textContent = '';
+      resetResult();
     });
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const error = validateInquiryMessage(description.value);
       if (error) {
@@ -230,24 +252,59 @@ const demo = !contact.phone && !contact.email && !contact.address;
         return;
       }
       const data = new FormData(form);
-      preview.value = formatInquiryText({
-        brand: form.dataset.brand || '',
-        topic: topic.value,
-        person: String(data.get('person') || ''),
-        method: String(data.get('method') || ''),
-        message: description.value,
-      });
-      const mail = result.querySelector('a');
-      const mailHref = buildMailtoHref(
-        form.dataset.email,
-        topic.value,
-        preview.value,
-      );
-      if (mail && mailHref) mail.href = mailHref;
-      result.hidden = false;
-      preview.focus({ preventScroll: true });
+      const person = String(data.get('person') || '');
+      const method = String(data.get('method') || '');
+      const website = String(data.get('website') || '');
+      const message = description.value;
+
+      submitBtn.disabled = true;
+      submitLabel.textContent = '正在提交...';
+      resetResult();
+      try {
+        const res = await submitInquiry(form.dataset.endpoint, {
+          topic: topic.value,
+          person,
+          method,
+          message,
+          pageUrl: location.href,
+          website,
+        });
+        if (res.ok) {
+          submitBanner.textContent = '已提交成功！客服团队已收到通知，将尽快与您联系。';
+          submitBanner.className = 'submit-banner is-success';
+          submitBanner.hidden = false;
+          fallbackBox.hidden = true;
+          result.hidden = false;
+          description.value = '';
+          generated = '';
+        } else {
+          submitBanner.textContent = res.error;
+          submitBanner.className = 'submit-banner is-fallback';
+          submitBanner.hidden = false;
+          preview.value = formatInquiryText({
+            brand: form.dataset.brand || '',
+            topic: topic.value,
+            person,
+            method,
+            message,
+          });
+          const mail = result.querySelector('a');
+          const mailHref = buildMailtoHref(
+            form.dataset.email,
+            topic.value,
+            preview.value,
+          );
+          if (mail && mailHref) mail.href = mailHref;
+          fallbackBox.hidden = false;
+          result.hidden = false;
+          preview.focus({ preventScroll: true });
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitLabel.textContent = '提交咨询';
+      }
     });
-    result.querySelector('button')!.addEventListener('click', async () => {
+    fallbackBox.querySelector('button')!.addEventListener('click', async () => {
       status.textContent = await copyInquiryPreview(preview);
     });
   }
@@ -397,15 +454,52 @@ const demo = !contact.phone && !contact.email && !contact.address;
   .hint {
     margin: 12px 0 18px;
   }
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  button[disabled] {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+  #modal-result {
+    margin-top: 18px;
+  }
+  .submit-banner {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    border: 1px solid transparent;
+  }
+  .submit-banner.is-success {
+    background: #eef8f2;
+    color: #146c43;
+    border-color: #b7e4c7;
+  }
+  .submit-banner.is-fallback {
+    background: #fff7e6;
+    color: #8a5300;
+    border-color: #ffd591;
+    margin-bottom: 12px;
+  }
+  .fallback-box[hidden],
+  .submit-banner[hidden] {
+    display: none;
+  }
   .send {
     display: flex;
     gap: 20px;
     margin: 14px 0;
   }
-  .send p {
+  .copy-status {
     margin-top: 8px;
     font-size: 13px;
-    color: var(--gray);
+    color: var(--accent);
+    min-height: 1.4em;
   }
   @media (max-width: 740px) {
     .modal-grid {

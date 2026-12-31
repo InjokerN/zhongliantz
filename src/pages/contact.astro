@@ -43,7 +43,7 @@ const channelRows = [
 ];
 
 const contactBoundaries = [
-  '本地整理：需求单仅在当前浏览器中生成，不会自动上传至服务器或留存您的输入记录。',
+  '直达团队：提交后将通过加密通道实时推送至众联九州客服团队，仅用于本次业务对接与回联，不作他用。',
   '服务提示：如需产品选型、工程配套、渠道合作或售后服务，欢迎直接填写下方需求单快速整理并对接相关团队。',
   '品类对接：水泵业务由壹泵江湖承接，热泵业务由梅森尼尔、众联智水与壹筒江湖（空气能热水一体机）按产品归属对接，已有意向企业可在需求描述中注明。',
   '多企协同：涉及热泵、水泵、水箱、电控、太阳能或光伏多品类配套时，可一次写明场景与参数。',
@@ -133,11 +133,12 @@ const contactBoundaries = [
         class="request-card"
         data-brand={brand.name}
         data-email={contact.email}
+        data-endpoint={contact.inquiryEndpoint}
         data-enter
       >
         <div class="request-head">
           <h3>咨询需求单</h3>
-          <span class="request-sub">填写要点并生成结构化文本，便于快速对接</span>
+          <span class="request-sub">填写要点后直接提交，实时通知众联九州客服团队</span>
         </div>
 
         <div class="topic-pills-wrap" hidden>
@@ -225,11 +226,15 @@ const contactBoundaries = [
           ></textarea>
         </label>
 
+        <div class="hp-field" aria-hidden="true">
+          <label>
+            请留空
+            <input type="text" name="website" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+
         <p class="hint">
-          内容仅在本机整理。
-          {contact.email
-            ? '生成后可一键复制或通过邮件客户端发送。'
-            : '生成后可复制给业务联系人，当前页面不会发送或保存您的信息。'}
+          提交后将直接推送至众联九州客服团队；如遇网络波动，会自动生成需求单供您一键复制或通过邮箱发送。
         </p>
 
         <noscript>
@@ -239,27 +244,30 @@ const contactBoundaries = [
         </noscript>
 
         <button class="btn" type="submit">
-          生成需求单 <ArrowRight size={18} />
+          <span data-submit-label>提交咨询</span> <ArrowRight size={18} />
         </button>
 
         <div hidden id="result" class="result-card">
-          <label class="field-label result-label">
-            需求单摘要
-            <textarea rows="6" readonly></textarea>
-          </label>
-          <div class="send">
-            <button type="button" class="copy-btn">
-              <Copy size={16} />
-              复制需求单
-            </button>
-            {contact.email && (
-              <a class="link">
-                <Mail size={16} />
-                打开邮箱发送
-              </a>
-            )}
+          <div class="submit-banner" hidden role="status" aria-live="polite"></div>
+          <div class="fallback-box" hidden>
+            <label class="field-label result-label">
+              需求单摘要
+              <textarea rows="6" readonly></textarea>
+            </label>
+            <div class="send">
+              <button type="button" class="copy-btn">
+                <Copy size={16} />
+                复制需求单
+              </button>
+              {contact.email && (
+                <a class="link">
+                  <Mail size={16} />
+                  打开邮箱发送
+                </a>
+              )}
+            </div>
+            <p class="copy-status" role="status" aria-live="polite"></p>
           </div>
-          <p class="copy-status" role="status" aria-live="polite"></p>
         </div>
       </form>
     </div>
@@ -332,10 +340,10 @@ const contactBoundaries = [
         <div class="boundary-head">
           <span class="boundary-title">
             <Info size={16} aria-hidden="true" />
-            本地整理与信息边界说明
+            咨询提交与信息说明
           </span>
           <span class="boundary-note">
-            当前页面不采集或上传表单数据，正式联系方式以已配置实项为准
+            表单提交后实时推送至客服团队，网络异常时自动切换为本地复制或邮件兜底
           </span>
         </div>
         <ul class="boundary-list">
@@ -358,6 +366,7 @@ const contactBoundaries = [
     copyInquiryPreview,
     formatInquiryText,
     mergePrefillMessage,
+    submitInquiry,
     validateInquiryMessage,
   } from '../scripts/inquiry';
 
@@ -375,10 +384,23 @@ const contactBoundaries = [
   );
   const guideTopicBadge = form.querySelector<HTMLElement>('[data-guide-topic]');
   const result = document.querySelector<HTMLElement>('#result')!;
+  const submitBanner = result.querySelector<HTMLElement>('.submit-banner')!;
+  const fallbackBox = result.querySelector<HTMLElement>('.fallback-box')!;
   const preview = result.querySelector('textarea')!;
-  const status = result.querySelector<HTMLElement>('[role="status"]')!;
+  const status = result.querySelector<HTMLElement>('.copy-status')!;
+  const submitBtn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const submitLabel = submitBtn.querySelector<HTMLElement>('[data-submit-label]')!;
 
   let generated = '';
+
+  function resetResult() {
+    result.hidden = true;
+    submitBanner.hidden = true;
+    submitBanner.textContent = '';
+    submitBanner.className = 'submit-banner';
+    fallbackBox.hidden = true;
+    status.textContent = '';
+  }
 
   function syncTopicUI() {
     const current = topic.value;
@@ -408,8 +430,7 @@ const contactBoundaries = [
       description.value = merged.value;
     }
     description.setCustomValidity('');
-    result.hidden = true;
-    status.textContent = '';
+    resetResult();
     syncTopicUI();
   }
 
@@ -429,15 +450,13 @@ const contactBoundaries = [
       if (!next) return;
       applyTopicOption(topic, next);
       syncTopicUI();
-      result.hidden = true;
-      status.textContent = '';
+      resetResult();
     });
   }
 
   topic.addEventListener('change', () => {
     syncTopicUI();
-    result.hidden = true;
-    status.textContent = '';
+    resetResult();
   });
 
   document.addEventListener('contact:focus', (e) => {
@@ -456,11 +475,10 @@ const contactBoundaries = [
 
   form.addEventListener('input', () => {
     description.setCustomValidity('');
-    result.hidden = true;
-    status.textContent = '';
+    resetResult();
   });
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const error = validateInquiryMessage(description.value);
     if (error) {
@@ -469,26 +487,62 @@ const contactBoundaries = [
       return;
     }
     const data = new FormData(form);
-    preview.value = formatInquiryText({
-      brand: form.dataset.brand || '',
-      topic: topic.value,
-      person: String(data.get('person') || ''),
-      method: String(data.get('method') || ''),
-      message: description.value,
-    });
-    const mail = result.querySelector('a');
-    const mailHref = buildMailtoHref(
-      form.dataset.email,
-      topic.value,
-      preview.value,
-    );
-    if (mail && mailHref) mail.href = mailHref;
-    result.hidden = false;
-    preview.focus({ preventScroll: true });
-    result.scrollIntoView({ block: 'nearest' });
+    const person = String(data.get('person') || '');
+    const method = String(data.get('method') || '');
+    const website = String(data.get('website') || '');
+    const message = description.value;
+
+    submitBtn.disabled = true;
+    submitLabel.textContent = '正在提交...';
+    resetResult();
+    try {
+      const res = await submitInquiry(form.dataset.endpoint, {
+        topic: topic.value,
+        person,
+        method,
+        message,
+        pageUrl: location.href,
+        website,
+      });
+      if (res.ok) {
+        submitBanner.textContent = '已提交成功！客服团队已收到通知，将尽快与您联系。';
+        submitBanner.className = 'submit-banner is-success';
+        submitBanner.hidden = false;
+        fallbackBox.hidden = true;
+        result.hidden = false;
+        description.value = '';
+        generated = '';
+        result.scrollIntoView({ block: 'nearest' });
+      } else {
+        submitBanner.textContent = res.error;
+        submitBanner.className = 'submit-banner is-fallback';
+        submitBanner.hidden = false;
+        preview.value = formatInquiryText({
+          brand: form.dataset.brand || '',
+          topic: topic.value,
+          person,
+          method,
+          message,
+        });
+        const mail = result.querySelector('a');
+        const mailHref = buildMailtoHref(
+          form.dataset.email,
+          topic.value,
+          preview.value,
+        );
+        if (mail && mailHref) mail.href = mailHref;
+        fallbackBox.hidden = false;
+        result.hidden = false;
+        preview.focus({ preventScroll: true });
+        result.scrollIntoView({ block: 'nearest' });
+      }
+    } finally {
+      submitBtn.disabled = false;
+      submitLabel.textContent = '提交咨询';
+    }
   });
 
-  result.querySelector('button')!.addEventListener('click', async () => {
+  result.querySelector('.copy-btn')!.addEventListener('click', async () => {
     status.textContent = await copyInquiryPreview(preview);
   });
 
@@ -853,12 +907,45 @@ const contactBoundaries = [
     color: var(--ink);
   }
 
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  button[disabled] {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
   .result-card {
     margin-top: 22px;
     padding: 18px 20px;
     background: var(--soft);
     border: 1px solid var(--line);
     border-radius: 10px;
+  }
+  .submit-banner {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    border: 1px solid transparent;
+  }
+  .submit-banner.is-success {
+    background: #eef8f2;
+    color: #146c43;
+    border-color: #b7e4c7;
+  }
+  .submit-banner.is-fallback {
+    background: #fff7e6;
+    color: #8a5300;
+    border-color: #ffd591;
+    margin-bottom: 14px;
+  }
+  .fallback-box[hidden],
+  .submit-banner[hidden] {
+    display: none;
   }
   .result-label {
     margin-top: 0;

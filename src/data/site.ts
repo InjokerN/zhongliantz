@@ -230,9 +230,10 @@ export function companiesFor(type: string) {
 export const contact = {
   // 企业微信二维码图片路径：填入后显示在右下角「咨询电话」面板与联系我们页中，供客户扫码联系业务人员
   wechatQR: '',
-  phone: '',
-  email: '',
-  address: '',
+  inquiryEndpoint: 'https://inquiry.siarete.com',
+  phone: '+86 19973133701',
+  email: '2697577662@qq.com',
+  address: '湖南省长沙市长沙县安沙镇宋水公路环风环保产业园301',
   hours: '',
   wechat: '',
   icp: '',
@@ -263,7 +264,7 @@ export function resolveContactField(
   if (raw) {
     const href =
       key === 'phone'
-        ? 'tel:' + raw
+        ? 'tel:' + raw.replace(/\s+/g, '')
         : key === 'email'
           ? 'mailto:' + raw
           : undefined;
@@ -283,7 +284,10 @@ export function contactChannelStatus() {
   const values = Object.values(fields);
   const hasReal =
     values.some((f) => !f.isSample) || Boolean(contact.wechatQR.trim());
-  const allReal = values.every((f) => !f.isSample);
+  const allReal =
+    !fields.phone.isSample &&
+    !fields.email.isSample &&
+    !fields.address.isSample;
   return {
     fields,
     hasReal,
