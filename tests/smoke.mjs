@@ -466,6 +466,18 @@ try {
     assert.equal(await select('[data-index-series]').count(), 6);
     assert.equal(await select('[data-series-section]:visible').count(), 6);
     assert.equal(await select('.item:visible').count(), 22);
+    assert.equal(await select('.item .variant-tag').count(), 0);
+    assert.equal(await select('.item p').count(), 0);
+    if (width <= 640) {
+      assert.equal(await select('.item:visible dl').first().isVisible(), false);
+      const b0 = await select('.item:visible').nth(0).boundingBox();
+      const b1 = await select('.item:visible').nth(1).boundingBox();
+      assert.ok(b0 && b1, '/products/ first two visible cards bounding boxes');
+      assert.ok(
+        Math.abs(b0.y - b1.y) <= 2 && b1.x >= b0.x + b0.width - 1,
+        `/products/ mobile 2-col expected same row: b0=${JSON.stringify(b0)} b1=${JSON.stringify(b1)}`,
+      );
+    }
     await select('[data-series-filter="heat"]').click();
     assert.equal(
       await select('[data-series-filter="heat"]').getAttribute('aria-pressed'),
@@ -999,6 +1011,18 @@ try {
     await select('#p4').waitFor();
     await select('[data-company=zhishui][aria-pressed="true"]').waitFor();
     assert.equal(await select('.item:visible').count(), 5);
+    assert.equal(await select('.item .variant-tag').count(), 0);
+    assert.equal(await select('.item p').count(), 0);
+    if (width <= 640) {
+      assert.equal(await select('.item:visible dl').first().isVisible(), false);
+      const b0 = await select('.item:visible').nth(0).boundingBox();
+      const b1 = await select('.item:visible').nth(1).boundingBox();
+      assert.ok(b0 && b1, '/products/series/heat/ first two visible cards bounding boxes');
+      assert.ok(
+        Math.abs(b0.y - b1.y) <= 2 && b1.x >= b0.x + b0.width - 1,
+        `/products/series/heat/ mobile 2-col expected same row: b0=${JSON.stringify(b0)} b1=${JSON.stringify(b1)}`,
+      );
+    }
     await select('[data-subtype=heating]').click();
     assert.equal(await select('.item:visible').count(), 1);
     await select('#p4 .ask').click();

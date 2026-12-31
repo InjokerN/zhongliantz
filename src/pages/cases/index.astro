@@ -1242,9 +1242,42 @@ const usedCategories = categories.filter((cat) =>
     .equip-summary b {
       font-size: 13px;
     }
-    .featured-pair,
-    .case-grid {
+    .featured-pair {
       grid-template-columns: 1fr;
+    }
+    .case-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .case-grid .card-scale,
+    .case-grid .card-cats {
+      display: none;
+    }
+    .case-grid .card-industry {
+      font-size: 11px;
+      padding: 2px 7px;
+      top: 8px;
+      left: 8px;
+    }
+    .case-grid .card-body {
+      padding: 10px 10px 11px;
+      gap: 8px;
+    }
+    .case-grid .card-body h3 {
+      font-size: 14px;
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .case-grid .card-foot {
+      padding-top: 8px;
+      margin-top: auto;
+    }
+    .case-grid .card-meta {
+      font-size: 11.5px;
+      gap: 4px;
     }
     .hero-metrics,
     .featured-metrics {

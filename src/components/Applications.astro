@@ -1,6 +1,12 @@
 ---
 import Title from './Title.astro';
-import { productImage, productPath, solutionPath, scenes, products } from '../data/site';
+import {
+  productImage,
+  productPath,
+  solutionPath,
+  scenes,
+  products,
+} from '../data/site';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 ---
@@ -36,25 +42,36 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
             alt={s.name + '应用场景示意'}
           />
           <div class="description">
-            <h3>{s.title}</h3>
-            <p>{s.intro}</p>
-            <h4>推荐设备组合</h4>
-            <div class="equipment">
-              {s.products.map((id) => {
-                const prod = products.find((p) => p.id === id)!;
-                return (
-                  <a href={productPath(id)}>
-                    <img
-                      src={productImage(prod)}
-                      alt=""
-                      width="70"
-                      height="70"
-                      loading="lazy"
-                    />
-                    {prod.name}
-                  </a>
-                );
-              })}
+            <div class="scene-copy">
+              <h3>{s.title}</h3>
+              <p>{s.intro}</p>
+            </div>
+            <div class="equipment-block">
+              <div class="equipment-head">
+                <h4>推荐设备组合</h4>
+                <span class="equip-count">3 款核心配套</span>
+              </div>
+              <div class="equipment">
+                {s.products.map((id, idx) => {
+                  const prod = products.find((p) => p.id === id)!;
+                  const num = String(idx + 1).padStart(2, '0');
+                  return (
+                    <a href={productPath(id)}>
+                      <span class="equip-thumb">
+                        <img
+                          src={productImage(prod)}
+                          alt=""
+                          width="240"
+                          height="160"
+                          loading="lazy"
+                        />
+                        <span class="equip-index">{num}</span>
+                      </span>
+                      <span class="equip-name">{prod.name}</span>
+                    </a>
+                  );
+                })}
+              </div>
             </div>
             <div class="scene-actions">
               <a class="btn" href={solutionPath(s.id)}>
@@ -151,8 +168,10 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     overflow: hidden;
-    border-radius: 12px;
+    border-radius: 14px;
     background: white;
+    border: 1px solid #e6edf5;
+    box-shadow: 0 16px 40px -22px rgba(17, 36, 62, 0.12);
   }
   .application {
     grid-area: 1/1;
@@ -168,23 +187,65 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
   .application > img {
     width: 100%;
     height: 100%;
+    display: block;
     object-fit: cover;
     min-height: 0;
   }
   .description {
-    padding: clamp(28px, 3vw, 54px);
-    align-self: center;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(22px, 2.2vw, 32px) clamp(24px, 2.5vw, 36px)
+      clamp(20px, 2vw, 28px);
+    min-width: 0;
   }
   h3 {
-    font-size: clamp(23px, 2.05vw, 36px);
-    margin-bottom: 14px;
+    font-size: clamp(22px, 1.9vw, 32px);
+    margin-bottom: 10px;
+    line-height: 1.28;
   }
   p {
-    line-height: 1.8;
+    line-height: 1.72;
+    font-size: 15px;
+    color: var(--gray);
+  }
+  .equipment-block {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 18px 0 16px;
+  }
+  .equipment-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
   }
   h4 {
-    font-size: 15px;
-    margin: 24px 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ink);
+  }
+  h4::before {
+    content: '';
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .equip-count {
+    font-size: 12px;
+    color: var(--gray);
+    background: var(--soft);
+    border: 1px solid #e4ecf4;
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
   }
   .equipment {
     display: grid;
@@ -192,61 +253,158 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
     gap: 12px;
   }
   .equipment a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #f8fafd;
+    border: 1px solid #e2ebf4;
+    border-radius: 10px;
+    overflow: hidden;
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(17, 36, 62, 0.04);
+    transition:
+      transform 0.24s ease,
+      border-color 0.24s ease,
+      box-shadow 0.24s ease,
+      background-color 0.24s ease;
+  }
+  .equipment a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2.5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.26s ease;
+  }
+  .equipment a:hover {
+    transform: translateY(-3px);
+    background: white;
+    border-color: #b7d4ef;
+    box-shadow: 0 10px 22px -12px rgba(4, 113, 188, 0.28);
+    color: var(--accent);
+  }
+  .equipment a:hover::after {
+    transform: scaleX(1);
+  }
+  .equip-thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #edf3f8;
+  }
+  .equip-thumb img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform 0.36s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .equipment a:hover .equip-thumb img {
+    transform: scale(1.07);
+  }
+  .equip-thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px rgba(17, 36, 62, 0.05);
+    pointer-events: none;
+  }
+  .equip-index {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: white;
+    background: rgba(16, 32, 52, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    line-height: 1.25;
+  }
+  .equip-name {
     display: flex;
     align-items: center;
-    flex-direction: column;
-    gap: 6px;
-    line-height: 1.45;
+    justify-content: center;
+    flex: 1;
+    padding: 9px 7px 10px;
     text-align: center;
-    color: var(--ink);
-    font-size: clamp(13px, 1vw, 16px);
-  }
-  .equipment img {
-    width: 100%;
-    height: 56px;
-    object-fit: contain;
-    border-radius: 6px;
-    transition: transform 0.3s;
-  }
-  .equipment a:hover img {
-    transform: scale(1.06);
+    font-size: clamp(12.5px, 0.92vw, 14px);
+    font-weight: 600;
+    line-height: 1.38;
   }
   .scene-actions {
-    gap: clamp(16px, 2vw, 40px);
-    margin-top: 30px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid #ebf0f6;
+    gap: clamp(12px, 1.5vw, 20px);
     flex-wrap: wrap;
   }
   .scene-actions .btn {
-    height: 46px;
+    height: 44px;
     min-width: auto;
-    padding: 0 18px;
+    padding: 0 20px;
     font-size: 15px;
+    border-radius: 8px;
+  }
+  .scene-actions .link {
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid #cfe0f2;
+    background: #f4f9fe;
+    color: var(--accent);
+    font-size: 14.5px;
+    font-weight: 600;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .scene-actions .link:hover {
+    background: #e7f3fd;
+    border-color: var(--accent);
   }
   @media (max-width: 1160px) {
     .application {
       grid-template-columns: 48% minmax(0, 1fr);
     }
     .description {
-      padding: 26px;
+      padding: 22px 22px 20px;
+    }
+    .equipment {
+      gap: 10px;
     }
   }
   @media (max-width: 960px) {
     .application {
       grid-template-columns: 43% minmax(0, 1fr);
     }
-    .scene-actions .btn {
-      padding: 0 12px;
+    .scene-actions .btn,
+    .scene-actions .link {
+      height: 42px;
+      padding: 0 13px;
       font-size: 14px;
     }
     .switch a {
       font-size: 15px;
     }
     p {
-      font-size: 15px;
+      font-size: 14.5px;
       text-wrap: pretty;
     }
     .equipment {
       gap: 8px;
+    }
+    .equip-name {
+      padding: 8px 5px;
+      font-size: 12.5px;
     }
   }
   @media (max-width: 740px) {
@@ -278,26 +436,16 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
       flex-direction: column;
       flex: 1;
       width: 100%;
-      padding: 24px 5%;
+      padding: 22px 5%;
     }
     h3 {
       font-size: 21px;
     }
     p {
-      font-size: 15.5px;
+      font-size: 15px;
     }
-    h4 {
-      font-size: 14px;
-      margin-top: 18px;
-    }
-    .scene-actions {
-      margin-top: auto;
-      padding-top: 20px;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .scene-actions .link {
-      min-height: 44px;
+    .equipment-block {
+      margin: 18px 0 20px;
     }
     .equipment {
       grid-template-columns: 1fr;
@@ -305,20 +453,42 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
     }
     .equipment a {
       flex-direction: row;
+      align-items: center;
       text-align: left;
-      gap: 12px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--soft);
-      font-size: 14.5px;
-      line-height: 1.4;
-      min-height: 60px;
+      min-height: 76px;
     }
-    .equipment img {
-      width: 64px;
-      height: 46px;
-      object-fit: contain;
+    .equip-thumb {
+      width: 112px;
+      height: 76px;
+      aspect-ratio: auto;
       flex-shrink: 0;
+    }
+    .equip-index {
+      top: 5px;
+      left: 5px;
+      font-size: 10px;
+      padding: 1px 5px;
+    }
+    .equip-name {
+      justify-content: flex-start;
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 15px;
+    }
+    .scene-actions {
+      margin-top: auto;
+      padding-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .scene-actions .btn,
+    .scene-actions .link {
+      width: 100%;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 10px;
+      font-size: 14px;
     }
   }
   @media (max-width: 365px) {
@@ -326,9 +496,7 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
     .scene-actions .link {
       font-size: 13px;
       gap: 4px;
-    }
-    .scene-actions .btn {
-      padding: 0 9px;
+      padding: 0 8px;
     }
   }
 </style>

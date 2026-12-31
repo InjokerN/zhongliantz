@@ -8,7 +8,8 @@ const demo = !contact.phone && !contact.email && !contact.address;
 ---
 
 <dialog id="contact-modal" aria-label="填写咨询需求">
-  <div class="modal-grid">
+  <div class="modal-scroll">
+    <div class="modal-grid">
     <div class="aside">
       <div>
         <h2>业务咨询</h2>
@@ -21,37 +22,43 @@ const demo = !contact.phone && !contact.email && !contact.address;
         {demo ? (
           <>
             <b>联系信息</b>
-            <div>
-              咨询电话 <span>{sampleContact.phone}</span>
+            <div class="ch-item">
+              <span class="ch-label">咨询电话</span>
+              <span class="ch-value ch-phone">{sampleContact.phone}</span>
             </div>
-            <div>
-              联系邮箱 <span>{sampleContact.email}</span>
+            <div class="ch-item">
+              <span class="ch-label">联系邮箱</span>
+              <span class="ch-value">{sampleContact.email}</span>
             </div>
-            <div>
-              办公地址 <span>{sampleContact.address}</span>
+            <div class="ch-item">
+              <span class="ch-label">办公地址</span>
+              <span class="ch-value">{sampleContact.address}</span>
             </div>
-            <div>
-              企业微信 <span>{sampleContact.wechat}</span>
+            <div class="ch-item">
+              <span class="ch-label">企业微信</span>
+              <span class="ch-value">{sampleContact.wechat}</span>
             </div>
           </>
         ) : (
           <>
             {contact.phone && (
-              <div>
-                咨询电话{' '}
-                <a href={'tel:' + contact.phone.replace(/\s+/g, '')}>
+              <div class="ch-item">
+                <span class="ch-label">咨询电话</span>
+                <a class="ch-value ch-phone" href={'tel:' + contact.phone.replace(/\s+/g, '')}>
                   {contact.phone}
                 </a>
               </div>
             )}
             {contact.email && (
-              <div>
-                联系邮箱 <a href={'mailto:' + contact.email}>{contact.email}</a>
+              <div class="ch-item">
+                <span class="ch-label">联系邮箱</span>
+                <a class="ch-value" href={'mailto:' + contact.email}>{contact.email}</a>
               </div>
             )}
             {contact.address && (
-              <div>
-                办公地址 <span>{contact.address}</span>
+              <div class="ch-item">
+                <span class="ch-label">办公地址</span>
+                <span class="ch-value">{contact.address}</span>
               </div>
             )}
           </>
@@ -144,6 +151,8 @@ const demo = !contact.phone && !contact.email && !contact.address;
       </form>
     </div>
   </div>
+  </div>
+  <div class="modal-scroll-indicator" aria-hidden="true" hidden><span></span></div>
 </dialog>
 
 <script>
@@ -171,6 +180,71 @@ const demo = !contact.phone && !contact.email && !contact.address;
     const status = result.querySelector<HTMLElement>('.copy-status')!;
     const submitBtn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
     const submitLabel = submitBtn.querySelector<HTMLElement>('[data-submit-label]')!;
+    const scroller = dialog.querySelector<HTMLElement>('.modal-scroll')!;
+    const indicator = dialog.querySelector<HTMLElement>('.modal-scroll-indicator')!;
+    const thumb = indicator.querySelector<HTMLElement>('span')!;
+    const modalGrid = scroller.querySelector<HTMLElement>('.modal-grid');
+
+    let trackH = 0;
+    let thumbH = 0;
+    let maxScroll = 0;
+    let dragging = false;
+    let startY = 0;
+    let startScroll = 0;
+
+    const updateModalScroll = () => {
+      if (!dialog.open) return;
+      const view = scroller.clientHeight;
+      const total = scroller.scrollHeight;
+      maxScroll = Math.max(0, total - view);
+      const shouldHide = maxScroll <= 1;
+      if (indicator.hidden !== shouldHide) indicator.hidden = shouldHide;
+      if (shouldHide) return;
+      trackH = Math.max(32, indicator.clientHeight - 4);
+      thumbH = Math.max(32, Math.round((view / total) * trackH));
+      const top = Math.round((scroller.scrollTop / maxScroll) * (trackH - thumbH));
+      thumb.style.setProperty('--thumb-h', thumbH + 'px');
+      thumb.style.setProperty('--thumb-top', top + 'px');
+    };
+
+    indicator.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || maxScroll <= 1) return;
+      dragging = true;
+      indicator.classList.add('is-dragging');
+      startY = e.clientY;
+      startScroll = scroller.scrollTop;
+      try {
+        indicator.setPointerCapture(e.pointerId);
+      } catch {
+        /* 指针捕获不可用时仍由 window 级监听接管 */
+      }
+      e.preventDefault();
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const range = Math.max(1, trackH - thumbH);
+      const next = startScroll + ((e.clientY - startY) / range) * maxScroll;
+      scroller.scrollTop = Math.max(0, Math.min(maxScroll, next));
+    });
+    const endModalDrag = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      indicator.classList.remove('is-dragging');
+      if (indicator.hasPointerCapture(e.pointerId)) {
+        indicator.releasePointerCapture(e.pointerId);
+      }
+    };
+    window.addEventListener('pointerup', endModalDrag);
+    window.addEventListener('pointercancel', endModalDrag);
+    window.addEventListener('blur', () => {
+      dragging = false;
+      indicator.classList.remove('is-dragging');
+    });
+    scroller.addEventListener('scroll', updateModalScroll, { passive: true });
+    window.addEventListener('resize', updateModalScroll);
+    if (typeof ResizeObserver !== 'undefined' && modalGrid) {
+      new ResizeObserver(() => updateModalScroll()).observe(modalGrid);
+    }
 
     // 切换产品时替换预填内容，保留用户自己输入的补充说明。
     let generated = '';
@@ -184,6 +258,7 @@ const demo = !contact.phone && !contact.email && !contact.address;
       submitBanner.className = 'submit-banner';
       fallbackBox.hidden = true;
       status.textContent = '';
+      requestAnimationFrame(updateModalScroll);
     };
 
     const open = (opts?: { topic?: string; item?: string }) => {
@@ -209,6 +284,7 @@ const demo = !contact.phone && !contact.email && !contact.address;
         if (other !== dialog) other.close();
       }
       if (!dialog.open) dialog.showModal();
+      requestAnimationFrame(updateModalScroll);
     };
 
     document.addEventListener('click', (e) => {
@@ -302,6 +378,7 @@ const demo = !contact.phone && !contact.email && !contact.address;
       } finally {
         submitBtn.disabled = false;
         submitLabel.textContent = '提交咨询';
+        requestAnimationFrame(updateModalScroll);
       }
     });
     fallbackBox.querySelector('button')!.addEventListener('click', async () => {
@@ -318,12 +395,50 @@ const demo = !contact.phone && !contact.email && !contact.address;
     padding: 0;
     width: min(92%, 760px);
     max-height: 88dvh;
-    overflow: auto;
+    overflow: hidden;
     margin: auto;
     box-shadow: 0 20px 90px #10182630;
   }
   dialog::backdrop {
     background: #141a2580;
+  }
+  .modal-scroll {
+    max-height: 88dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .modal-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .modal-scroll-indicator {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    right: 2px;
+    width: 8px;
+    z-index: 6;
+    padding: 2px 0;
+    cursor: default;
+    touch-action: none;
+  }
+  .modal-scroll-indicator[hidden] {
+    display: none;
+  }
+  .modal-scroll-indicator span {
+    display: block;
+    width: 4px;
+    margin-left: auto;
+    height: var(--thumb-h, 0px);
+    transform: translateY(var(--thumb-top, 0px));
+    border-radius: 999px;
+    background: #59616b59;
+    transition: background-color 0.15s ease;
+  }
+  .modal-scroll-indicator:hover span,
+  .modal-scroll-indicator.is-dragging span {
+    background: #59616b8c;
   }
   .modal-grid {
     display: grid;
@@ -369,8 +484,11 @@ const demo = !contact.phone && !contact.email && !contact.address;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 12px;
-    padding: 14px 16px;
-    line-height: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    line-height: 1.45;
     overflow-wrap: anywhere;
     font-size: 13.5px;
     color: rgba(255, 255, 255, 0.92);
@@ -378,12 +496,30 @@ const demo = !contact.phone && !contact.email && !contact.address;
   .channels b {
     display: block;
     color: #ffffff;
-    margin-bottom: 6px;
+    margin-bottom: 2px;
   }
-  .channels a,
-  .channels span {
-    margin-left: 10px;
-    color: rgba(255, 255, 255, 0.96);
+  .ch-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ch-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    letter-spacing: 0.03em;
+    line-height: 1.35;
+  }
+  .ch-value {
+    margin-left: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .ch-phone {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .channels a:hover {
     color: #ffffff;
