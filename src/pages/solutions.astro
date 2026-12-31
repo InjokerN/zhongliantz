@@ -573,15 +573,21 @@ const architecturePillars = [
     inset: 0;
     background: linear-gradient(
       90deg,
-      #f9fcffed,
-      #f6fbffb8 32%,
-      #f7fbff4d 46%,
-      transparent 58%
+      rgba(246, 249, 252, 0.94) 0%,
+      rgba(246, 249, 252, 0.78) 40%,
+      rgba(246, 249, 252, 0.32) 60%,
+      transparent 76%
     );
   }
   @media (max-aspect-ratio: 5/4) {
     .sol-slide-scrim {
-      background: linear-gradient(#f4faffb5, #f4faff4d 45%, transparent 62%);
+      background: linear-gradient(
+        180deg,
+        rgba(246, 249, 252, 0.94) 0%,
+        rgba(246, 249, 252, 0.84) 54%,
+        rgba(246, 249, 252, 0.36) 82%,
+        transparent 100%
+      );
     }
   }
   .sol-slide-inner {
@@ -834,7 +840,7 @@ const architecturePillars = [
   }
   .rail-label {
     padding: 0 14px 9px;
-    font-size: 11.5px;
+    font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: var(--gray);
@@ -938,7 +944,7 @@ const architecturePillars = [
   .scene-metrics {
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
   .metric-item {
@@ -959,6 +965,7 @@ const architecturePillars = [
     font-weight: 600;
     color: var(--ink);
     line-height: 1.45;
+    text-wrap: balance;
   }
   .scene-card-actions {
     display: flex;
@@ -1040,6 +1047,19 @@ const architecturePillars = [
     padding-right: 10%;
   }
 
+  @media (max-width: 1180px) {
+    .sol-dock-overview {
+      padding-right: 0;
+      gap: 10px 18px;
+    }
+    .sol-dock-stats {
+      gap: 8px 18px;
+    }
+    .scene-metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+
   @media (max-width: 900px) {
     .solutions-hero {
       min-height: 600px;
@@ -1093,11 +1113,11 @@ const architecturePillars = [
     /* 移动端常驻精简 2 字悬浮竖条（S1=A + S4=A） */
     .mobile-scene-rail {
       position: fixed;
-      right: 12px;
-      top: 38%;
+      right: 10px;
+      top: 34%;
       z-index: 10;
-      width: 42px;
-      max-height: calc(100dvh - 38% - 88px);
+      width: 46px;
+      max-height: calc(100dvh - 34% - 108px);
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -1105,7 +1125,7 @@ const architecturePillars = [
       padding: 4px;
       gap: 2px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--line);
@@ -1127,10 +1147,10 @@ const architecturePillars = [
       align-items: center;
       justify-content: center;
       width: 100%;
-      height: 38px;
+      height: 40px;
       flex-shrink: 0;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--gray);
       line-height: 1;
@@ -1156,6 +1176,33 @@ const architecturePillars = [
     :global(main) {
       --pad: clamp(44px, 8vw, 60px);
     }
+    .sol-slide-scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(246, 249, 252, 0.95) 0%,
+        rgba(246, 249, 252, 0.86) 58%,
+        rgba(246, 249, 252, 0.45) 86%,
+        rgba(246, 249, 252, 0.2) 100%
+      );
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    .sol-scene-pill {
+      font-size: 13.5px;
+    }
+    .sol-highlight-pill {
+      font-size: 14px;
+    }
+    .sol-tab {
+      font-size: 14.5px;
+      min-height: 40px;
+      justify-content: center;
+    }
+    .sol-pillar-pill {
+      font-size: 13.5px;
+      min-height: 36px;
+      padding: 4px 14px;
+    }
     .scene-card {
       padding: 18px;
       scroll-margin-top: calc(var(--header-height) + 18px);
@@ -1170,6 +1217,12 @@ const architecturePillars = [
     }
     .scene-metrics {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .metric-item dt {
+      font-size: 14px;
+    }
+    .metric-item dd {
+      font-size: 15px;
     }
     .delivery-head {
       flex-direction: column;
@@ -1195,18 +1248,17 @@ const architecturePillars = [
 
   @media (max-width: 640px) {
     .sol-slide-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      display: flex;
       flex-wrap: nowrap;
       gap: 10px;
       width: 100%;
     }
     .sol-slide-actions .btn {
-      width: 100%;
+      flex: 1;
       min-width: 0;
       height: 44px;
       padding: 0 10px;
-      font-size: 13.5px;
+      font-size: 14.5px;
       gap: 5px;
       justify-content: center;
       white-space: nowrap;
@@ -1215,7 +1267,34 @@ const architecturePillars = [
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       width: 100%;
-      gap: 8px 12px;
+      gap: 12px 16px;
+    }
+    .sol-dock-stat {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .sol-dock-stat dt {
+      font-size: 14px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .sol-dock-stat dd span {
+      font-size: 13.5px;
+    }
+    .delivery-steps {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .delivery-steps li span::after {
+      display: none;
+    }
+    .delivery-steps h3 {
+      font-size: 18px;
+    }
+    .delivery-steps p {
+      font-size: 15px;
+      line-height: 1.75;
     }
     .sol-arrows {
       display: none;
@@ -1225,7 +1304,7 @@ const architecturePillars = [
   @media (max-width: 360px) {
     .sol-slide-actions .btn {
       font-size: 13px;
-      padding: 0 8px;
+      padding: 0 6px;
     }
   }
 

@@ -457,16 +457,22 @@ const compatMap = {
       padding: 24px 0 38px;
     }
     .index-card {
-      min-width: 98px;
-      padding: 11px 12px;
-      gap: 7px;
+      min-width: 96px;
+      padding: 12px 10px;
+      gap: 8px;
     }
     .index-icon {
-      width: 34px;
-      height: 34px;
+      width: 40px;
+      height: 40px;
+    }
+    .index-card strong {
+      font-size: 14px;
+    }
+    .sec-detail {
+      font-size: 15px;
     }
     .featured-grid {
-      gap: 12px;
+      gap: 14px;
     }
     .sec-footer::before,
     .sec-footer::after {
@@ -482,11 +488,14 @@ const compatMap = {
     }
     .note {
       text-align: left;
+      font-size: 15px;
+      line-height: 1.7;
     }
   }
-  @media (max-width: 360px) {
+  @media (max-width: 640px) {
     .featured-grid {
       grid-template-columns: 1fr;
+      gap: 16px;
     }
   }
 </style>

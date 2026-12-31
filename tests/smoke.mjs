@@ -89,16 +89,19 @@ try {
       route + ' missing .about-hero',
     );
     assert.equal(await page.locator('h1').count(), 1, route + ' h1');
-    assert.match(await page.title(), /众联投资集团/);
-    assert.doesNotMatch(await page.content(), /热泵侠集团|REPENGXIA GROUP/);
+    assert.match(await page.title(), /众联九洲/);
+    assert.doesNotMatch(
+      await page.content(),
+      /众联投资集团|众联投资|热泵侠集团|REPENGXIA GROUP|集团/,
+    );
     assert.equal(
       (await page.locator('header .brand').textContent()).replace(/\s/g, ''),
-      '众联投资集团',
+      '众联九洲',
     );
     assert.equal(await page.locator('header .brand small').count(), 0);
     assert.equal(
       (await page.locator('footer .brand').textContent()).replace(/\s/g, ''),
-      '众联投资集团能源与水系统产业集团',
+      '众联九洲能源与水系统产业生态',
     );
     assert.doesNotMatch(
       (await page.locator('footer').textContent()) || '',

@@ -56,7 +56,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
 
 <BaseLayout
   page="cases"
-  title="工程案例详情 | 行业案例 | 众联投资集团"
+  title="工程案例详情 | 行业案例 | 众联九洲"
   description={c.detail}
   shareImage={caseImage(c)}
 >
@@ -203,7 +203,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
       </div>
       <div class="equip-notes">
         <p>
-          水泵业务说明：本案例涉及水泵配套，集团旗下<strong>壹泵江湖</strong>提供循环、增压等水泵设备支持，具体型号与配置以项目正式选型确认结果为准。
+          水泵业务说明：本案例涉及水泵配套，由旗下<strong>壹泵江湖</strong>提供循环、增压等水泵设备支持，具体型号与配置以项目正式选型确认结果为准。
         </p>
         <p>
           选型提示：以上为该项目配套方案档案，实际工程配置需结合现场图纸、气候带与负荷条件逐项复核。
@@ -228,7 +228,7 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
       <div class="assurance-strip">
         <div class="assurance-title">
           <ShieldCheck size={22} aria-hidden="true" />
-          <h3>众联投资集团 · 工程配套交付保障</h3>
+          <h3>众联九洲 · 工程配套交付保障</h3>
         </div>
         <div class="assurance-grid">
           {assurancePoints.map(([title, desc]) => (
@@ -743,9 +743,44 @@ const contactHref = `/contact/?topic=${encodeURIComponent('项目配套')}&item=
       grid-template-columns: 1fr;
     }
   }
+  @media (max-width: 740px) {
+    #gallery-caption {
+      font-size: 13.5px;
+    }
+    .pill {
+      font-size: 13.5px;
+    }
+    .crumbs {
+      font-size: 14px;
+    }
+    .lead,
+    .archive-card p,
+    .highlight-list li,
+    .outcome-result {
+      font-size: 15.5px;
+    }
+    #delivery-outcome h3 {
+      text-wrap: balance;
+    }
+    .meta-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .meta-grid dt {
+      font-size: 13.5px;
+    }
+    .meta-grid dd {
+      font-size: 15px;
+      font-weight: 700;
+    }
+  }
+  @media (max-width: 640px) {
+    .equip-cards {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+  }
   @media (max-width: 600px) {
-    .meta-grid,
-    .equip-cards,
     .assurance-grid {
       grid-template-columns: 1fr;
     }

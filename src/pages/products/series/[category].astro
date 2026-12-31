@@ -762,6 +762,33 @@ const SeriesIcon = seriesIcons[series.id] ?? Layers;
     :global(main) {
       --pad: clamp(44px, 8vw, 60px);
     }
+    .crumbs {
+      font-size: 14px;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .head-meta {
+      padding: 16px 18px;
+    }
+    .meta-head,
+    .meta-label,
+    .meta-scene {
+      font-size: 14px;
+    }
+    .firm-badge {
+      font-size: 13.5px;
+      min-height: 36px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .series-switch a {
+      min-height: 44px;
+      font-size: 15px;
+    }
+    .series-switch a small {
+      font-size: 13px;
+    }
     .catalog-panel {
       padding: 12px;
       border-radius: 14px;
@@ -775,13 +802,60 @@ const SeriesIcon = seriesIcons[series.id] ?? Layers;
       padding: 14px;
       gap: 12px;
     }
+    .filter-group b {
+      font-size: 14px;
+    }
+    .options button {
+      font-size: 14px;
+      min-height: 40px;
+      padding: 0 14px;
+    }
+    .toolbar-right {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      width: 100%;
+    }
+    #cat-search {
+      width: 100%;
+      flex: none;
+    }
+    #cat-search input {
+      flex: 1;
+      min-height: 42px;
+      height: 42px;
+      font-size: 15px;
+    }
+    #cat-search button {
+      min-height: 42px;
+      height: 42px;
+      padding: 0 18px;
+      font-size: 15px;
+    }
+    .toolbar-meta {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .result-count,
+    .reset {
+      font-size: 14px;
+      min-height: 38px;
+    }
+    .status-link-bar {
+      font-size: 14px;
+    }
+    .note,
+    .back-overview {
+      font-size: 14px;
+    }
     .product-grid {
-      gap: 12px;
+      gap: 14px;
     }
   }
-  @media (max-width: 360px) {
+  @media (max-width: 640px) {
     .product-grid {
       grid-template-columns: 1fr;
+      gap: 16px;
     }
   }
 </style>

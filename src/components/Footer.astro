@@ -66,7 +66,7 @@ const { showInquiry = false } = Astro.props;
       </div>
       <div>
         <b>关于我们</b>
-        <a href="/about/">集团简介</a>
+        <a href="/about/">品牌简介</a>
         <a href="/platform/">产业平台</a>
         <a href="/#group">企业概况</a>
         <a href="/#manufacturing">生产制造</a>
@@ -152,10 +152,17 @@ const { showInquiry = false } = Astro.props;
     height: 2em;
     width: auto;
   }
+  footer .brand strong {
+    white-space: nowrap;
+  }
+  footer .brand small {
+    font-size: clamp(12px, 0.88vw, 13px);
+  }
   .foot-grid {
     display: grid;
-    grid-template-columns: 1.8fr repeat(4, 1fr) 1.8fr;
-    gap: 24px;
+    grid-template-columns:
+      minmax(228px, 1.9fr) repeat(4, minmax(76px, 0.92fr)) minmax(242px, 2.05fr);
+    gap: 20px;
     padding: 60px 0 48px;
   }
   .foot-grid > div {
@@ -204,7 +211,7 @@ const { showInquiry = false } = Astro.props;
     font-size: 13px;
     font-weight: 400;
   }
-  @media (max-width: 1120px) {
+  @media (max-width: 1180px) {
     .foot-grid {
       grid-template-columns: repeat(4, 1fr) 2fr;
     }
@@ -224,6 +231,24 @@ const { showInquiry = false } = Astro.props;
       grid-column: 1/-1;
     }
   }
+  @media (max-width: 740px) {
+    footer .brand small {
+      font-size: 13px;
+    }
+    .foot-grid b {
+      font-size: 15px;
+    }
+    .foot-grid a {
+      font-size: 15px;
+      padding-block: 5px;
+    }
+    .copyright,
+    .copyright span,
+    .copyright a {
+      font-size: 13px;
+      line-height: 1.7;
+    }
+  }
   @media (max-width: 600px) {
     .inquiry {
       padding: 34px 0;
@@ -237,14 +262,14 @@ const { showInquiry = false } = Astro.props;
     }
     .foot-grid {
       grid-template-columns: repeat(2, 1fr);
-      font-size: 14px;
+      font-size: 15px;
       padding: 36px 0;
     }
     .foot-grid > div {
-      gap: 12px;
+      gap: 10px;
     }
     .copyright {
-      font-size: 11px;
+      font-size: 13px;
     }
   }
 </style>

@@ -199,7 +199,7 @@ const hasPump =
       <div class="equip-notes">
         {hasPump && (
           <p>
-            水泵业务说明：本方案涉及水泵配套，集团旗下<strong>壹泵江湖</strong>承接循环、增压等水泵业务，具体型号与配置以项目正式选型确认结果为准。
+            水泵业务说明：本方案涉及水泵配套，由旗下<strong>壹泵江湖</strong>承接循环、增压等水泵业务，具体型号与配置以项目正式选型确认结果为准。
           </p>
         )}
         <p>
@@ -860,7 +860,7 @@ const hasPump =
     flex: 1;
   }
   .other-en {
-    font-size: 11.5px;
+    font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.1em;
     color: var(--accent);
@@ -907,6 +907,34 @@ const hasPump =
     }
   }
 
+  @media (max-width: 740px) {
+    h1,
+    #preparation h2 {
+      font-size: 25px;
+      text-wrap: balance;
+    }
+    .crumbs {
+      font-size: 14px;
+    }
+    .scene-switch a {
+      font-size: 14.5px;
+      min-height: 42px;
+    }
+    .detail-top dt {
+      font-size: 14px;
+    }
+    .badge-num {
+      font-size: 13px;
+    }
+    .role-firms {
+      font-size: 14px;
+    }
+    .consult-link {
+      font-size: 14.5px;
+      min-height: 40px;
+    }
+  }
+
   @media (max-width: 640px) {
     .metrics-grid,
     .roles-grid,
@@ -916,6 +944,9 @@ const hasPump =
     .cases-grid.compact,
     .other-grid {
       grid-template-columns: 1fr;
+    }
+    .equip-grid {
+      gap: 16px;
     }
     .overview-actions .btn,
     .consult-actions .btn {

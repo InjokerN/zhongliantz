@@ -1,11 +1,11 @@
 import { catalogProducts, catalogAliases } from './catalogProducts';
 
-const owner = '众联投资集团';
+const owner = '众联九洲';
 export const brand = {
-  name: '众联投资集团',
+  name: '众联九洲',
   owner,
-  shortName: '众联投资',
-  endorsement: '能源与水系统产业集团',
+  shortName: '众联九洲',
+  endorsement: '能源与水系统产业生态',
   logo: '/logos/zhonglian-mark.webp',
   fullLogo: '/logos/zhonglian.webp',
   favicon: '/logos/zhonglian-favicon.png',
@@ -48,7 +48,7 @@ export const companies: Company[] = [
     shortScope: '电控、太阳能、光伏',
     tagline: '专注系统电控与太阳能、光伏用能设备研发制造',
     profile:
-      '众联智电负责集团电控、太阳能集热及光伏发电三大业务板块，提供多回路系统控制柜、水泵变频调速与恒压控制设备、太阳能集热热水系统及屋顶分布式光伏组件与逆变器配套，满足多能源协同运行与集中监测需求。',
+      '众联智电负责电控、太阳能集热及光伏发电三大业务板块，提供多回路系统控制柜、水泵变频调速与恒压控制设备、太阳能集热热水系统及屋顶分布式光伏组件与逆变器配套，满足多能源协同运行与集中监测需求。',
     highlights: [
       '覆盖多回路系统控制柜与水泵变频调速，支持设备联动与远程监测',
       '提供真空管及平板太阳能集热设备，适配住宅及集中热水工程',
@@ -199,9 +199,9 @@ export const companies: Company[] = [
     shortScope: '双源货盘 · 以旧换新 · 官方保修 · 师傅接单 · 合伙与兼职入驻',
     tagline: '集自有直供、行业严选现货集采、换新保修与同城师傅接单于一体的产业平台',
     profile:
-      '热泵侠是众联投资集团打造的一站式能源与水系统产业互联网微信小程序平台，整合集团自有产品直供与行业严选现货集采，提供以旧换新与官方产品保修服务，并开放兼职销售入驻、同城师傅即时接单与合伙人批量采购优惠体系。',
+      '热泵侠是众联九洲打造的一站式能源与水系统产业互联网微信小程序平台，整合旗下自有产品直供与行业严选现货集采，提供以旧换新与官方产品保修服务，并开放兼职销售入驻、同城师傅即时接单与合伙人批量采购优惠体系。',
     highlights: [
-      '聚合集团自有 5 企全系与严选行业口碑品牌集中备货直供，一站配齐现货直发',
+      '聚合自有 5 企全系与严选行业口碑品牌集中备货直供，一站配齐现货直发',
       '打通以旧换新、官方产品保修与同城师傅即时接单履约闭环',
       '同步开放合伙人批量优采、兼职销售免囤货推广与认证师傅本地抢单入驻',
     ],
@@ -242,9 +242,9 @@ export const contact = {
 export const sampleContact = {
   phone: '服务热线更新中',
   email: '请通过在线需求单联系',
-  address: '中国 · 众联智造产业园（总部地址更新中）',
+  address: '中国 · 众联智造产业园（办公地址更新中）',
   hours: '工作日 08:30–17:30',
-  wechat: '众联投资集团',
+  wechat: '众联九洲',
 };
 
 export type ContactFieldKey = 'phone' | 'email' | 'address' | 'hours' | 'wechat';
@@ -295,12 +295,12 @@ export const pages = {
   home: {
     name: '首页',
     en: 'ENERGY & WATER',
-    desc: '众联投资集团聚焦能源与水系统产业，统筹 5 家实业企业与热泵侠产业集成平台，提供热泵、水泵、水箱、电控、太阳能和光伏产品选型与项目配套服务。',
+    desc: '众联九洲聚焦能源与水系统产业，统筹 5 家实业企业与热泵侠产业集成平台，提供热泵、水泵、水箱、电控、太阳能和光伏产品选型与项目配套服务。',
   },
   platform: {
     name: '产业平台',
     en: 'PLATFORM',
-    desc: '热泵侠微信小程序产业平台：集成集团自有产品直供与行业严选现货集采，提供以旧换新、官方产品保修、LBS 同城师傅即时接单、兼职销售与合伙人批量采购入驻服务。',
+    desc: '热泵侠微信小程序产业平台：集成自有产品直供与行业严选现货集采，提供以旧换新、官方产品保修、LBS 同城师傅即时接单、兼职销售与合伙人批量采购入驻服务。',
   },
   products: {
     name: '产品中心',
@@ -325,7 +325,7 @@ export const pages = {
   about: {
     name: '关于我们',
     en: 'ABOUT US',
-    desc: '了解众联投资集团的产业布局，以及旗下 5 家实业企业与热泵侠产业集成平台的协同分工。',
+    desc: '了解众联九洲的产业布局，以及旗下 5 家实业企业与热泵侠产业集成平台的协同分工。',
   },
   contact: {
     name: '联系我们',
@@ -451,7 +451,8 @@ export const products: Product[] = [
     subtype: '保温储水',
     model: 'WT-2000',
     status: 'published',
-    image: '/p3.webp',
+    image: '/products/insulated-water-tank.webp',
+    imageStyle: 'studio',
     specs: [
       ['容积范围', '2,000–10,000 L'],
       ['保温层', '40–50 mm'],
@@ -463,7 +464,7 @@ export const products: Product[] = [
     criteria: '有效容积、工作压力、保温要求及进出水口位置',
     companyIds: ['yitong'],
     gallery: [
-      { src: '/p3.webp', caption: '立式圆筒保温水箱标准结构图' },
+      { src: '/products/insulated-water-tank.webp', caption: '立式圆筒不锈钢保温水箱实景外观' },
       { src: '/yitong/cylindrical-flange.webp', caption: '带法兰接口立式圆筒水箱实拍' },
       { src: '/yitong/cylindrical-manhole.webp', caption: '顶部密封人孔与排气接口细节' },
       { src: '/yitong/cylindrical-body.webp', caption: 'SUS304 不锈钢罐体焊接与外观细节' },
@@ -475,7 +476,7 @@ export const products: Product[] = [
         capacity: '2 m³',
         spec: '50mm 聚氨酯发泡 + 彩钢外护',
         scene: '酒店与民宿集中热水',
-        image: '/p3.webp',
+        image: '/products/insulated-water-tank.webp',
         specs: [
           ['容积', '2,000 L（2 m³）'],
           ['保温层', '50 mm 聚氨酯发泡'],
@@ -520,7 +521,8 @@ export const products: Product[] = [
     subtype: '组合式',
     model: 'WT-10000',
     status: 'published',
-    image: '/p6.webp',
+    image: '/products/modular-water-tank.webp',
+    imageStyle: 'studio',
     specs: [
       ['容积范围', '0.125–5,000 m³'],
       ['材质', 'SUS304 不锈钢'],
@@ -532,12 +534,12 @@ export const products: Product[] = [
     criteria: '储水用途、场地尺寸、基础承重及检修通道',
     companyIds: ['yitong'],
     gallery: [
+      { src: '/products/modular-water-tank.webp', caption: '建筑屋顶组合式不锈钢水箱实景外观' },
       { src: '/yitong/modular-cutaway.webp', caption: '组合式不锈钢水箱内部拉筋与结构解剖图' },
       { src: '/yitong/modular-rooftop.webp', caption: '建筑屋顶大型组合式水箱交付实景' },
       { src: '/yitong/modular-skeleton.webp', caption: '内部槽钢底座与不锈钢支撑骨架细节' },
       { src: '/yitong/modular-workshop.webp', caption: '工厂车间模块化板材焊接成型现场' },
       { src: '/yitong/modular-long.webp', caption: '狭长机房定制型组合式水箱安装实景' },
-      { src: '/p6.webp', caption: '组合式不锈钢水箱标准外观示意' },
     ],
     variants: [
       {
@@ -546,7 +548,7 @@ export const products: Product[] = [
         capacity: '0.125–5000 m³ 定制',
         spec: 'SUS304 食品级全焊接拼装',
         scene: '住宅小区、学校与写字楼',
-        image: '/yitong/modular-rooftop.webp',
+        image: '/products/modular-water-tank.webp',
         specs: [
           ['容积范围', '0.125–5,000 m³ 定制'],
           ['板材材质', 'SUS304 食品级不锈钢'],
@@ -591,7 +593,8 @@ export const products: Product[] = [
     subtype: '卧式储水',
     model: 'WH-3000',
     status: 'published',
-    image: '/yitong/horizontal-tank.webp',
+    image: '/products/horizontal-water-tank.webp',
+    imageStyle: 'studio',
     specs: [
       ['容积范围', '2–10 m³'],
       ['材质', 'SUS304 不锈钢'],
@@ -603,7 +606,7 @@ export const products: Product[] = [
     criteria: '有效容积、安装地面承重、接口高度及保温需求',
     companyIds: ['yitong'],
     gallery: [
-      { src: '/yitong/horizontal-tank.webp', caption: '卧式不锈钢储水罐与加强支架实拍' },
+      { src: '/products/horizontal-water-tank.webp', caption: '卧式不锈钢储水罐与加强支架实景' },
       { src: '/yitong/cylindrical-body.webp', caption: 'SUS304 不锈钢罐体表面工艺细节' },
       { src: '/yitong/cylindrical-manhole.webp', caption: '标准检修人孔与密封结构细节' },
     ],
@@ -614,7 +617,7 @@ export const products: Product[] = [
         capacity: '2 m³',
         spec: 'SUS304 筒体 + 加强不锈钢支架',
         scene: '小型机房与农饮储水',
-        image: '/yitong/horizontal-tank.webp',
+        image: '/products/horizontal-water-tank.webp',
         specs: [
           ['容积', '2 m³'],
           ['罐体材质', 'SUS304 不锈钢'],
@@ -659,7 +662,8 @@ export const products: Product[] = [
     subtype: '消防储水',
     model: 'WF-36000',
     status: 'published',
-    image: '/yitong/modular-rooftop.webp',
+    image: '/products/fire-water-tank.webp',
+    imageStyle: 'studio',
     specs: [
       ['容积范围', '18–100 m³+'],
       ['材质', 'SUS304 不锈钢'],
@@ -671,9 +675,10 @@ export const products: Product[] = [
     criteria: '消防储水容积、屋顶荷载、进出水管径及防腐要求',
     companyIds: ['yitong'],
     gallery: [
-      { src: '/yitong/modular-rooftop.webp', caption: '屋顶高位不锈钢消防水箱安装实景' },
+      { src: '/products/fire-water-tank.webp', caption: '屋顶高位不锈钢消防水箱与消防管阀实景' },
       { src: '/yitong/modular-cutaway.webp', caption: '内部拉筋加固与结构解剖图' },
       { src: '/yitong/modular-skeleton.webp', caption: '环氧防腐槽钢底座与支撑骨架' },
+      { src: '/yitong/modular-rooftop.webp', caption: '屋顶高位不锈钢消防水箱交付实景' },
     ],
     variants: [
       {
@@ -682,7 +687,7 @@ export const products: Product[] = [
         capacity: '18 m³',
         spec: 'SUS304 模块拼装 + 溢流透气滤网',
         scene: '多层商业楼与办公建筑',
-        image: '/yitong/modular-rooftop.webp',
+        image: '/products/fire-water-tank.webp',
         specs: [
           ['容积', '18 m³'],
           ['拼装方式', 'SUS304 模块全焊接'],
@@ -727,7 +732,8 @@ export const products: Product[] = [
     subtype: '圆形法兰',
     model: 'WC-5000',
     status: 'published',
-    image: '/yitong/cylindrical-flange.webp',
+    image: '/products/cylindrical-water-tank.webp',
+    imageStyle: 'studio',
     specs: [
       ['容积范围', '2–15 m³'],
       ['接口', '标准法兰定制'],
@@ -739,7 +745,7 @@ export const products: Product[] = [
     criteria: '有效容积、法兰口径规格、承压条件及摆放空间',
     companyIds: ['yitong'],
     gallery: [
-      { src: '/yitong/cylindrical-flange.webp', caption: '立式圆形法兰不锈钢水箱实拍' },
+      { src: '/products/cylindrical-water-tank.webp', caption: '立式圆形法兰不锈钢水箱实景外观' },
       { src: '/yitong/cylindrical-manhole.webp', caption: '顶部人孔与排气口细节' },
       { src: '/yitong/cylindrical-body.webp', caption: 'SUS304 罐体焊缝与表面工艺' },
     ],
@@ -750,7 +756,7 @@ export const products: Product[] = [
         capacity: '2 m³',
         spec: 'SUS304 立式圆筒 + 标准接口',
         scene: '民宿、别墅与小型商用',
-        image: '/yitong/cylindrical-flange.webp',
+        image: '/products/cylindrical-water-tank.webp',
         specs: [
           ['容积', '2 m³'],
           ['结构形式', '立式圆筒波纹加强'],
@@ -795,6 +801,8 @@ export const products: Product[] = [
     subtype: '缓冲',
     model: 'BT-200',
     status: 'sample',
+    image: '/products/buffer-tank.webp',
+    imageStyle: 'studio',
     specs: [
       ['容积', '200 L'],
       ['保温层', '40 mm'],
@@ -812,6 +820,8 @@ export const products: Product[] = [
     subtype: '控制柜',
     model: 'EC-04',
     status: 'sample',
+    image: '/products/control-cabinet.webp',
+    imageStyle: 'studio',
     specs: [
       ['控制回路', '4 路'],
       ['通信接口', 'RS485'],
@@ -829,6 +839,8 @@ export const products: Product[] = [
     subtype: '变频调速',
     model: 'VF-055',
     status: 'sample',
+    image: '/products/pump-drive.webp',
+    imageStyle: 'studio',
     specs: [
       ['功率', '5.5 kW'],
       ['电源', '380 V'],
@@ -863,6 +875,8 @@ export const products: Product[] = [
     subtype: '集热器',
     model: 'SC-20',
     status: 'sample',
+    image: '/products/flat-plate-collector.webp',
+    imageStyle: 'studio',
     specs: [
       ['集热面积', '2 m²'],
       ['结构', '平板式'],
@@ -897,6 +911,8 @@ export const products: Product[] = [
     subtype: '逆变器',
     model: 'INV-10',
     status: 'sample',
+    image: '/products/pv-inverter.webp',
+    imageStyle: 'studio',
     specs: [
       ['输出功率', '10 kW'],
       ['输出电压', '380 V'],
@@ -1301,7 +1317,7 @@ export const cooperationModes: CooperationMode[] = [
     id: 'channel',
     title: '渠道合作',
     badge: '合伙人 / 经销',
-    desc: '面向区域经销商与城市合伙人，支持集团自有全系与同行优质货源一站式混批集采，享合伙人阶梯批采优惠与区域经营支持。',
+    desc: '面向区域经销商与城市合伙人，支持自有全系与同行优质货源一站式混批集采，享合伙人阶梯批采优惠与区域经营支持。',
     topic: '渠道合作',
     item: '区域渠道与合伙人批采合作',
     ctaLabel: '咨询渠道合作',
@@ -1350,8 +1366,8 @@ export interface SynergyStep {
 export const synergySteps: SynergyStep[] = [
   {
     step: '01',
-    title: '集团统筹协同',
-    desc: '众联投资集团统筹旗下 5 家实业企业与热泵侠产业集成平台，围绕能源与水系统梳理业务分工与跨企资源衔接。',
+    title: '众联九洲统筹协同',
+    desc: '众联九洲统筹旗下 5 家实业企业与热泵侠产业集成平台，围绕能源与水系统梳理业务分工与跨企资源衔接。',
   },
   {
     step: '02',
@@ -1361,7 +1377,7 @@ export const synergySteps: SynergyStep[] = [
   {
     step: '03',
     title: '平台集成赋能',
-    desc: '热泵侠产业集成平台汇集集团自有全系与行业优品，在官网、小程序、商城与公众号承载品牌宣发、终端触达、经销集采与安装师傅活动。',
+    desc: '热泵侠产业集成平台汇集自有全系与行业优品，在官网、小程序、商城与公众号承载品牌宣发、终端触达、经销集采与安装师傅活动。',
   },
   {
     step: '04',
@@ -1470,13 +1486,13 @@ export const searchItems = [
   })),
   {
     name: brand.name,
-    group: '集团',
+    group: '品牌',
     href: '/about/',
     keywords: [
       brand.shortName,
       brand.endorsement,
       ...brand.channels,
-      '集团 总部 旗下企业 产业平台',
+      '众联九洲 旗下企业 产业平台 关于我们',
     ].join(' '),
   },
   ...companies.map((c) => ({

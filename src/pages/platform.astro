@@ -99,7 +99,7 @@ const platformNavItems = platformSideNav
 
           <p class="hero-lead">{platformOverview.lead}</p>
           <p class="hero-lead-extra">
-            依托集团自研热泵整机与工程交付积淀，打通厂商直供、旧机置换、一机一码原厂保修与全国安装师傅即时调度，让每一次交易与售后都透明可追溯。
+            依托自有热泵整机研发与工程交付积淀，打通厂商直供、旧机置换、一机一码原厂保修与全国安装师傅即时调度，让每一次交易与售后都透明可追溯。
           </p>
 
           <div class="hero-left-cards">
@@ -242,24 +242,24 @@ const platformNavItems = platformSideNav
       </aside>
 
       <div class="platform-main">
-    <!-- M2: 双引擎超级货盘（集团蓝硬制造 × 热泵侠橙行业优品中心仓 + 定制仓储插画） -->
+    <!-- M2: 双引擎超级货盘（品牌蓝硬制造 × 热泵侠橙行业优品中心仓 + 定制仓储插画） -->
     <section id="supply" class="section warm-soft">
       <div class="wrap">
         <Title
           en="Dual-Engine Supply"
-          title="双源超级货盘：集团硬制造 × 行业优品中心仓"
+          title="双源超级货盘：自有硬制造 × 行业优品中心仓"
           link="/products/"
-          label="进入集团产品中心"
+          label="进入产品中心"
         />
 
         <div class="supply-grid">
           <div class="supply-panel peer-panel" data-enter>
             <div class="panel-head">
-              <div>
+              <div class="panel-head-meta">
                 <span class="panel-kicker is-orange">{peerSourcing.kicker}</span>
-                <h3>{peerSourcing.title}</h3>
+                <span class="rpx-pill is-orange">{peerSourcing.badge}</span>
               </div>
-              <span class="rpx-pill is-orange">{peerSourcing.badge}</span>
+              <h3>{peerSourcing.title}</h3>
             </div>
             <p class="panel-intro">{peerSourcing.intro}</p>
 
@@ -326,11 +326,11 @@ const platformNavItems = platformSideNav
 
           <div class="supply-panel own-panel" data-enter>
             <div class="panel-head">
-              <div>
-                <span class="panel-kicker is-blue">集团源头直供</span>
-                <h3>自有 5 企 6 大系列制造底座</h3>
+              <div class="panel-head-meta">
+                <span class="panel-kicker is-blue">实业源头直供</span>
+                <span class="rpx-pill is-blue">源头工厂直发</span>
               </div>
-              <span class="rpx-pill is-blue">源头工厂直发</span>
+              <h3>自有 5 企 6 大系列制造底座</h3>
             </div>
             <p class="panel-intro">
               {brand.name}旗下 5 家实业企业直供热泵、水泵、水箱、电控、太阳能与光伏六大系列，主力机型直通小程序商城。
@@ -922,7 +922,7 @@ const platformNavItems = platformSideNav
       </div>
     </section>
 
-    <!-- M6: 小程序太阳码直达总站 & 集团多端协同 -->
+    <!-- M6: 小程序太阳码直达总站 & 多端协同 -->
     <section id="miniprogram" class="section finale-section">
       <div class="wrap">
         <div class="qr-banner" data-enter>
@@ -962,7 +962,7 @@ const platformNavItems = platformSideNav
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
               <a class="btn-rpx-ghost" href="/products/">
-                浏览集团产品目录
+                浏览完整产品目录
                 <ArrowRight size={16} aria-hidden="true" />
               </a>
             </div>
@@ -983,7 +983,7 @@ const platformNavItems = platformSideNav
         </div>
 
         <div id="channels" class="channels-block">
-          <Title en="Brand Channels" title="集团多端协同矩阵" />
+          <Title en="Brand Channels" title="多端协同矩阵" />
           <div class="channel-grid">
             {channelMatrix.map((ch) => {
               const Icon = channelIcons[ch.id];
@@ -1280,7 +1280,7 @@ const platformNavItems = platformSideNav
   }
   .rail-label {
     padding: 0 14px 9px;
-    font-size: 11.5px;
+    font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: var(--gray);
@@ -1772,7 +1772,7 @@ const platformNavItems = platformSideNav
   }
   .phone-stage-shell {
     display: grid;
-    grid-template-columns: clamp(108px, 8.6vw, 124px) auto;
+    grid-template-columns: clamp(146px, 11.2vw, 158px) auto;
     gap: clamp(10px, 1.05vw, 14px);
     align-items: stretch;
     padding: clamp(12px, 1.15vw, 16px);
@@ -1807,6 +1807,7 @@ const platformNavItems = platformSideNav
     background: var(--rpx-orange-tint);
     border: 1px solid var(--rpx-orange-border);
     align-self: flex-start;
+    white-space: nowrap;
   }
   .screen-rail-foot {
     margin: 0;
@@ -1895,10 +1896,11 @@ const platformNavItems = platformSideNav
     line-height: 1.25;
   }
   .screen-tab-sub {
-    font-size: 11.5px;
+    font-size: 12.5px;
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 1.32;
     color: var(--gray);
+    text-wrap: balance;
   }
   .screen-tab:hover {
     color: var(--rpx-orange-deep);
@@ -2157,17 +2159,23 @@ const platformNavItems = platformSideNav
   }
   .panel-head {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
+    gap: 8px;
     margin-bottom: 10px;
+  }
+  .panel-head-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
   }
   .panel-kicker {
     display: block;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.06em;
-    margin-bottom: 4px;
+    margin-bottom: 0;
   }
   .panel-kicker.is-blue {
     color: var(--accent);
@@ -2178,6 +2186,7 @@ const platformNavItems = platformSideNav
   .supply-panel h3 {
     font-size: clamp(19px, 1.5vw, 24px);
     color: var(--ink);
+    text-wrap: balance;
   }
   .panel-intro {
     font-size: 14.5px;
@@ -2815,11 +2824,15 @@ const platformNavItems = platformSideNav
     flex-wrap: wrap;
     margin-bottom: 6px;
   }
+  .platform-page h2,
+  .platform-page h3 {
+    text-wrap: balance;
+  }
   .order-tag {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 11.5px;
+    font-size: 12.5px;
     font-weight: 700;
     padding: 3px 9px;
     border-radius: 999px;
@@ -2843,6 +2856,7 @@ const platformNavItems = platformSideNav
     font-size: 15px;
     font-weight: 700;
     color: var(--ink);
+    text-wrap: balance;
   }
   .order-flow {
     margin-top: 5px;
@@ -3024,7 +3038,7 @@ const platformNavItems = platformSideNav
     align-self: flex-start;
     display: inline-flex;
     align-items: center;
-    font-size: 11.5px;
+    font-size: 12.5px;
     font-weight: 600;
     color: #ffffff;
     background: rgba(255, 255, 255, 0.2);
@@ -3049,7 +3063,7 @@ const platformNavItems = platformSideNav
   }
   .partner-metric-item span {
     display: block;
-    font-size: 11.5px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--rpx-orange-deep);
     letter-spacing: 0.03em;
@@ -3068,7 +3082,7 @@ const platformNavItems = platformSideNav
   .partner-stage-pills span {
     display: inline-flex;
     align-items: center;
-    font-size: 11.5px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--rpx-orange-deep);
     background: #ffffff;
@@ -3289,7 +3303,7 @@ const platformNavItems = platformSideNav
     white-space: nowrap;
   }
   .sales-float-copy span {
-    font-size: 11.5px;
+    font-size: 12.5px;
     color: var(--gray);
     white-space: nowrap;
   }
@@ -3540,11 +3554,12 @@ const platformNavItems = platformSideNav
     }
     .mobile-platform-rail {
       position: fixed;
-      right: 12px;
-      top: 38%;
+      right: 10px;
+      bottom: 92px;
+      top: auto;
       z-index: 10;
-      width: 42px;
-      max-height: calc(100dvh - 38% - 88px);
+      width: 46px;
+      max-height: calc(100dvh - 180px);
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -3552,11 +3567,11 @@ const platformNavItems = platformSideNav
       padding: 4px;
       gap: 2px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--line);
-      box-shadow: 0 8px 24px rgba(17, 35, 54, 0.12);
+      box-shadow: 0 8px 24px rgba(17, 35, 54, 0.14);
       opacity: 0;
       pointer-events: none;
       transform: translateX(6px);
@@ -3574,10 +3589,11 @@ const platformNavItems = platformSideNav
       align-items: center;
       justify-content: center;
       width: 100%;
-      height: 38px;
+      min-height: 40px;
+      height: 40px;
       flex-shrink: 0;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--gray);
       line-height: 1;
@@ -3608,7 +3624,194 @@ const platformNavItems = platformSideNav
 
   @media (max-width: 740px) {
     :global(main) {
-      --pad: clamp(40px, 7vw, 56px);
+      --pad: 36px;
+    }
+    .platform-main :global(.section-title) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .platform-main .section.warm-soft {
+      padding-inline: 14px;
+    }
+    .live-pill {
+      font-size: 13.5px;
+    }
+    .hero-lead {
+      font-size: 16px;
+    }
+    .hero-lead-extra {
+      font-size: 14.5px;
+    }
+    .meta-badge {
+      font-size: 13.5px;
+    }
+    .meta-caption {
+      font-size: 14px;
+    }
+    .hero-qr-copy > span {
+      font-size: 14px;
+    }
+    .hero-qr-copy em {
+      font-size: 13.5px;
+    }
+    .pillar-label {
+      font-size: 13.5px;
+    }
+    .pillar-value {
+      font-size: 15.5px;
+    }
+    .screen-tab-title {
+      font-size: 15px;
+    }
+    .screen-tab-sub {
+      font-size: 13.5px;
+    }
+    .panel-kicker {
+      font-size: 13.5px;
+    }
+    .rpx-pill {
+      font-size: 13px;
+    }
+    .supply-panel {
+      padding: 18px 16px;
+    }
+    .panel-intro {
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+    .peer-pillar-item {
+      padding: 10px 12px;
+    }
+    .peer-pillar-item strong {
+      font-size: 15.5px;
+    }
+    .peer-pillar-item p {
+      font-size: 14.5px;
+    }
+    .peer-chips span {
+      font-size: 13.5px;
+    }
+    .cat-chip {
+      font-size: 13px;
+    }
+    .split-section-lead,
+    .winwin-lead,
+    .dispatch-lead {
+      font-size: 15px;
+    }
+    .stage-overlay-pill,
+    .stage-badge-chip,
+    .stage-overlay-node,
+    .dispatch-overlay-pill {
+      font-size: 13px;
+    }
+    .tradein-flow-item {
+      padding: 11px 13px;
+    }
+    .flow-step-body strong {
+      font-size: 15.5px;
+    }
+    .flow-step-body p {
+      font-size: 14.5px;
+    }
+    .warranty-icon-card {
+      padding: 13px 14px;
+    }
+    .warranty-icon-card strong {
+      font-size: 15.5px;
+    }
+    .warranty-icon-card p {
+      font-size: 14px;
+    }
+    .trust-note {
+      font-size: 14px;
+    }
+    .partner-stage-body {
+      padding: 14px;
+      gap: 14px;
+    }
+    .partner-side-banner-title {
+      font-size: 15.5px;
+    }
+    .partner-side-banner-pill,
+    .partner-metric-item span,
+    .partner-stage-pills span {
+      font-size: 13px;
+    }
+    .partner-metric-item strong {
+      font-size: 15px;
+    }
+    .partner-perk-item {
+      padding: 12px 14px;
+    }
+    .partner-perk-copy h3 {
+      font-size: 15.5px;
+    }
+    .partner-perk-copy p {
+      font-size: 14.5px;
+    }
+    .audience-label,
+    .audience-chip {
+      font-size: 13.5px;
+    }
+    .sales-adv-card {
+      padding: 12px 14px;
+    }
+    .sales-adv-card h3 {
+      font-size: 15.5px;
+    }
+    .sales-adv-card p {
+      font-size: 14.5px;
+    }
+    .dispatch-feat-card h3 {
+      font-size: 15px;
+    }
+    .dispatch-feat-card p {
+      font-size: 14px;
+    }
+    .board-meta,
+    .order-tag,
+    .order-meta,
+    .board-footnote {
+      font-size: 13px;
+    }
+    .order-card {
+      padding: 14px 15px;
+    }
+    .order-card h4 {
+      font-size: 15.5px;
+    }
+    .order-flow {
+      font-size: 14.5px;
+    }
+    .dispatch-foot {
+      padding: 15px 16px;
+    }
+    .onboarding-strip li {
+      font-size: 14.5px;
+    }
+    .strip-idx {
+      font-size: 13px;
+    }
+    .qr-banner {
+      padding: 20px 18px;
+    }
+    .qr-banner-lead {
+      font-size: 15.5px;
+    }
+    .qr-disclaimer,
+    .qr-pedestal span {
+      font-size: 13.5px;
+    }
+    .channel-card {
+      padding: 16px;
+    }
+    .channel-role {
+      font-size: 14px;
+    }
+    .channel-desc {
+      font-size: 14.5px;
     }
     .hero-left-cards {
       grid-template-columns: 1fr;
@@ -3620,7 +3823,7 @@ const platformNavItems = platformSideNav
       grid-template-columns: 1fr;
       width: 100%;
       max-width: 380px;
-      padding: 16px;
+      padding: 14px;
     }
     .phone-column {
       order: -1;
@@ -3638,7 +3841,11 @@ const platformNavItems = platformSideNav
       gap: 8px;
     }
     .screen-tab {
-      padding: 9px 11px;
+      padding: 9px 10px;
+    }
+    .screen-tab-sub {
+      font-size: 13px;
+      text-wrap: balance;
     }
     .phone-bezel {
       width: min(268px, 76vw);
@@ -3649,7 +3856,8 @@ const platformNavItems = platformSideNav
       grid-template-columns: 1fr;
     }
     .partner-phone-frame {
-      max-width: 248px;
+      max-width: 210px;
+      max-height: 360px;
       margin: 0 auto;
     }
     .sales-stage-media {
@@ -3657,6 +3865,8 @@ const platformNavItems = platformSideNav
     }
     .sales-stage-media img {
       aspect-ratio: 1200 / 860;
+      max-height: 280px;
+      object-fit: cover;
       transform: scale(1.04);
     }
     .sales-float-cards {
@@ -3664,7 +3874,7 @@ const platformNavItems = platformSideNav
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 8px;
-      padding: 12px;
+      padding: 10px 12px;
       background: linear-gradient(90deg, #fff8f3 0%, #ffffff 50%, #f4f9fe 100%);
       border-top: 1px solid var(--rpx-orange-border);
     }
@@ -3675,15 +3885,15 @@ const platformNavItems = platformSideNav
       box-shadow: 0 4px 12px rgba(242, 92, 5, 0.08);
     }
     .sales-float-copy strong {
-      font-size: 12.5px;
+      font-size: 13.5px;
     }
     .sales-float-copy span {
-      font-size: 11px;
+      font-size: 13px;
     }
     .firm-row {
       grid-template-columns: 88px minmax(0, 1fr) auto;
       gap: 12px;
-      padding: 14px 14px;
+      padding: 13px 14px;
     }
     .firm-logo-wrap {
       height: 32px;
@@ -3699,6 +3909,14 @@ const platformNavItems = platformSideNav
     .dispatch-actions a,
     .qr-banner-actions a {
       width: 100%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .stage-overlay-pill.is-top-left,
+    .stage-overlay-group.is-top-left,
+    .dispatch-overlay-pill.is-bottom-right {
+      display: none;
     }
   }
 

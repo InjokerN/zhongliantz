@@ -913,6 +913,7 @@ const contactBoundaries = [
     display: flex;
     flex-direction: column;
     gap: 10px;
+    height: 100%;
     min-width: 0;
     transition:
       transform 0.2s,
@@ -953,7 +954,7 @@ const contactBoundaries = [
     color: var(--ink);
   }
   .platform-pill {
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--accent);
     background: var(--accent-tint);
@@ -966,6 +967,7 @@ const contactBoundaries = [
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+    margin-top: auto;
   }
   .cat-tag {
     font-size: 12px;
@@ -1087,6 +1089,44 @@ const contactBoundaries = [
     :global(main) {
       --pad: clamp(44px, 8vw, 60px);
     }
+    .pill-badge {
+      font-size: 13px;
+    }
+    .qr-meta strong {
+      font-size: 15px;
+    }
+    .qr-meta p {
+      font-size: 14.5px;
+    }
+    .request-sub {
+      font-size: 14.5px;
+    }
+    .pills-label {
+      font-size: 14px;
+    }
+    .topic-pill {
+      font-size: 14.5px;
+      min-height: 40px;
+      padding: 0 16px;
+    }
+    .guide-title {
+      font-size: 14px;
+    }
+    .guide-list li {
+      font-size: 14.5px;
+    }
+    .hint {
+      font-size: 14px;
+    }
+    .cat-tag {
+      font-size: 13.5px;
+    }
+    .platform-pill {
+      font-size: 13px;
+    }
+    .boundary-note {
+      font-size: 14px;
+    }
     .fields {
       grid-template-columns: 1fr;
       gap: 0;
@@ -1104,6 +1144,14 @@ const contactBoundaries = [
     .boundary-list {
       grid-template-columns: 1fr;
       gap: 10px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .qr-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
     }
   }
 </style>

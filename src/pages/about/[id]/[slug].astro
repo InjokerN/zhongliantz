@@ -433,6 +433,7 @@ function splitBullet(text: string): { title: string; body: string } {
     font-size: clamp(20px, 1.6vw, 24px);
     line-height: 1.35;
     color: var(--ink);
+    text-wrap: balance;
   }
   .section-paragraphs {
     display: flex;
@@ -692,6 +693,36 @@ function splitBullet(text: string): { title: string; body: string } {
     }
     .article-aside {
       position: static;
+    }
+  }
+  @media (max-width: 740px) {
+    .crumbs,
+    .cat-pill,
+    .firm-pill,
+    .mini-info span {
+      font-size: 13.5px;
+    }
+    .meta-item {
+      font-size: 14px;
+    }
+    .section-paragraphs p {
+      font-size: 16px;
+      line-height: 1.85;
+    }
+    .toc-link {
+      font-size: 15px;
+      min-height: 44px;
+    }
+    .mini-info strong {
+      font-size: 14.5px;
+    }
+    .support-card > p,
+    .notice-copy p {
+      font-size: 14.5px;
+    }
+    .support-back-link {
+      font-size: 14.5px;
+      min-height: 42px;
     }
   }
   @media (max-width: 680px) {

@@ -646,9 +646,10 @@ const serviceArticles = articles.map((a) => ({
   .service-metric-copy span {
     display: block;
     margin-top: 3px;
-    font-size: 12px;
+    font-size: 12.5px;
     color: var(--gray);
     line-height: 1.45;
+    text-wrap: balance;
   }
 
   /* 统一语义胶囊 */
@@ -757,6 +758,7 @@ const serviceArticles = articles.map((a) => ({
     font-size: 14.5px;
     line-height: 1.75;
     color: var(--gray);
+    text-wrap: pretty;
   }
   .channel-prep {
     margin-top: 22px;
@@ -979,6 +981,7 @@ const serviceArticles = articles.map((a) => ({
     line-height: 1.4;
     color: var(--ink);
     transition: color 0.2s;
+    text-wrap: balance;
   }
   .article-card:hover .article-body h3 {
     color: var(--accent);
@@ -1238,6 +1241,17 @@ const serviceArticles = articles.map((a) => ({
     color: var(--accent);
   }
 
+  @media (max-width: 1180px) {
+    .service-hero-inner {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(20px, 3vw, 40px);
+    }
+    .service-metric-item {
+      padding: 11px 10px;
+      gap: 8px;
+    }
+  }
+
   @media (max-width: 960px) {
     :global(main) {
       --pad: 64px;
@@ -1266,8 +1280,31 @@ const serviceArticles = articles.map((a) => ({
     :global(main) {
       --pad: clamp(44px, 8vw, 60px);
     }
+    .service-status-pill {
+      font-size: 13.5px;
+    }
+    .service-card-head span,
+    #service-articles .company-pill,
+    .faq-count {
+      font-size: 13px;
+    }
     .service-metric-grid {
       grid-template-columns: 1fr;
+    }
+    .service-metric-copy span {
+      font-size: 14px;
+    }
+    .media-badge {
+      font-size: 13px;
+    }
+    .prep-label {
+      font-size: 14px;
+    }
+    .prep-list li {
+      font-size: 14.5px;
+    }
+    .boundary-note {
+      font-size: 14px;
     }
     .boundary-list {
       grid-template-columns: 1fr;
@@ -1279,12 +1316,26 @@ const serviceArticles = articles.map((a) => ({
     .articles-grid {
       grid-template-columns: 1fr;
     }
+    .article-tags .pill-badge {
+      font-size: 13px;
+    }
+    .article-read-time {
+      font-size: 13.5px;
+    }
+    .article-more {
+      font-size: 14.5px;
+    }
     .faq-controls {
       padding: 12px;
     }
+    .faq-pill {
+      font-size: 14px;
+      min-height: 40px;
+      padding: 0 14px;
+    }
     .faq-item summary {
       padding: 16px 16px;
-      font-size: 15px;
+      font-size: 16px;
       gap: 10px;
       align-items: flex-start;
     }

@@ -431,15 +431,21 @@ const usedCategories = categories.filter((cat) =>
     inset: 0;
     background: linear-gradient(
       90deg,
-      #f9fcffed,
-      #f6fbffb8 32%,
-      #f7fbff4d 46%,
-      transparent 58%
+      rgba(246, 249, 252, 0.94) 0%,
+      rgba(246, 249, 252, 0.78) 40%,
+      rgba(246, 249, 252, 0.32) 60%,
+      transparent 76%
     );
   }
   @media (max-aspect-ratio: 5/4) {
     .cases-hero-scrim {
-      background: linear-gradient(#f4faffb5, #f4faff4d 45%, transparent 62%);
+      background: linear-gradient(
+        180deg,
+        rgba(246, 249, 252, 0.94) 0%,
+        rgba(246, 249, 252, 0.84) 54%,
+        rgba(246, 249, 252, 0.36) 82%,
+        transparent 100%
+      );
     }
   }
   .cases-hero-inner {
@@ -711,6 +717,7 @@ const usedCategories = categories.filter((cat) =>
     font-size: 13.5px;
     line-height: 1.6;
     color: var(--gray);
+    text-wrap: pretty;
   }
   .equip-summary b {
     flex-shrink: 0;
@@ -846,7 +853,7 @@ const usedCategories = categories.filter((cat) =>
     white-space: nowrap;
   }
   .pill-group button small {
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--gray);
   }
@@ -1194,19 +1201,24 @@ const usedCategories = categories.filter((cat) =>
     }
   }
   @media (max-width: 740px) {
+    .cases-hero-pill {
+      font-size: 13.5px;
+    }
+    .cases-stat dt {
+      font-size: 14px;
+    }
     .cases-hero-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      display: flex;
       flex-wrap: nowrap;
       gap: 10px;
       width: 100%;
     }
     .cases-hero-actions .btn {
-      width: 100%;
+      flex: 1;
       min-width: 0;
       height: 44px;
       padding: 0 10px;
-      font-size: 13.5px;
+      font-size: 14.5px;
       gap: 5px;
       justify-content: center;
       white-space: nowrap;
@@ -1214,17 +1226,58 @@ const usedCategories = categories.filter((cat) =>
     .cases-stat {
       padding: 14px 16px;
     }
+    .badge {
+      font-size: 13px;
+    }
+    .meta-line {
+      font-size: 14px;
+    }
+    .hero-highlights li,
+    .featured-highlights li {
+      font-size: 15px;
+    }
+    .equip-summary {
+      font-size: 14px;
+    }
+    .equip-summary b {
+      font-size: 13px;
+    }
     .featured-pair,
     .case-grid {
       grid-template-columns: 1fr;
     }
     .hero-metrics,
     .featured-metrics {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 0.85fr) minmax(0, 1.3fr);
       gap: 8px;
+      padding: 12px;
+    }
+    .hero-metrics dt,
+    .featured-metrics dt {
+      font-size: 13px;
+    }
+    .hero-metrics dd,
+    .featured-metrics dd {
+      font-size: 14px;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+    .featured-actions .link {
+      font-size: 15px;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
     }
     .hero-actions .btn {
       width: 100%;
+    }
+    #case-directory h3 {
+      text-wrap: balance;
+    }
+    .pill-group button,
+    .cat-pills button {
+      font-size: 14px;
+      min-height: 40px;
     }
     .toolbar {
       padding: 14px;
@@ -1235,6 +1288,10 @@ const usedCategories = categories.filter((cat) =>
     #case-search {
       width: 100%;
       min-width: 0;
+      min-height: 42px;
+    }
+    #case-search input {
+      font-size: 15px;
     }
     .toolbar-meta {
       margin-left: 0;
@@ -1245,7 +1302,11 @@ const usedCategories = categories.filter((cat) =>
   @media (max-width: 360px) {
     .cases-hero-actions .btn {
       font-size: 13px;
-      padding: 0 8px;
+      padding: 0 6px;
+    }
+    .hero-metrics,
+    .featured-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

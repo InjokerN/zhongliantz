@@ -12,8 +12,8 @@ const quickLinks = [
 ---
 
 <BaseLayout
-  title="页面未找到 | 众联投资集团"
-  description="您访问的页面不存在或已迁移，可返回众联投资集团首页、浏览产品中心或联系我们。"
+  title="页面未找到 | 众联九洲"
+  description="您访问的页面不存在或已迁移，可返回众联九洲首页、浏览产品中心或联系我们。"
   noindex={true}
   showInquiry={false}
 >
@@ -23,7 +23,7 @@ const quickLinks = [
         <div class="error-code" aria-hidden="true">404</div>
         <h1>抱歉，您访问的页面未找到</h1>
         <p class="error-desc">
-          该地址可能已变更、移动或输入有误。您可以返回集团首页继续浏览，或通过下方常用入口快速直达目标内容。
+          该地址可能已变更、移动或输入有误。您可以返回首页继续浏览，或通过下方常用入口快速直达目标内容。
         </p>
 
         <div class="error-actions">
@@ -87,6 +87,7 @@ const quickLinks = [
     font-size: clamp(24px, 3.4vw, 34px);
     line-height: 1.25;
     color: var(--ink);
+    text-wrap: balance;
   }
 
   .error-desc {
@@ -144,5 +145,18 @@ const quickLinks = [
   .quick-link:focus-visible {
     color: var(--accent);
     border-bottom-color: var(--accent);
+  }
+
+  @media (max-width: 740px) {
+    .quick-label {
+      font-size: 14px;
+    }
+    .quick-link {
+      font-size: 15px;
+      min-height: 40px;
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+    }
   }
 </style>

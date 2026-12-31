@@ -45,7 +45,8 @@ const related = products.filter((other) => other.type === p.type && other.id !==
 const image = productImage(p);
 const hasGallery = Boolean(p.gallery && p.gallery.length > 1);
 const initialSlide = hasGallery ? p.gallery![0] : { src: image, caption: p.name + '示意图' };
-const isCustomPhoto = (src: string) => src.startsWith('/yitong/');
+const isCustomPhoto = (src: string) =>
+  src.startsWith('/yitong/') || src.startsWith('/products/');
 const isCutaway = (src: string) => src.includes('modular-cutaway');
 const item = p.name + '（' + p.model + '）';
 const categoryURL = categoryPath(p.type);
@@ -102,7 +103,7 @@ const firmsPayload = JSON.stringify(
               'display',
               'gallery-stage',
               {
-                photographic: series.photographic,
+                photographic: !isCustomPhoto(initialSlide.src) && series.photographic,
                 'real-photo': isCustomPhoto(initialSlide.src),
                 cutaway: isCutaway(initialSlide.src),
               },
@@ -141,7 +142,7 @@ const firmsPayload = JSON.stringify(
           class:list={[
             'display',
             {
-              photographic: series.photographic,
+              photographic: !isStudio && series.photographic,
               'real-photo': !isStudio && isCustomPhoto(image),
               'studio-photo': isStudio,
               cutaway: isCutaway(image),
@@ -456,7 +457,7 @@ const firmsPayload = JSON.stringify(
           <div class="specs-cta-bar">
             <p class="sku-criteria">
               <ClipboardList size={16} />
-              <span>选型要点：咨询前请准备{p.criteria}。</span>
+              <span>选型要点：咨询前请准备{p.criteria.replace(/。+$/, '')}。</span>
             </p>
             <div class="sku-actions">
               <a
@@ -570,7 +571,7 @@ const firmsPayload = JSON.stringify(
                     </div>
                     <p class="sku-criteria">
                       <ClipboardList size={16} />
-                      <span>选型要点：咨询前请准备{p.criteria}。</span>
+                      <span>选型要点：咨询前请准备{p.criteria.replace(/。+$/, '')}。</span>
                     </p>
                     <div class="sku-actions">
                       <a
@@ -651,7 +652,7 @@ const firmsPayload = JSON.stringify(
           <div class="specs-cta-bar">
             <p class="sku-criteria">
               <ClipboardList size={16} />
-              <span>选型要点：咨询前请准备{p.criteria}。</span>
+              <span>选型要点：咨询前请准备{p.criteria.replace(/。+$/, '')}。</span>
             </p>
             <div class="sku-actions">
               <a
@@ -1235,6 +1236,7 @@ const firmsPayload = JSON.stringify(
     font-size: 12.5px;
     color: var(--accent);
     line-height: 1.5;
+    text-wrap: pretty;
   }
   .specifications h3 {
     display: flex;
@@ -1919,9 +1921,12 @@ const firmsPayload = JSON.stringify(
   .related-slide {
     flex: 0 0 calc((100% - (var(--related-cols) - 1) * var(--related-gap)) / var(--related-cols));
     display: flex;
+    align-items: stretch;
     min-width: 0;
   }
   .related-slide :global(.item) {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
   }
@@ -1936,27 +1941,28 @@ const firmsPayload = JSON.stringify(
     flex-wrap: nowrap;
     align-items: center;
     gap: 6px;
-    height: 24px;
+    height: 26px;
     overflow: hidden;
   }
   .related-slide :global(.subtype-badge),
   .related-slide :global(.variant-tag) {
     flex-shrink: 0;
     white-space: nowrap;
-    font-size: 11px;
-    padding: 2px 7px;
+    font-size: 12.5px;
+    padding: 2px 8px;
   }
   .related-slide :global(.model-text) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
-    font-size: 11.5px;
+    font-size: 12.5px;
   }
   .related-slide :global(.info h3) {
     font-size: 16px;
     line-height: 1.38;
     height: 2.76em;
+    text-wrap: balance;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -2023,7 +2029,8 @@ const firmsPayload = JSON.stringify(
     .crumbs {
       padding: 16px 0;
       gap: 5px;
-      font-size: 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
     }
     .display {
       aspect-ratio: auto;
@@ -2049,7 +2056,22 @@ const firmsPayload = JSON.stringify(
     .display small {
       top: 12px;
       left: 14px;
-      font-size: 11px;
+      font-size: 12px;
+    }
+    .gallery-stage figcaption {
+      font-size: 14px;
+    }
+    .subtype-pill,
+    .model-tag,
+    .range-head,
+    .range-tip {
+      font-size: 14px;
+    }
+    .range-list dt {
+      font-size: 14px;
+    }
+    .range-list dd {
+      font-size: 15px;
     }
     h1 {
       font-size: 26px;
@@ -2072,13 +2094,41 @@ const firmsPayload = JSON.stringify(
     .spec-kpis {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .spec-kpi dt,
+    .sku-scene b {
+      font-size: 13.5px;
+    }
+    .spec-kv,
+    .spec-kv-single {
+      grid-template-columns: 1fr;
+    }
+    .spec-kv div {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 2px;
+    }
+    .spec-kv dt {
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .spec-kv dd {
+      font-size: 15px;
+      font-weight: 600;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
     .matrix-scroll {
       border: 0;
-      overflow: visible;
+      overflow-x: auto;
+      max-width: 100%;
     }
     .matrix-table {
       min-width: 0;
+      width: 100%;
       display: block;
+      font-size: 14px;
     }
     .matrix-table thead {
       display: none;
@@ -2116,9 +2166,11 @@ const firmsPayload = JSON.stringify(
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      padding: 6px 0;
+      padding: 7px 0;
       white-space: normal;
+      overflow-wrap: anywhere;
       border-bottom: 1px dashed rgba(20, 42, 72, 0.08);
+      font-size: 14px;
     }
     .matrix-table[data-cols-mode='core'] tbody tr td[data-extra-col] {
       display: none;
@@ -2126,7 +2178,7 @@ const firmsPayload = JSON.stringify(
     .matrix-table tbody tr td::before {
       content: attr(data-label);
       color: var(--gray);
-      font-size: 12px;
+      font-size: 14px;
       flex-shrink: 0;
     }
     .matrix-table tbody tr td.col-action {
@@ -2141,29 +2193,80 @@ const firmsPayload = JSON.stringify(
     .sku-detail-ask {
       margin-left: 0;
     }
-    .sku-tabs {
+    .sku-tabs,
+    .sku-workbench .sku-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
       gap: 8px;
+      padding-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
     }
-    .sku-tab {
+    .sku-tab,
+    .sku-workbench .sku-tab {
+      flex: 0 0 auto;
+      min-height: 42px;
       padding: 8px 14px;
-      font-size: 13px;
+      font-size: 14px;
+    }
+    .sku-tab-model {
+      font-size: 14px;
+    }
+    .sku-tab-cap {
+      font-size: 13.5px;
     }
     .related-nav {
-      width: 34px;
-      height: 34px;
+      width: 40px;
+      height: 40px;
     }
     .related-carousel {
       gap: 8px;
     }
     .back {
-      font-size: 12.5px;
-      padding: 7px 13px;
+      font-size: 14px;
+      min-height: 38px;
+      padding: 0 14px;
     }
   }
-  @media (max-width: 520px) {
-    .spec-kv,
-    .spec-kv-single {
-      grid-template-columns: 1fr;
+  @media (max-width: 640px) {
+    .related-track {
+      --related-cols: 1;
+      --related-gap: 12px;
+    }
+    .related-slide {
+      flex: 0 0 82%;
+    }
+    .related-slide :global(.series) {
+      height: 28px;
+    }
+    .related-slide :global(.subtype-badge),
+    .related-slide :global(.model-text) {
+      font-size: 13.5px;
+    }
+    .related-slide :global(.info h3) {
+      font-size: 17px;
+      line-height: 1.38;
+      height: 2.76em;
+    }
+    .related-slide :global(.info dt) {
+      font-size: 13.5px;
+    }
+    .related-slide :global(.info dd) {
+      font-size: 14px;
+      height: 22px;
+      line-height: 22px;
+    }
+    .related-slide :global(.more) {
+      font-size: 14.5px;
+      height: 48px;
+    }
+    .related-slide :global(.ask) {
+      font-size: 14px;
+      min-height: 36px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
     }
   }
 </style>

@@ -184,10 +184,10 @@ export const miniProgramAssets = {
 };
 
 export const platformOverview = {
-  eyebrow: '众联投资集团旗舰生态 · 微信小程序已上线',
+  eyebrow: '众联九洲旗舰生态 · 微信小程序已上线',
   titleLead: '热泵侠',
   titleMain: '能源与水系统一站式产业平台',
-  lead: '依托集团五大实业制造底座，以「热泵侠」微信小程序为中枢，一站贯通自产直供、行业严选现货集采、以旧换新、官方保修、同城师傅接单及合伙人与兼职入驻。',
+  lead: '依托五大实业制造底座，以「热泵侠」微信小程序为中枢，一站贯通自产直供、行业严选现货集采、以旧换新、官方保修、同城师傅接单及合伙人与兼职入驻。',
   highlights: [
     { label: '货盘格局', value: '自产 + 行业严选现货', href: '#supply' },
     { label: '服务保障', value: '以旧换新 · 官方保修', href: '#trust' },
@@ -418,9 +418,9 @@ export const channelMatrix: ChannelMatrixItem[] = [
   },
   {
     id: 'web',
-    name: '集团官网',
-    role: '集团实力与产业架构总站',
-    desc: '呈现众联投资集团五大实业制造基地、全系产品参数与工程应用方案。',
+    name: '众联九洲官网',
+    role: '实业实力与产业协同总站',
+    desc: '呈现众联九洲五大实业制造基地、全系产品参数与工程应用方案。',
     statusLabel: '已上线',
     status: 'published',
   },
