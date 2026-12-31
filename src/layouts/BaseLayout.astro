@@ -67,6 +67,15 @@ const canonicalUrl = resolveSiteUrl(Astro.url.pathname);
       (function(w,d,v3){
       w.chaportConfig = {
         appId : '6b35cf6bf13042a8975307a1',
+        language : {
+          use : 'zh-cn',
+        },
+        appearance : {
+          windowColor : '#0471bc',
+          teamName : '众联九州客服',
+          onlineWelcome : '您好，欢迎来到众联九州！请问想了解哪类设备选型，或咨询项目配套方案？',
+          offlineWelcome : '您好，当前客服暂未在线，请留下您的联系方式与咨询需求，我们会尽快回复您。',
+        },
       };
 
       if(w.chaport)return;v3=w.chaport={};v3._q=[];v3._l={};v3.q=function(){v3._q.push(arguments)};v3.on=function(e,fn){if(!v3._l[e])v3._l[e]=[];v3._l[e].push(fn)};var s=d.createElement('script');s.type='text/javascript';s.async=true;s.src='https://app.chaport.com/javascripts/insert.js';var ss=d.getElementsByTagName('script')[0];ss.parentNode.insertBefore(s,ss)})(window, document);

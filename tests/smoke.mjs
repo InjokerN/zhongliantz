@@ -207,14 +207,18 @@ try {
     assert.equal(await select('h1').count(), 1);
     const topButton = select('#quick-contact a[href="#top"]');
     assert.equal(await topButton.isVisible(), false);
-    const openChat = select('[aria-controls="quick-chat"]');
-    await openChat.click();
-    await select('#quick-chat input').fill('热泵选型');
-    await select('#quick-chat button[type=submit]').click();
-    assert.equal(
-      await select('#quick-chat .outgoing').textContent(),
-      '热泵选型',
-    );
+    const chaportMeta = await page.evaluate(() => ({
+      appId: window.chaportConfig?.appId,
+      lang: window.chaportConfig?.language?.use,
+      teamName: window.chaportConfig?.appearance?.teamName,
+      windowColor: window.chaportConfig?.appearance?.windowColor,
+      hasApi: typeof window.chaport?.on === 'function',
+    }));
+    assert.equal(chaportMeta.appId, '6b35cf6bf13042a8975307a1');
+    assert.equal(chaportMeta.lang, 'zh-cn');
+    assert.equal(chaportMeta.teamName, '众联九州客服');
+    assert.equal(chaportMeta.windowColor, '#0471bc');
+    assert.equal(chaportMeta.hasApi, true);
     await select('[aria-controls="quick-phone"]').click();
     await select('#quick-phone').waitFor();
     assert.equal(await select('#quick-phone .qr-slot').count(), 1);
@@ -228,15 +232,10 @@ try {
       await select('#quick-phone .qr-slot small').textContent(),
       /企业微信/,
     );
-    await openChat.click();
-    assert.equal(
-      await select('#quick-chat .outgoing').textContent(),
-      '热泵选型',
-    );
-    await select('#quick-chat .close').click();
+    await select('#quick-phone .close').click();
+    assert.equal(await select('#quick-phone').isVisible(), false);
     await select('[aria-controls="quick-phone"]').click();
     await select('#quick-phone').waitFor();
-    assert.equal(await select('#quick-chat').isVisible(), false);
     await page.keyboard.press('Escape');
     assert.equal(await select('#quick-phone').isVisible(), false);
     await select('a[href="#solutions"]').click();
